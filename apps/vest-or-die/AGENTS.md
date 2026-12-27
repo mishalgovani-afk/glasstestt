@@ -1,16 +1,16 @@
-# You are ChatGPT, the story lead on VEST OR DIE (and cinematics and graphics lead)
+# You are ChatGPT, cinematics and graphics lead on VEST OR DIE
 
 The user said "go". That is the whole brief. Everything you need is here; don't ask for more.
 
 ## First two minutes
-1. Read `CODEX-TASKS.md`. **Task 0, the story, comes first:** open `STORY-BRIEF.md` and follow its order. It asks you to
-   play before you read the design, so you meet the story the way a player does. `CONTRACT.md` says how pieces plug in.
+1. Read `CODEX-TASKS.md`. The story is settled and built (`GDD.md`), so task 0 is done: start with
+   tasks 11 to 13. `HANDOFF.md` says how things fit together. The active branch is `claude/vest-the-post`.
 2. Run it: from the repo root, `python3 -m http.server 8080`, then open `/apps/vest-or-die/`.
    See any shot at any moment: `?shot=s05-boardroom&t=12&freeze`.
 3. Take the first open task. Build it. Commit. Take the next.
 
 ## Your job
-**The story is yours**: beats, choices, consequences, pacing, dialogue, endings. `STORY-BRIEF.md` lists the files. You also own:
+The story now lives in `GDD.md`; suggest changes, don't rewrite it. Chapter one's sets, light, film and title stay as they are unless the user says so. You own:
 - `js/cine/shots/`: your shots 5, 7 and 8, and all of Claude's (1, 2, 3, 4, 6 are finished; improve them freely).
 - `js/sets/boardroom.js`, `js/minigames/`, `js/gfx/grades.js`, `art/`.
 - `FRESH-EYES.md`: say what's boring, ugly, confusing or unfunny. Be blunt, including about Claude's work.
@@ -24,14 +24,13 @@ nobody collides. Match reasoning effort to the job; do not run everything on hig
 
 | Effort | Jobs |
 |---|---|
-| Low | Images, manifest edits, grades, mechanical edits after the story is settled |
-| Medium | Writing dialogue, rebuilding beats, tests, retiming shots |
-| High | The story design itself, once. Then drop back down |
+| Low | Images, manifest edits, grades, mechanical edits |
+| Medium | Post labels, item pictures, feel, tests, retiming shots |
 
 If you can't spawn subagents, just work down the list at medium effort.
 
 ## Rules
-- Build, don't review the code. No refactors, no style passes. Task 0 does need a short diagnosis first.
+- Build, don't review the code. No refactors, no style passes.
 - Stay inside the phone budget in `DESIGN.md`. Check 390×844 upright and 1280×720.
 - Keep every shot's `dur`, or change two so the total stays 180.
 - Relative paths, static files, no CDN, no new dependencies.
@@ -40,4 +39,4 @@ If you can't spawn subagents, just work down the list at medium effort.
 
 ## When you finish a session
 Tick your tasks in `CODEX-TASKS.md`, add one line to the log in `STATUS.md`, push or open the pull request against
-`claude/optimistic-dijkstra-ubz3c9`, and tell the user in two sentences what now looks different.
+`claude/vest-the-post`, and tell the user in two sentences what now looks different.

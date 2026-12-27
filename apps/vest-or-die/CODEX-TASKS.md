@@ -33,3 +33,14 @@ Models still being made show a plain stand-in; code against the names in `CONTRA
 - [ ] **9. Claude's shots (2, 3, 4, 6, then 1)**, once marked Done in `STATUS.md`: one improvement each that a player
       would notice without being told.
 - [ ] **10. Wild card.** One thing nobody asked for.
+
+## Chapter one is now The Post: three more, all optional
+Branch `claude/vest-the-post`. The chapter is finished and plays without these. `GDD.md` is the plan (part 7 sorting, part 8 the bag, part 9 the words).
+**The sets, light, film and title stay as they are**: the user said nothing about chapter one's environment should change. So tasks 6, 7 and 9 wait for their say-so.
+
+- [ ] **11. The 16 item pictures.** Inline SVG in `js/ui/icons.js`, drawn at 64 px in the thick-ink style already there. One each for the
+      ids in `js/content/items.js`. They must read at 40 px in a pocket. Look at them with `node src/dev/bagshot.cjs 1..5`.
+- [ ] **12. 60 more post labels.** `js/content/post.js`, in the voice of `GDD.md` part 9, "The post: labels to sort". Short, dry, a bit sad; one floor each,
+      unmistakable at a glance. No real people or brands. `node --test tests/belt.test.mjs` checks them.
+- [ ] **13. A second pass on how sorting feels.** `js/minigames/sort.js`: the throw, the gulp, the smack back, the bell. Under a thumb at 390x844.
+      Don't change scoring or speed (`js/sim/belt.js`); they're balanced against Kevin (`node src/dev/model.mjs`).

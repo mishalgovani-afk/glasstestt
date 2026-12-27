@@ -236,7 +236,7 @@ So for most people, being decent about the coffee is what loses them the desk.
 
 ## CARRY
 
-The coffee game that's in the build now, unchanged. Later versions change what's on the tray, what tilts it, and how long the corridor is.
+The coffee game, played as it always was, in the dirty light of the rest of B7. Later versions change what's on the tray, what tilts it, and how long the corridor is.
 
 ## NOTICE *(from chapter two)*
 

@@ -69,6 +69,7 @@ export function createStage(ctx) {
     async warm(ids) { for (const id of ids) { const r = build(SCENES[id]); for (const n of ['dolores', 'brenda', 'kevin', 'gorge', 'hr9000']) { const a = actor(n); r.scene.add(a.root); } await gfx.compile(r.scene, camera); for (const a of actors.values()) a.root.removeFromParent(); } },
     async go(id) {
       const d = SCENES[id] || SCENES.basement;
+      if (room && d === def) { if (who) who.leaving = true; return; }   // still in the same place: no cut, they just walk off
       const changing = room && d !== def;
       if (changing) fadeT = 1;
       const fadeOut = changing && new Promise((resolve) => setTimeout(resolve, 260));

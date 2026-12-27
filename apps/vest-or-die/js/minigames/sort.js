@@ -112,6 +112,8 @@ function play({ root, audio, rng, state, round, kit, say, easy }) {
 
     /* ---- the thumb */
     const throwDir = (x, y) => (Math.abs(x) > Math.abs(y) * 0.9 ? (x < 0 ? 'up' : 'down') : y < 0 ? 'nights' : 'bag');
+    // The pipe you're heading for leans in to meet it, so a slow thumb knows where it'll go before it lets go.
+    let aimed = null; const aim = (d) => { if (d === aimed) return; const el = (x) => (x === 'bag' ? slot : mouths[x]); el(aimed)?.classList.remove('aim'); el(d)?.classList.add('aim'); aimed = d; };
     root.addEventListener('pointerdown', (e) => {
       if (over || grab || e.target.closest('.mouth,.slot,.sb')) return;
       grab = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false, trail: [] };
@@ -123,11 +125,11 @@ function play({ root, audio, rng, state, round, kit, say, easy }) {
       grab.x = e.clientX; grab.y = e.clientY; grab.trail.push([now, grab.x, grab.y]); while (grab.trail.length > 2 && now - grab.trail[0][0] > 90) grab.trail.shift();
       const x = grab.x - grab.x0, y = grab.y - grab.y0;
       if (!grab.moved && Math.hypot(x, y) > 9) { grab.moved = true; flip(false); }
-      if (Math.hypot(x, y) > FAR && !grab.spent) { const d = throwDir(x, y); grab.spent = true; send(d); return; }
-      if (!grab.spent) pose();
+      if (Math.hypot(x, y) > FAR && !grab.spent) { const d = throwDir(x, y); grab.spent = true; aim(null); send(d); return; }
+      if (!grab.spent) { aim(cur && Math.hypot(x, y) > NEAR ? throwDir(x, y) : null); pose(); }
     });
     const up = (e) => {
-      if (!grab || e.pointerId !== grab.id) return; const g = grab, x = g.x - g.x0, y = g.y - g.y0; flip(false); cur?.classList.remove('held');
+      if (!grab || e.pointerId !== grab.id) return; const g = grab, x = g.x - g.x0, y = g.y - g.y0; flip(false); aim(null); cur?.classList.remove('held');
       const a = g.trail[0], dt = a ? performance.now() - a[0] : 0, v = a && dt > 0 ? Math.hypot(g.x - a[1], g.y - a[2]) / Math.max(dt, 8) : 0;
       if (!g.spent && e.type === 'pointerup' && (Math.hypot(x, y) > NEAR * 2 || (Math.hypot(x, y) > NEAR * 0.6 && v > QUICK))) send(throwDir(x, y));
       grab = null; if (cur && !cur.classList.contains('gone')) { const from = cur.style.transform; cur.style.transform = ''; if (from && !calm()) cur.animate([{ transform: from }, { transform: 'none' }], { duration: 120, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
@@ -144,7 +146,8 @@ function play({ root, audio, rng, state, round, kit, say, easy }) {
     function buttons() {
       if (belt.canTip && !tipB) tipB = btn('tip', 'Tip it on Kevin', () => { const n = belt.tip(); if (!n) return; audio.sfx('drag'); for (const s of pileEl.children) s.classList.add('slide'); setTimeout(() => { shownPile = -1; pileEl.innerHTML = ''; piles(); }, 260); cur?.remove(); item = null; speak('k_hey', 'Kevin'); deal(); tipB.remove(); tipB = null; });
       if (tipB) tipB.classList.toggle('off', !belt.canTip);
-      if (!canB && bag.holds('can') && !belt.slow) canB = btn('can', `${itemIcon('can')}Open it`, () => { if (!kit.spend('can')) return; belt.open(); audio.sfx('hiss'); audio.breath(0.55); root.classList.add('calm'); canB.remove(); canB = null; drawSlot(); });
+      // once opened, the can's place is kept, so the button above it doesn't move under a thumb
+      if (!canB && bag.holds('can') && !belt.slow) canB = btn('can', `${itemIcon('can')}Open it`, () => { if (!kit.spend('can')) return; belt.open(); audio.sfx('hiss'); audio.breath(0.55); root.classList.add('calm'); canB.style.visibility = 'hidden'; canB = null; drawSlot(); caption('', 'Fifteen slow seconds', 3); });
       if (root.classList.contains('calm') && !belt.slow) { root.classList.remove('calm'); audio.breath(0.03); }
     }
     function chat() {

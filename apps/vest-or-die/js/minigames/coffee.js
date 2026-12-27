@@ -45,27 +45,27 @@ function play({ root, audio, rng, points = 20 }) {
   }
 
   function hall(t, target) {
+    const depth = Math.hypot(w,h)/unit;
     c.save();
     c.rotate(-target * .28);
     c.translate(0,-104);
-    const depth = Math.hypot(w,h)/unit;
-    box(-depth,-depth,2*depth,2*depth,'#432080');
+    box(-depth,-depth,2*depth,2*depth,'#1c1420');
     // Receding ceiling lights, cubicles and employees pass in perspective.
     for (let i=8; i>=0; i--) {
       const z = 2 ** ((i + t % 1)*.78 - 3);
       c.save(); c.scale(z,z);
-      box(-165,-147,330,294,'#7444bd',0,4);
-      box(-82,-138,164,13,'#ffd685',4,3);
-      box(-320,102,640,68,'#572693',0,3);
+      box(-165,-147,330,294,'#46483a',0,4);
+      box(-82,-138,164,13,'#c8d88c',4,3);
+      box(-320,102,640,68,'#251c26',0,3);
       for (const s of [-1,1]) {
         c.save(); c.scale(s,1);
-        oval(160,5,30,36,'#ff9141',4);
+        oval(160,5,30,36,'#a8583a',4);
         oval(145,-5,13,15,cream,3); oval(139,-3,6,7,ink);
         box(105,5,32,42,ink,3);
         box(101,7,5,37,lime);
-        box(84,39,280,85,'#b366ef',4,4);
-        box(82,36,280,11,'#ffb3db',4,3);
-        box(94,60,30,36,'#ffd378',2,2);
+        box(84,39,280,85,'#566349',4,4);
+        box(82,36,280,11,'#8b9270',4,3);
+        box(94,60,30,36,'#a99a62',2,2);
         c.restore();
       }
       c.restore();
@@ -73,11 +73,15 @@ function play({ root, audio, rng, points = 20 }) {
     const door = 1 + 3 * Math.max(0,t-17)/3;
     c.scale(door,door);
     box(-68,-97,136,201,ink,8);
-    box(-58,-88,116,190,'#fcac24',4);
+    box(-58,-88,116,190,'#93552a',4);
     box(-55,-52,110,32,ink,4);
     label('GORGE',-31,16,cream);
     oval(42,21,8,8,lime,3);
     c.restore();
+    // the same dirty dark as the rest of the floor, and the light over the door going
+    c.fillStyle = `rgba(20,8,26,${.1 + .12 * Math.max(0, Math.sin(t*2.3) * Math.sin(t*5.1))})`; c.fillRect(-depth,-depth,2*depth,2*depth);
+    const v = c.createRadialGradient(0,-60,90,0,-20,Math.hypot(w,h)/unit*.56); v.addColorStop(0,'#14081a00'); v.addColorStop(1,'#0d0512ee');
+    c.fillStyle = v; c.fillRect(-depth,-depth,2*depth,2*depth);
   }
 
   function cup(t, tilt) {
@@ -132,6 +136,7 @@ function play({ root, audio, rng, points = 20 }) {
       if (w !== root.clientWidth || h !== root.clientHeight) resize();
       const t = Math.min(seconds, (now-start)/1000);
       const { target, tilt, loss } = balance(t,thumb,phase);
+      root.coffee = { target, unit, w, h, shots };      // for src/dev/bot.cjs
       const before = Math.ceil(shots);
       shots = Math.max(0,shots-loss*(t-last));
       if (Math.ceil(shots)<before) {
