@@ -1061,7 +1061,7 @@ An item: `{ id, name, tag, buy, sell, worn, small, hot, use, icon }`. *Small* (f
 
 **Trading limit.** `Book` gets `limit` (null = none) and `used`; `_check` refuses *Intern account. $30 a session.* once `used` reaches it, and orders above what's left are cut down to it. Reset `used` when a trade opens. The stake buttons are thirds of the limit ($10, $20, $30), and grey out when they no longer fit what's left. SELL sells all you have of it. Change the broke loan in `story.js` from $50 for Soul to $20 on the bill (`state.loan`).
 
-**Voices that survive, word for word** (34, checked against `act1.js`): the ids marked ● above. Everything else in the old `LINES` is unused: remove it from `act1.js` and delete its mp3. New lines are every id without a ●, 73 of them, about 800 words. Record them with `src/voice/make.py` (setup in its header and in `HANDOFF.md`). If the voice model can't be fetched, ship silent lines; the game already handles a missing file.
+**Voices that survive, word for word** (34, checked against `act1.js`): the ids marked ● above. Everything else in the old `LINES` is unused: remove it from `act1.js` and delete its mp3. New lines are every id without a ●, 73 of them, about 800 words. They are recorded, with `src/voice/make.py` (setup in its header and in `HANDOFF.md`).
 
 **New things to look at** (nothing in 3D)
 

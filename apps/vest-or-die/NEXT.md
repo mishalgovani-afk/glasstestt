@@ -9,7 +9,7 @@ anything here that has changed, push, and start the session for the next one (se
 - [x] 3. The bag, both shops, the search
 - [x] 4. Kevin's tin, and trading on a limit
 - [x] 5. Saving, "Carry on", easy mode
-- [ ] 6. Voices for the 73 new lines
+- [x] 6. Voices for the 73 new lines
 - [ ] 7. Feel, then the three full playthroughs and the closing message
 
 ## Rules for every step
@@ -43,8 +43,9 @@ writes the closing message and reports to the session that asked for the chapter
 - Beats: lift, brenda, sort1, kevin, hatch, sort2, recall, door, coffee, gorge, coat, tin, sort3, count, last. `?play&q=low&mute&seed=9&from=<beat>` starts at one. `window.__vod` has `kit`, `state`, `book`.
 - CSS class names are shared by the whole UI. `.done`, `.good`, `.fine`, `.slide`, `.tick` are taken; check before adding one.
 
-## Step 6: voices
-- `src/voice/make.py`, set-up in its header and in `HANDOFF.md`. Record only the lines in `LINES` with no recording. 73 are missing. If the model can't be fetched, ship with captions and say so. Leave the film's lines alone.
+## Voices
+- Every line in `LINES` is recorded (all 107), and the film's are untouched. If you change a line's words, run `src/voice/make.py` again: it remakes only what changed. Set-up is in its header and in `HANDOFF.md`; the npm and PyPI packages all download from here. Odd pronunciations go in `OVERRIDE` in `phonemes.py`, one-off stress in `EMPHASIS` in `make.py`.
+- Checked: each line plays through in the browser at the right length, captions match in five scenes played with sound on, and speech recognition got the words back. Nobody has listened by ear. Weakest: Kevin's `k_payback` ("I'll pay you back"), which the recogniser mishears.
 
 ## Step 7: feel and finish
 - Tune, breath, board, pictures: whatever is weakest on screen. Sorting and the bag must feel good under a thumb.

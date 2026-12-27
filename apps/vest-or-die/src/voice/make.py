@@ -62,6 +62,7 @@ BRITISH = {'narrator', 'brenda', 'eddie', 'ann', 'voice'}   # b* packs. a* packs
 
 EMPHASIS = {   # line id -> (phonemes, better phonemes)
     'c08a': ('ɪz juː', 'ɪz jˈuː'),
+    'k_lovely': ('ˌʌps lˈɛft.', 'ˈʌps… lˈɛft.'), 'k_who': ('hˌuv ju', 'hˈuv jˌu'), 'k_payback': ('pˈA ju bˈæk', 'pˈA jˌu bˈæk'),
 }
 
 _sess = None

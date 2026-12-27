@@ -24,7 +24,8 @@ SAY = [  # spelling -> how to read it
 ]
 OVERRIDE = {  # lower-case word -> (American, British)
     'kevin': ('kˈɛvən', 'kˈɛvɪn'), 'brenda': ('bɹˈɛndə', 'bɹˈɛndə'), 'dolores': ('dəlˈɔɹəs', 'dəlˈɔːɹɪs'), 'omni': ('ˈɑmni', 'ˈɒmni'),
-    'marvellous': ('mˈɑɹvələs', 'mˈɑːvələs'), 'layoff': ('lˈAˌɔf', 'lˈAˌɒf'), 'amuse': ('əmjˈuz', 'əmjˈuːz'), 'trembly': ('tɹˈɛmbli', 'tɹˈɛmbli'),   # missing or wrong in the dictionary
+    'marvellous': ('mˈɑɹvələs', 'mˈɑːvələs'), 'layoff': ('lˈAˌɔf', 'lˈAˌɒf'), 'amuse': ('əmjˈuz', 'əmjˈuːz'), 'trembly': ('tɹˈɛmbli', 'tɹˈɛmbli'),
+    'drawer': ('dɹˈɔɹ', 'dɹˈɔː'), "nights'": ('nˈIts', 'nˈIts'), "who've": ('hˌuv', 'hˌuːv'), 'kev': ('kˈɛv', 'kˈɛv'),   # missing or wrong in the dictionary
 }
 TAGS = {  # line id -> {word: which entry of the dictionary}. Homographs the dictionary would read the default way.
 }
