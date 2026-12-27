@@ -1,5 +1,7 @@
 # Handoff
 
+> **27 December 2026: `GDD.md` is now the plan for the story, the systems and chapter one.** Chapter one becomes *The Post*. Anything below about Door Nine, the Head of Safety or the inquiry describes the build as it stands today, not what to make next.
+
 Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the interfaces; open those when you need them.
 
 ## What the user asked for
@@ -12,7 +14,7 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 - **Ship every little change:** push it and refresh the private preview (`src/preview/pack.mjs`, same link) straight away. Don't
   wait for a batch, and don't over-test: one quick run of the tests is enough.
 - This is only chapter one of a game lasting hours. The end goal is to usurp the CEO. No outcome ends the game.
-- **Adult-rated, gritty, dirty, sad, acid bad trip.** Swearing is right. No cosy helpers. The settled story is in `story/`, and it wins over every other file.
+- **Adult-rated, gritty, dirty, sad, acid bad trip.** Swearing is right. No cosy helpers. The settled story is in `GDD.md`, and it wins over every other file.
 - Leave the film alone for now, including its mispronounced lines.
 - Subagents are welcome, with effort matched to each job. Don't run everything on high. ChatGPT was told the same.
 - ChatGPT should be able to start from the single word "go" (`AGENTS.md` in the repo root and in this folder).
@@ -39,9 +41,8 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 - Any real phone: frame rate, heat, Safari, iOS sound. Sound was measured, never listened to.
 
 ## Next
-1. The user plays it. Then the opening film, rewritten for the new story, when they ask for it.
-2. Chapter two, from `story/FULL-GAME.md`. It reads `vod.chapter1`.
-3. Merging to `main` is the user's call.
+1. Build chapter one from `GDD.md`, part 10, step by step, pushing each one.
+2. Merging to `main` is the user's call.
 
 ## Tools
 Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` need Playwright.

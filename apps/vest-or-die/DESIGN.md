@@ -1,5 +1,7 @@
 # VEST OR DIE: the plan
 
+> **27 December 2026: `GDD.md` is now the plan for the story, the systems and chapter one.** Chapter one becomes *The Post*. Anything below about Door Nine, the Head of Safety or the inquiry describes the build as it stands today, not what to make next.
+
 **One line:** climb the ladder of the greediest company on Earth by making bad choices, and trade the stock market
 those choices move, live, between meetings.
 
@@ -80,7 +82,7 @@ Not in the slice: everything after chapter one, cloud saves, multiplayer.
 
 ## Chapter one: Door Nine
 
-**The story is `story/CHAPTER-ONE.md`, as written. If anything here disagrees with it, that file wins.**
+**This is the old chapter, still in the code. `GDD.md` part 9 replaces it.**
 
 Adult-rated. Gritty, dirty, sad: a bad trip with a payroll. The jokes are gallows jokes. Nobody explains a clue: not the
 safety note, not "You're not him", not page 1 of 2, and not that Kevin has stopped swearing.

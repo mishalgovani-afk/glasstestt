@@ -1,5 +1,7 @@
 # Status board
 
+> **27 December 2026: `GDD.md` is now the plan for the story, the systems and chapter one.** Chapter one becomes *The Post*. Anything below about Door Nine, the Head of Safety or the inquiry describes the build as it stands today, not what to make next.
+
 | Area | Files | Owner | State |
 |---|---|---|---|
 | Engine, title, stage | `js/core/`, `js/gfx/`, `js/stage.js`, `js/title3d.js` | Claude | Done |
@@ -31,3 +33,5 @@ See `CODEX-TASKS.md`.
 - 2026-12-27 Claude: re-recorded all 81 gameplay lines with correct pronunciation (the "ay" sound was wrong everywhere). The film still has the old recordings, on purpose: the user wants the film left alone for now.
 - 2026-12-27 Claude: chapter one is now Door Nine, from `story/CHAPTER-ONE.md`. The old act one, its endings and its recordings are gone. New set, Ann, the folder woman, the crowd, a voicemail. The film is unchanged and still tells the old story.
 - 2026-12-27 Claude: three browser runs at phone size reached their cards with no errors: Brenda (no trades, $70), Kevin (both trades, bought the printer), yourself (both trades, bought Eddie). All 132 lines voiced. Paused here; not played on a real phone.
+
+- 2026-12-27 Claude: full game design document written, `GDD.md`. New chapter one (The Post), the bag, sorting, new full-game spine. No code changed.
