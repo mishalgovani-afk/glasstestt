@@ -461,7 +461,7 @@ export const audio = {
   // One voice at a time. `text` is optional and only improves the guess when the file is missing.
   say(id, text) {
     audio.stopVoice();
-    let src = null, over = false, dog = 0, finish; const v = { id, duration: lengths?.map?.[id] ?? (text ? 0.7 + text.length / 15 : 2.5) };
+    let src = null, over = false, dog = 0, finish; const v = { id, recorded: !!lengths?.map?.[id], duration: lengths?.map?.[id] ?? (text ? 0.7 + text.length / 15 : 2.5) };
     const data = eng ? new Float32Array(eng.tap.fftSize) : null; let shown = 0;
     v.done = new Promise((res) => { finish = () => { if (over) return; over = true; clearTimeout(dog); if (current === v) { current = null; quiet(() => eng?.ducking(false)); } res(); }; });
     v.level = () => {

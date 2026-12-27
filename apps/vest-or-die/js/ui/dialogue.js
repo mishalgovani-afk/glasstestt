@@ -12,7 +12,7 @@ export function createDialogue(root, audio, keys) {
   const live = h('div', 'sr'); live.setAttribute('aria-live', 'polite'); root.append(live);
 
   async function say({ id, who: w, text, mood, onVoice }) {
-    if (job) job.finish(true);
+    if (job) job.finish();
     const [name, col] = who(w), solo = w === 'narrator' || w === 'you' || !w;
     const layer = h('div', 'saylayer'), bal = h('button', `balloon m-${mood || 'neutral'} ${solo ? 'solo' : ''}`);
     const words = String(text).split(/\s+/);
@@ -28,31 +28,31 @@ export function createDialogue(root, audio, keys) {
     const dur = Math.max(0.5, v?.duration || guess), chars = words.map((x) => x.length + 1), total = chars.reduce((a, c) => a + c, 0);
     if (v) try { onVoice?.(v); } catch { /* the line still plays */ }
     let acc = 0; const at = chars.map((c) => { const t = (acc / total) * dur * 0.94; acc += c; return t; });
-    let n = 0, t = 0, voiceT = null, silent = !v;
+    let n = 0, t = 0;
     return new Promise((res) => {
       const reveal = (to) => { while (n < to) spans[n++].classList.add('on'); if (n === spans.length) bal.classList.add('done'); };
       const J = job = {
-        finish(cut) {
-          if (job !== J) return; job = null; if (cut || voiceT === null) audio.stopVoice();
+        finish() {
+          if (job !== J) return; job = null; audio.stopVoice();
           live.textContent = ''; layer.classList.add('out'); setTimeout(() => layer.remove(), 200); res();
         },
         tap() { if (t < 0.15) return; if (n < spans.length) { reveal(spans.length); } else { audio.sfx('click'); J.finish(); } },
         tick(dt) {
           t += dt; let k = n; while (k < at.length && at[k] <= t) k++; if (k > n) reveal(k);
           b.o.wob = 2.2 + 3 * clamp(audio.level(v));
-          if (voiceT === null && t > dur + 2.5) voiceT = t;
-          const ended = silent ? t > dur : voiceT !== null;
-          if (ended && n === spans.length) { if (voiceT === null) voiceT = t; if (t - voiceT > (silent ? 1.4 : 0.9)) J.finish(); }
         },
       };
-      if (calm()) reveal(spans.length);
-      Promise.resolve(v?.done).then(() => { if (!silent && voiceT === null) voiceT = Math.max(t, 0.01); }, () => { silent = true; });
+      if (!v || v.recorded === false || audio.muted || calm()) reveal(spans.length);
+      else if (v.done) {
+        const showAll = () => { if (job === J) reveal(spans.length); };
+        v.done.then(showAll, showAll);
+      }
       layer.addEventListener('click', J.tap);
     });
   }
 
-  function choose({ prompt, seconds, options }) {
-    if (job) job.finish(true);
+  function choose({ prompt, seconds = 0, options }) {
+    if (job) job.finish();
     return new Promise((res) => {
       const wrap = h('div', 'choose'), fuse = seconds > 0 ? h('div', 'fuse', `<svg aria-hidden="true"><path class="rope0"/><path class="rope"/><path class="burnt"/><g class="spark"><path d="M0-13L3.500-4.500 12-8 6 0 13 5 4 5.500 1 13-3 5.500-11 8-5.500 1-13-4-4-4z"/><circle r="4"/></g></svg><span class="secs"></span>`) : null;
       wrap.setAttribute('role', 'group'); if (prompt) wrap.setAttribute('aria-label', prompt);
@@ -102,7 +102,7 @@ export function createDialogue(root, audio, keys) {
   }
   keys.push((e) => {
     if (pick && e.key >= '1' && e.key <= '9') { pick.sel(e.key - 1); return true; }
-    if (job && (e.key === ' ' || e.key === 'Enter') ) { job.tap(); return true; }
+    if (job && (e.key === ' ' || e.key === 'Enter')) { if (!e.repeat) job.tap(); return true; }
     return false;
   });
   return { say, choose, tick(dt) { job?.tick(dt); pick?.tick(dt); } };
