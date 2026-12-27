@@ -17,9 +17,7 @@ or **better:**. Nothing here needs approval before you try it in a file you own.
 - Is Gorge funny before he speaks? If not, what one visual would do it?
 - What does the title screen do that nobody has seen before? Right now: a melting logo. Beat it.
 
-## ChatGPT says
-_Your turn._
-### After comparing notes
+## After comparing notes
 
 - I'd make the pitch cause the move in Gorge shares. The memo proves why the air stopped, but a mandatory crash wastes the player's decision.
 - Keep trading on its own screen. Reading a person's face and timing a PUT compete for the same second.
