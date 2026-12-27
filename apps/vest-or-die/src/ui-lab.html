@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>UI lab</title>
+<link rel="stylesheet" href="../styles.css"><style>
+#bg{position:fixed;inset:0;background:conic-gradient(from 40deg at 40% 35%,#c6ff1a,#ff8a1f,#ff2d87,#6a2cff,#1d0b2e,#fff3d6,#c6ff1a)}
+#lab{position:fixed;left:4px;top:30%;z-index:9;display:grid;gap:2px}#lab button{font:12px sans-serif}.nolab #lab{display:none}</style></head>
+<body><div id="bg"></div><div id="ui"></div><div id="lab"></div>
+<script type="module">
+import { createUI } from '../js/ui/index.js';
+import { Market } from '../js/sim/market.js';
+import { Book } from '../js/sim/book.js';
+const q = new URLSearchParams(location.search); if (q.has('s')) document.body.classList.add('nolab');
+const audio = { muted: false, mute(v) { this.muted = v; }, sfx() {}, say: () => ({ duration: 2.4, done: new Promise((r) => setTimeout(r, 2400)), level: () => Math.random() }) };
+const m = new Market(7), b = new Book(100, m), ui = createUI(document.getElementById('ui'), { audio: q.has('silent') ? undefined : audio });
+ui.bindMarket(m, b, {}); Object.assign(window, { ui, m, b });
+const stats = (x) => ui.stats({ cash: b.cash, clout: 35, soul: 50, heat: 12, rank: 'Unpaid Intern', ...x });
+const T = (o) => ui.trade({ seconds: 45, title: 'Lunch break', goal: 'Leave with more than you came with', focus: 'NAPP', ...o }).then((r) => (window.r = r));
+const opt = [{ id: 'a', label: 'Steal the deck', hint: 'Clout up. Kevin down.' }, { id: 'b', label: 'Fix slide nine', hint: 'Costs you a night and some self-respect' }, { id: 'c', label: 'Add a photo of Gorge' }, { id: 'd', label: 'Ask Dolores for help', locked: true, hint: 'She remembers that you refused her tip' }];
+const S = {
+  title: () => { window.t = ui.title({ onStart: () => (window.r = 'start'), onSkipToGame: () => (window.r = 'skip'), market: m }); },
+  cine: () => { const c = ui.cine({ onSkip: () => { window.r = 'skipped'; c.close(); } }); c.caption('narrator', 'And the Market looked upon the nothing, and saw that it was good. So it raised the price.'); c.progress(.4); window.c = c; },
+  cine2: () => { S.cine(); window.c.caption('gorge', 'Team, this company is a family. And this quarter, the family is losing nine thousand children.'); },
+  loading: () => ui.loading(.62, 'Polishing the planet'), card: () => ui.titleCard('Basement B7', 'Day one. Unpaid. Unvested.'),
+  say: () => { stats(); return ui.say({ id: 'x', who: 'dolores', text: "You've got the face of someone with a hundred dollars. Want a tip?", mood: 'smug', onVoice: (v) => (window.v = v) }).then(() => (window.r = 'said')); },
+  angry: () => { stats(); return ui.say({ id: 'x', who: 'gorge', text: 'A trillion dollars, gone! Somebody did this! Not me. I was eating.', mood: 'angry' }); },
+  narr: () => { stats(); return ui.say({ id: 'x', who: 'narrator', text: 'Clause three hundred and nine: any intern who takes the blame becomes, legally, management.', mood: 'neutral' }); },
+  choose: () => { stats(); return ui.choose({ prompt: 'Kevin is looking away. What now?', seconds: 12, options: opt }).then((r) => (window.r = r)); },
+  choose3: () => { stats(); return ui.choose({ prompt: 'Sign it?', seconds: 0, options: opt.slice(0, 3) }); },
+  late: () => { stats(); return ui.choose({ prompt: 'Quick!', seconds: 1.6, options: opt.slice(0, 3) }).then((r) => (window.r = r)); },
+  stats: () => { stats(); setTimeout(() => stats({ cash: 12480, clout: 47, soul: 18, heat: 72, rank: '2', delta: { cash: 12380, clout: 12, soul: -32, heat: 60 } }), 300); },
+  tut: () => { stats(); T({ tutorial: true }); }, idle: () => { stats(); T(); },
+  win: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 40); b.option('NAPP', 'call', 30); m.shock('NAPP', 45, 3); }, 300); },
+  lose: () => { stats(); T({ title: 'Flash crash' }); setTimeout(() => { b.buy('NAPP', 40); b.option('NAPP', 'put', 20); m.shock('NAPP', -35, 3); }, 300); },
+  hold: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 60); m.shock('NAPP', 14, 3); }, 300); setTimeout(() => ui.news({ sym: 'NAPP', text: 'Nappr unveils pillow, calls it a platform', tone: 'good' }), 1500); },
+  sold: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 90); m.shock('NAPP', 40, 1); }, 200); setTimeout(() => b.sell('NAPP', 1), 2700); },
+  news: () => { stats(); ui.news({ sym: 'AIRR', text: 'Breathe+ has run out of air. Customers asked to share.', tone: 'bad' }); },
+  ending: () => ui.ending({ id: 'shark', title: 'The Shark', verdict: 'You sold a friend, a memo and a stapler before lunch. The board is proud, and slightly afraid.', cliffhanger: 'Somewhere on floor two, a phone is ringing for you.', stats: { cash: 4210, clout: 71, soul: 6, heat: 48, rank: 'Unpaid Intern' }, choices: ['Signed the contract without reading it', "Put your name on Kevin's deck", 'Shorted the air supply', 'Blamed Kevin'] }).then((r) => (window.r = r)),
+};
+for (const k in S) { const x = document.createElement('button'); x.textContent = k; x.onclick = S[k]; document.getElementById('lab').append(x); }
+let last = performance.now(); const loop = (t) => { const dt = Math.min(.1, (t - last) / 1000); last = t; m.step(dt); ui.tick(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+await document.fonts.ready; S[q.get('s')]?.();
+</script></body></html>
