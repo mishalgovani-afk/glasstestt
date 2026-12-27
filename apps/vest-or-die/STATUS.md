@@ -36,3 +36,4 @@ See `CODEX-TASKS.md`.
 
 - 2026-12-27 Claude: full game design document written, `GDD.md`. New chapter one (The Post), the bag, sorting, new full-game spine. No code changed.
 - 2026-12-27 Claude: The Post, steps 1 to 3 built on `claude/vest-the-post`: the new story, the sorting job, the bag, both shops and the search. The user asked for one session per step from here. What's left is in `NEXT.md`.
+- 2026-12-27 Claude: The Post, step 4 built: the burial tin (hold to take, Brenda turns round) and trading on a $30 limit ($60 in the gold lanyard). The count, the bill and the scrap table seen working in a browser.

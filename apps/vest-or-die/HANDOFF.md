@@ -1,6 +1,6 @@
 # Handoff
 
-> **Building The Post now, one session per step: start with `NEXT.md`.** Branch `claude/vest-the-post`. Steps 1 to 3 (story, sorting, bag and shops) are live in the preview.
+> **Building The Post now, one session per step: start with `NEXT.md`.** Branch `claude/vest-the-post`. Steps 1 to 4 (story, sorting, bag and shops, the tin and the trading limit) are live in the preview.
 
 > **27 December 2026: `GDD.md` is now the plan for the story, the systems and chapter one.** Chapter one becomes *The Post*. Anything below about Door Nine, the Head of Safety or the inquiry describes the build as it stands today, not what to make next.
 
