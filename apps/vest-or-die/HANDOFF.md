@@ -48,11 +48,15 @@ Read this, then `STATUS.md`. `GDD.md` is the plan and the only truth about story
 - Item pictures are simple inline drawings. Posters and sky are painted in code. ChatGPT's tasks 6 and 11 replace them.
 - Voices are synthetic.
 
+## Tested
+- 41 tests. Three whole playthroughs at 390x844 with real touches in a desktop browser (27 December 2026): winning the desk, losing it, and broke with an empty bag. Every scene change watched on film, the title at 320x568.
+
 ## Not tested
 - Any real phone: frame rate, heat, Safari, iOS sound. Sound was measured, never listened to.
 
 ## Next
-1. The user plays it on a phone. Then chapter two (`GDD.md` part 5): it reads the `vod.chapter1` save.
+1. The user is having ChatGPT check the dialogue (wording only). If lines change, `src/voice/make.py` remakes just those.
+2. The user plays it on a phone. Then chapter two (`GDD.md` part 5): it reads the `vod.chapter1` save.
 
 ## Tools
 Run `python3 -m http.server 8123` in the repo root first. Playwright scripts need `NODE_PATH=/opt/node22/lib/node_modules`; `OUT` is where pictures go.
@@ -75,3 +79,5 @@ Software rendering is slow: at most two browsers at once. `locator.click()` can 
 
 Rebuilding assets: `src/blender/` needs `pip install bpy` (Python 3.13). `src/voice/make.py` needs `KOKORO_MODEL` (join the
 parts in the npm package `kokoro-q8-shards`) and `KOKORO_VOICES` (the `voices` folder of the npm package `kokoro-js`), and `MISAKI` for the pronunciation dictionaries (see its header).
+
+The repo's root `AGENTS.md` still sends ChatGPT to an old branch (`claude/optimistic-dijkstra-ubz3c9`); the one in this folder is right.

@@ -158,7 +158,7 @@ function play({ root, audio, rng, state, round, kit, say, easy }) {
       if (!root.isConnected) return finish(true);
       if (over) return;
       const dt = Math.min(0.1, (now - last) / 1000); last = now; time += dt;
-      const r = belt.tick(dt); if (r.fell) { audio.sfx('drag'); float('One on the floor', -110, 150, 'bad'); }
+      const r = belt.tick(dt); if (r.fell) { audio.sfx('drag'); float('One on the floor', 0, 150, 'bad'); }
       if (grab && !grab.moved && !grab.spent && now - grab.t0 > HOLD) flip(true);
       if (belt.front !== item) deal(); piles(); buttons(); chat();
       if (capT > 0 && (capT -= dt) <= 0) { capT = 0; cap.classList.remove('on'); }
