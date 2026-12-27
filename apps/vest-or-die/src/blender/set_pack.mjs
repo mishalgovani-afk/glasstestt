@@ -20,7 +20,8 @@ for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) 
   tris += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
 }
 // quantizing moves its offset into the node, which would spoil pivots: animated nodes keep the name, the mesh goes in a child
-for (const n of doc.getRoot().listNodes()) if (n.getExtras().pivot && n.getMesh()) {
+for (const n of doc.getRoot().listNodes()) if (n.getExtras().wrap && n.getMesh()) {
+  const { wrap, ...rest } = n.getExtras(); n.setExtras(rest);
   n.addChild(doc.createNode(n.getName() + '_mesh').setMesh(n.getMesh())); n.setMesh(null);
 }
 await doc.transform(weld(), prune({ keepLeaves: true, keepAttributes: true, keepExtras: true }),

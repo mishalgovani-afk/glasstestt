@@ -15,12 +15,12 @@ if hasattr(mod, 'main'):
     mod.main(sc, mode, size, spp)
 else:
     k, objs = mod.build(sc)
-    out = 'set-' + name
+    out = getattr(mod, 'OUTNAME', 'set-' + name)
     if mode == 'check':
-        if not os.environ.get('NODUMMY'): L.dummy(k.empties['spot_actor'])
+        if not os.environ.get('NODUMMY') and 'spot_actor' in k.empties: L.dummy(k.empties['spot_actor'])
         L.snap(out + os.environ.get('NODUMMY', ''), mod.CAM, mod.LOOK, spp=spp, scale=size / 1000)
     else:
-        dead = L.atlas(objs['baked'], mod.EYES, size, mod.ROOM)
+        dead = L.atlas(objs['baked'], mod.EYES, size, mod.ROOM, hidden=getattr(mod, 'HIDDEN', .3))
         L.bake(objs['baked'], out, size, spp, getattr(mod, 'EXPOSURE', 1.))
         L.export(objs, out, dead, k, getattr(mod, 'post', None))
         if size >= 2048: L.publish(out)

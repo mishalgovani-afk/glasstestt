@@ -3,12 +3,12 @@ import * as THREE from 'three';
 
 const MOODS = {
   // morphs, eyelid rest (0 open, 1 shut), head pitch, head roll, energy
-  neutral: { m: {}, lid: 0.12, x: 0, z: 0, e: 1 },
-  smug: { m: { smile: 0.55, browUp: 0.25, squint: 0.4 }, lid: 0.42, x: -0.09, z: 0.09, e: 0.8 },
-  angry: { m: { browDown: 1, frown: 0.7, squint: 0.35 }, lid: 0.18, x: 0.1, z: 0, e: 1.7 },
+  neutral: { m: {}, lid: 0.06, x: 0, z: 0, e: 1 },
+  smug: { m: { smile: 0.55, browUp: 0.25, squint: 0.3 }, lid: 0.16, x: -0.09, z: 0.09, e: 0.8 },
+  angry: { m: { browDown: 1, frown: 0.7, squint: 0.35 }, lid: 0.08, x: 0.1, z: 0, e: 1.7 },
   happy: { m: { smile: 1, browUp: 0.5 }, lid: 0.06, x: -0.04, z: -0.05, e: 1.5 },
   scared: { m: { browUp: 1, frown: 0.55, jawOpen: 0.16 }, lid: -0.12, x: 0.05, z: 0.05, e: 2.4 },
-  sad: { m: { frown: 1, browUp: 0.6 }, lid: 0.36, x: 0.16, z: -0.07, e: 0.55 },
+  sad: { m: { frown: 1, browUp: 0.6 }, lid: 0.17, x: 0.16, z: -0.07, e: 0.55 },
   shock: { m: { browUp: 1, jawOpen: 0.7 }, lid: -0.2, x: -0.1, z: 0, e: 1.4 },
 };
 const damp = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
@@ -21,7 +21,8 @@ export function createCast(assets, mats, gfx) {
       const root = new THREE.Group(), model = assets.glb(`char-${name}`); root.add(model); root.name = name;
       const n = (id) => model.getObjectByName(id);
       const body = n('body'), head = n('head'), eyes = [n('eyeL'), n('eyeR')].filter(Boolean), lids = [n('lidL'), n('lidR')].filter(Boolean);
-      const hands = [n('handL'), n('handR')].filter(Boolean), screen = n('screen');
+      const hands = [n('handL'), n('handR')].filter(Boolean), scr = n('screen');
+      let screen = scr?.isMesh ? scr : null; scr?.traverse((o) => { if (!screen && o.isMesh) screen = o; });
       const morphs = [], hulls = [];
       model.traverse((o) => {
         if (!o.isMesh) return;

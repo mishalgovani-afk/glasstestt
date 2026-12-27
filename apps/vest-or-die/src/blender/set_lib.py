@@ -244,7 +244,7 @@ def marble(a, b, vein, scale=1., emit=0.):
 @cached
 def velvet(a, b):
     n = N('velvet'); v = n.shift(n.pc)
-    c = n.mix(n.step(n.noise(v, 6, 5, .6, 1.5), .3, .7), a, b)
+    c = n.mix(n.math('MULTIPLY', n.step(n.noise(v, 4, 4, .55, .8), .35, .75), .4), a, b)
     c = n.mix(n.math('MULTIPLY', n.noise(v, 220, 2), .35), c, '#080006')
     return n.out(c, n.noise(v, 180, 2), .3, .004)
 
@@ -599,6 +599,13 @@ def atlas(o, cams, size, room_pts, margin_px=2, hidden=.3):
             if any(sees(q, no, r) for r in rooms for q in pts): best = hidden
             else: dead[f] = True; best = .02
         wt[f] = best
+    # sample points can miss a face that still shows at the edge: keep two rings of neighbours around visible faces
+    ek = {}
+    for f, p in enumerate(me.polygons):
+        for e in p.edge_keys: ek.setdefault(e, []).append(f)
+    for _ in range(2):
+        add = [f for fs in ek.values() if any(not dead[g] for g in fs) for f in fs if dead[f]]
+        for f in add: dead[f] = False; wt[f] = hidden * .6
     ar = np.array([p.area for p in me.polygons])
     sel = np.zeros(n, bool); live_n = 0
     for fs in isl.values():
@@ -711,7 +718,7 @@ def split(objs, k):
             pv = Vector(k.pivots.get(g, (0, 0, 0)))
             for v in bm.verts: v.co -= pv
         bm.to_mesh(me); bm.free()
-        if gi: o = bpy.data.objects.new(g, me); o.location = pv; o['baked'] = 1; o['pivot'] = 1; bpy.context.collection.objects.link(o); objs[g] = o
+        if gi: o = bpy.data.objects.new(g, me); o.location = pv; o['baked'] = 1; o['wrap'] = 1; bpy.context.collection.objects.link(o); objs[g] = o
 
 
 def mirror(objs, names, plane_y):
@@ -724,6 +731,20 @@ def mirror(objs, names, plane_y):
         bpy.context.collection.objects.link(c); objs['mirror_' + n] = c
 
 
+def cull_mirror(objs, eyes, plane_y, z0, z1, xm):
+    """Keep only the mirrored faces that can be seen through the glass."""
+    o = objs['mirror_baked']; o.data = o.data.copy(); bm = bmesh.new(); bm.from_mesh(o.data); kill = []
+    for f in bm.faces:
+        ok = False
+        for v in [f.calc_center_median()] + [v.co for v in f.verts]:
+            q = Vector((v.x, 2 * plane_y - v.y, v.z))
+            for e in eyes:
+                t = (plane_y - e[1]) / (q.y - e[1]) if q.y > plane_y else 0
+                p = Vector(e).lerp(q, t); ok |= t > 0 and z0 < p.z < z1 and abs(p.x) < xm
+        if not ok: kill.append(f)
+    bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.to_mesh(o.data); bm.free(); print('MIRROR faces', len(o.data.polygons))
+
+
 def export(objs, name, dead=None, k=None, post=None):
     if dead is not None and dead.any():
         o = objs['baked']; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
@@ -732,7 +753,7 @@ def export(objs, name, dead=None, k=None, post=None):
     if post: post(objs)
     if k:
         for n in k.pivots:
-            if n in objs: objs[n]['pivot'] = 1
+            if n in objs: objs[n]['wrap'] = 1
     bpy.ops.object.select_all(action='DESELECT')
     bk = bpy.data.materials.get('baked') or bpy.data.materials.new('baked'); lampm = extra('lamp')
     for n, o in objs.items():

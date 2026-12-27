@@ -94,7 +94,7 @@ def surf(f, x, y, z0=1.2, z1=-.3):
         k = np.nonzero(d < 0)[0]
         if len(k) and k[0] > 0:
             j = k[0]; t = d[j - 1] / (d[j - 1] - d[j]); z = zs[j - 1] + (zs[j] - zs[j - 1]) * t
-        else: z = zs[np.argmin(d)]
+        else: out[i] = snap(f, np.array([[x[i], y[i], zs[np.argmin(d)]]], F))[0]; continue
         out[i] = (x[i], y[i], z)
     return out
 def grad(f, P, e):
@@ -169,14 +169,14 @@ def simplify(m, tris, cw=.6, nw=.15, mw=.0):
 def compact(m):
     u, inv = np.unique(m.f, return_inverse=True)
     return Mesh(m.v[u], m.n[u], inv.reshape(-1, 3), m.c[u], {k: (p[u], n[u]) for k, (p, n) in m.m.items()})
-def piece(f, lo, hi, h, col, tris, hide=(), **kw):
+def piece(f, lo, hi, h, col, tris, hide=(), cw=.2, **kw):
     """One garment: extract, colour, drop what is buried in others, simplify."""
     v, n, t = extract(f, lo, hi, h)
     for g, e in hide:
         t = t[~(g(v) < -e)[t].all(1)]
     c = col(v, n) if callable(col) else fill(col, len(v)) * (1 + .10 * fbm(v, 9, 5) + .06 * noise(v, 90, 3))[:, None]
     cv = cavity(f, v, n, h * 2.5); c = c * (1 - .28 * np.clip(cv, 0, 1) + .14 * np.clip(-cv, 0, 1))[:, None]
-    return simplify(compact(Mesh(v, n, t, np.clip(c, 0, 1))), tris, **kw)
+    return simplify(compact(Mesh(v, n, t, np.clip(c, 0, 1))), tris, cw=cw, **kw)
 
 def grid(P, c, closeu=False, closev=False):
     """P[u,v,3] -> smooth-shaded quad grid."""
@@ -224,7 +224,7 @@ def ribbon(pts, nrm, w, col, off):
     m.n = np.repeat(nrm, 2, 0).astype(F); return m
 
 # ---------- eyes, lids, teeth, hands ----------
-def eye(R, iris, iris2, ia=.62, pa=.28, white='#f3eee2', edge='#d9826a', seg=26):
+def eye(R, iris, iris2, ia=.62, pa=.28, white='#f3eee2', edge='#d9826a', seg=22):
     rng = np.random.default_rng(3); W, I, I2, K, E = lin(white), lin(iris), lin(iris2), lin('#070408'), lin(edge)
     rows = [(1e-3, K), (pa * .98, K), (pa, I2 * 1.2), ((pa + ia) * .5, I), (ia * .88, I * .6), (ia, I * .12), (ia + .02, W * .72), (ia + .12, W), (1.05, W), (1.35, mix(W, E, .35)), (1.65, E * .8), (2.3, E * .5)]
     a = np.linspace(0, 2 * np.pi, seg, endpoint=False); P = []; C = []
@@ -243,7 +243,7 @@ def lid(R, e0, tilt=0., arch=.12, skin='#d99', rim='#a44', shadow=None, lash=0.,
     """Upper lid. e0 = elevation of its edge when open (rad); turning X by +1.2 shuts it. tilt>0 droops the outer corner."""
     t = np.linspace(.10, np.pi - .10, nu); x = np.cos(t) * side; P = []; C = []
     e = e0 + arch * (np.sin(t) - .6) - tilt * x; s0, s1 = lin(skin), lin(shadow or skin)
-    rows = [(0, 1.00, 0), (-.05, 1.0 + thick * .5, .0), (.0, 1.05 + thick, .1), (.10, 1.05 + thick * .95, .5), (.28, 1.05 + thick * .55, .9), (.55, 1.05 + thick * .5, .7), (.95, 1.05 + thick * .5, .25), (1.4, 1.05 + thick * .4, 0), (2.0, 1.04, 0)]
+    rows = [(0, 1.00, 0), (-.05, 1.0 + thick * .5, .0), (.0, 1.05 + thick, .7), (.10, 1.05 + thick * .95, .9), (.28, 1.05 + thick * .55, 1.), (.55, 1.05 + thick * .5, 1.), (.95, 1.05 + thick * .5, .8), (1.4, 1.05 + thick * .4, 0), (2.0, 1.04, 0)]
     for de, rr, k in rows:
         an = e + de; P.append(np.stack([R * rr * np.cos(t) * side, R * rr * np.sin(t) * np.sin(an), R * rr * np.sin(t) * np.cos(an)], 1))
         C.append(np.repeat((lin(rim) if k == 0 and de <= 0 else mix(s0, s1, k))[None], nu, 0))
@@ -258,7 +258,7 @@ def lid(R, e0, tilt=0., arch=.12, skin='#d99', rim='#a44', shadow=None, lash=0.,
             f = np.array([[0, 1, 3], [1, 2, 3], [2, 0, 3], [1, 0, 3]]); out.append(Mesh(v, vnormals(v, f[:3]), f[:3], fill('#140a14', 4)))
     return join(out)
 def tooth(c, r, yaw, col='#efe3c4', roll=0., up=True):
-    m = ball((0, 0, 0), r, col, 8, 6, None, .55); y = (m.v[:, 1] / r[1]) * (1 if up else -1)
+    m = ball((0, 0, 0), r, col, 7, 5, None, .55); y = (m.v[:, 1] / r[1]) * (1 if up else -1)
     m.c = mix(m.c, lin('#b98a4a'), ss(.1, 1., y) * .7).astype(F); R = rot(0, yaw, roll); m.v = m.v @ R.T + A(*c); m.n = m.n @ R.T; return m
 
 def hand(L, fat, base, red, nail='#e9b9a4', curl=.5, fingers=3, tris=950, spots=0., side=1, h=None, spread=1., extra=None):
@@ -292,7 +292,7 @@ def hand(L, fat, base, red, nail='#e9b9a4', curl=.5, fingers=3, tris=950, spots=
         if spots: c = mix(c, lin('#7a4a2a'), spots * ss(.42, .6, noise(v, 6 / L, 9)) * (n[:, 0] > 0))
         for cc, dr in nails: c = mix(c, lin(nail), ss(.03 * L, .012 * L, ell(v, cc, (.03 * L, .068 * L * fat, .054 * L * fat), rot(0, 0, math.atan2(dr[0], -dr[1])))))
         return c
-    m = piece(f, (-.62 * L, -1.35 * L, -.5 * L), (.35 * L, .22 * L, .75 * L), h or L * .022, col, tris)
+    m = piece(f, (-.62 * L, -1.35 * L, -.5 * L), (.35 * L, .22 * L, .75 * L), h or L * .022, col, tris, cw=.5)
     out = {'skin': m, 'segs': segs, 'fr': fr}
     if side < 0:
         out['skin'] = m.mirrored(); out['segs'] = [s * A(-1, 1, 1) for s in segs]
@@ -330,7 +330,7 @@ class Rig:
                 D[:, 0] = -sg * g * v * S * .12; D[:, 1] = -g * (v ** 2 * .85 - .28) * S; D[:, 2] += np.exp(-((dy + S * .35) / (S * .35)) ** 2) * ss(1, .2, u) * front * S * .18
         for i, (e, R) in enumerate(s.eyes):
             by = s.brow_y[i]; sd = np.sign(e[0]); sidef = ss(-.6 * R, .5 * R, x * sd); 
-            b = np.exp(-((y - by) / (R * .75)) ** 2) * ss(2.3, 1.1, np.abs(x - e[0]) / R) * front * sidef; inn = ss(.9, -.9, (x - e[0]) * sd / R)
+            b = np.exp(-((y - by) / (R * .75)) ** 2) * ss(2.3, 1.1, np.abs(x - e[0]) / R) * front * sidef * ss(1.12, 1.6, np.linalg.norm(P - A(*e), axis=1) / R); inn = ss(.9, -.9, (x - e[0]) * sd / R)
             if k == 'browUp': D[:, 1] += b * R * (.55 + .2 * inn)
             if k == 'browDown': D[:, 1] -= b * R * (.12 + .5 * inn); D[:, 0] -= b * sd * R * .22 * inn; D[:, 2] += b * R * .12 * inn
             if k in ('squint', 'smile'):
@@ -367,16 +367,16 @@ class Rig:
         r = inner or (s.W * .95, S * .85, depth * .5); s.cav = ((0, s.my - S * .05, s.zm - up * .8 - r[2]), r)
         return smax(d, -ell(P, *s.cav), .006)
     def lipmask(s, P, soft=.004): 
-        return ss(soft, -soft, np.minimum(tube(P, *s.lipU), tube(P, *s.lipL)) - .001)
+        return ss(soft, -soft, np.minimum(tube(P, *s.lipU), tube(P, *s.lipL)) - .0025)
     def inside(s, P):
         """Inside-of-the-mouth mask."""
-        dy = np.abs(P[:, 1] - s.my_at(P[:, 0])); return ss(-.001, -.010, P[:, 2] - np.interp(P[:, 0], s.lipU[0][:, 0], np.minimum(s.lipU[0][:, 2], s.lipL[0][:, 2]))) * (np.abs(P[:, 0]) < s.W * 1.02) * (ell(P, s.cav[0], A(*s.cav[1]) + .012) < 0)
+        return ss(-.007, -.013, s.base(P)) * (np.abs(P[:, 0]) < s.W * 1.02) * (ell(P, s.cav[0], A(*s.cav[1]) + .012) < 0) * (np.abs(P[:, 1] - s.my_at(P[:, 0])) < s.cav[1][1] * 1.4)
 def socket(d, P, e, R, up, dn, wide=1.05, k=.012, mound=1.32, mk=.04, cx=0.):
     """Fleshy eye mound with an opening from elevation dn to up (radians)."""
     d = smin(d, ell(P, A(*e) + A(0, 0, -R * .12), R * mound), mk); q = P - A(*e)
     y0 = (math.sin(up) + math.sin(dn)) / 2 * R * 1.2; b = (math.sin(up) - math.sin(dn)) / 2 * R * 1.2
     a = np.sqrt(((q[:, 0] - cx) / (R * wide)) ** 2 + ((q[:, 1] - y0) / b) ** 2); cut = np.maximum((a - 1) * b * .9, -q[:, 2] - R * .1)
-    d = smax(d, -cut, k); return smax(d, -(np.sqrt((q ** 2).sum(1)) - R * 1.10), .010)
+    d = smax(d, -cut, k); return smax(d, -(np.sqrt((q ** 2).sum(1)) - R * 1.045), .010)
 def bristle(P, seed=3): return .0022 * noise(P * A(1, .35, 1), 210, seed) + .0016 * noise(P * A(1, .5, 1), 95, seed + 1)
 def groove(d, P, pts, r, k): return smax(d, -tube(P, pts, r), k)
 

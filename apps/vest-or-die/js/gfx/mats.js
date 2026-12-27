@@ -72,7 +72,7 @@ export function createMats() {
     teeth: S({ vertexColors: true, roughness: 0.18, envMapIntensity: 1.1 }),
     gold: detail(S({ color: '#ffb52e', metalness: 1, roughness: 0.2, envMapIntensity: 1.25 }), pores, { scale: 2.5, strength: 0.05, rough: 0.22 }),
     chrome: S({ color: '#f2f0ff', metalness: 1, roughness: 0.07, envMapIntensity: 1.2 }),
-    glass: S({ color: '#bfe8e0', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, envMapIntensity: 2.2, depthWrite: false }),
+    glass: S({ color: '#bfe8e0', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.13, envMapIntensity: 2.2, depthWrite: false }),
     plastic: cc ? P({ vertexColors: true, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.12 }) : S({ vertexColors: true, roughness: 0.25 }),
     rubber: S({ vertexColors: true, roughness: 0.72 }),
     lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.4, 2.4) }),

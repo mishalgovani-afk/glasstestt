@@ -113,9 +113,9 @@ export function puffs(count, { color = '#fff', opacity = 0.6, add = false, tex =
 /** An egg in a tie. One instanced draw for bodies, one for pupils. Feet at y = 0, about 1.25 m tall, faces +Z. */
 export function eggCrowd(count, { env = 1 } = {}) {
   const skin = '#f0a678', S = (r, a = 16, b = 12) => new THREE.SphereGeometry(r, a, b), parts = [];
-  const egg = lathe([[0, 0.2], [0.17, 0.215], [0.27, 0.29], [0.325, 0.42], [0.335, 0.56], [0.325, 0.68]], 24), top = lathe([[0.328, 0.67], [0.32, 0.8], [0.285, 0.96], [0.22, 1.09], [0.12, 1.175], [0, 1.2]], 24);
+  const egg = lathe([[0, 0.2], [0.17, 0.215], [0.27, 0.29], [0.325, 0.42], [0.335, 0.56], [0.325, 0.68]], 36), top = lathe([[0.328, 0.67], [0.32, 0.8], [0.285, 0.96], [0.22, 1.09], [0.17, 1.145], [0.11, 1.18], [0.05, 1.195], [0, 1.2]], 36);
   parts.push([egg, '#ffffff'], [top, skin]); // white = takes the instance's shirt colour
-  parts.push([new THREE.TorusGeometry(0.322, 0.03, 8, 24).rotateX(Math.PI / 2), '#fdf6ea', at(0, 0.685, 0)]);
+  parts.push([new THREE.TorusGeometry(0.322, 0.03, 8, 36).rotateX(Math.PI / 2), '#fdf6ea', at(0, 0.685, 0)]);
   for (const s of [-1, 1]) {
     parts.push([S(0.105), '#ffffee', at(s * 0.105, 0.93, 0.235, 1, 1.12, 0.8)], [S(0.115, 14, 8), '#c9764f', at(s * 0.105, 0.985, 0.225, 1, 0.62, 0.8, -0.25)], [S(0.055, 10, 8), '#e8895f', at(s * 0.32, 0.86, 0, 0.6, 1.2, 1)]);
     parts.push([new THREE.CapsuleGeometry(0.05, 0.12, 4, 10), '#2b2450', at(s * 0.12, 0.13, 0)], [S(0.085, 12, 8), '#4a1c1c', at(s * 0.12, 0.045, 0.05, 1, 0.55, 1.5)]);

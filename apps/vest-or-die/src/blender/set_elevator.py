@@ -27,7 +27,7 @@ def tuft(k, o, u, v, nu, nv, cells, depth, mat, btn):
 
 
 def build(sc):
-    k = Kit(11); k.warp = warp; G = extra('gold')
+    k = Kit(11); malachite = marble('#12906a', '#064a3c', '#b8ffb0', 2.4); k.warp = warp; G = extra('gold')
     red = velvet('#d0102e', '#6a0528'); brass = paint('#c8882a', '#5a3010', .3, .75); wd = wood('#9a4218', '#3a1006'); dark = flat('#1c0a18', .2)
     k.pivots = dict(doorL=(-.4, F0 - .02, 0), doorR=(.4, F0 - .02, 0), needle=(0, F1 - .1, 2.02), lever=(-.98, -.1, 1.12))
     k.grid((-W, F0, 0), (2 * W, 0, 0), (0, F1 - F0, 0), 10, 14, carpet('#c8102e', '#ff9a1a', '#5a1ac8', 1.0))
@@ -35,12 +35,12 @@ def build(sc):
     # side walls: wood wainscot, rail, tufted velvet, cornice
     for sx in (-1, 1):
         x = sx * W
-        if sx < 0: tuft(k, (x, F1 - .1, 1.02), (0, F0 - F1 + .2, 0), (0, 0, 1.28), 66, 26, (12, 6), -.06, red, G) if 0 else tuft(k, (x, F0 + .1, 1.02), (0, F1 - F0 - .2, 0), (0, 0, 1.28), 66, 26, (12, 6), .06, red, G)
-        else: tuft(k, (x, F1 - .1, 1.02), (0, F0 - F1 + .2, 0), (0, 0, 1.28), 66, 26, (12, 6), .06, red, G)
+        if sx < 0: tuft(k, (x, F0 + .1, 1.02), (0, F1 - F0 - .2, 0), (0, 0, 1.28), 48, 24, (12, 6), .085, red, G)
+        else: tuft(k, (x, F1 - .1, 1.02), (0, F0 - F1 + .2, 0), (0, 0, 1.28), 48, 24, (12, 6), .085, red, G)
         k.box((.05, F1 - F0, .98), (x + sx * .02, (F0 + F1) / 2, 0), wd, bevel=0, cuts=(0, 10, 3))
         for i in range(4):
             y = F0 + .5 + i * .77; k.box((.035, .6, .62), (x - sx * .01, y, .2), wd, bevel=.025, seg=2, cuts=(0, 2, 2), bulge=.05)
-            k.box((.03, .42, .44), (x - sx * .03, y, .29), wood('#c86a28', '#5a1c0a'), bevel=.02, cuts=(0, 2, 2), bulge=.05)
+            k.box((.03, .42, .44), (x - sx * .03, y, .29), malachite, bevel=.02, cuts=(0, 2, 2), bulge=.05)
         k.box((.08, F1 - F0, .12), (x - sx * .01, (F0 + F1) / 2, 0), brass, bevel=.025, cuts=(0, 8, 0)); k.box((.07, F1 - F0, .07), (x - sx * .02, (F0 + F1) / 2, .96), brass, bevel=.02, cuts=(0, 10, 0))
         k.box((.12, F1 - F0, .14), (x - sx * .02, (F0 + F1) / 2, 2.27), brass, bevel=.04, seg=2, cuts=(0, 10, 0))
         k.tube([(x - sx * .15, y, 1.0 + .012 * math.sin(9 * y)) for y in np.linspace(F0 + .25, F1 - .3, 12)], .034, G, n=9, res=1, node='x_gold')
@@ -56,7 +56,7 @@ def build(sc):
     k.grid((-W, b + .012, 0), (2 * W, 0, 0), (0, 0, 1.0), 8, 4, wd)
     k.grid((-W, b + .012, 1.84), (2 * W, 0, 0), (0, 0, H - 1.84), 8, 4, velvet('#a80c40', '#4a0628'))
     k.box((2 * W, .07, .08), (0, b - .02, .96), brass, bevel=.02, cuts=(8, 0, 0)); k.box((2 * W, .07, .09), (0, b - .02, 1.78), brass, bevel=.025, cuts=(8, 0, 0))
-    for i in range(3): k.box((.56, .04, .62), (-.68 + i * .68, b, .2), wd, bevel=.025, seg=2, bulge=.04, cuts=(2, 0, 2))
+    for i in range(3): k.box((.56, .04, .62), (-.68 + i * .68, b, .2), malachite, bevel=.025, seg=2, bulge=.04, cuts=(2, 0, 2))
     k.box((2 * W, .08, .12), (0, b - .02, 0), brass, bevel=.025, cuts=(8, 0, 0))
     for x in (-1.04, -.34, .34, 1.04):
         if abs(x) > 1: k.lathe([(.1, 0), (.11, .1), (.07, .22), (.065, .9), (.075, 1.4), (.07, 1.9), (.1, 2.15), (.14, 2.3), (.15, 2.5)], (x, b - .04, 0), brass, n=14, lobes=(7, .07))
@@ -83,9 +83,9 @@ def build(sc):
         for j in range(ny):
             for i in range(nx):
                 x, z = (i - (nx - 1) / 2) * w / nx * .95, .03 + (j + .5) * (h - .18) / ny; on = r.random() < .72
-                k.lathe([(s * .46, 0), (s * .44, .012), (s * .34, .013)], (x, -.021, z), brass, n=8, rot=(math.pi / 2, 0, 0))
-                k.lathe([(s * .33, .01), (s * .26, .024), (0, .027)], (x, -.021, z), glow(r.choice(cs), 1.5) if on else flat('#e8dcc0', .1), n=8, rot=(math.pi / 2, 0, 0))
-        k.box((w * .82, .012, .11), (0, -.022, h - .135), glow('#1c0408', .5), bevel=.004); k.text('B7', (0, -.031, h - .078), .105, glow('#ff4a1a', 3.), (math.pi / 2, 0, 0), .002, T1)
+                k.lathe([(s * .46, 0), (s * .36, .013)], (x, -.021, z), brass, n=7, rot=(math.pi / 2, 0, 0))
+                k.lathe([(s * .33, .01), (s * .2, .027)], (x, -.021, z), glow(r.choice(cs), .75) if on else flat('#e8dcc0', .1), n=7, rot=(math.pi / 2, 0, 0))
+        k.box((w * .82, .012, .11), (0, -.022, h - .135), glow('#1c0408', .5), bevel=.004); k.text('B7', (0, -.031, h - .078), .105, glow('#ff4a1a', 1.6), (math.pi / 2, 0, 0), .002, T1)
         k.X = X
     panel(k.T((.7, b - .16, 1.0), (0, 0, -.42)), 7, 15, .42, .98, 3)
     # operator's corner: lever and stool
@@ -119,8 +119,10 @@ def build(sc):
     area((-.9, .9, .12), (-.4, .6, 2.4), .3, '#ff2a90', 11); area((.95, .3, .1), (1.0, .2, 2.4), (.3, .6), '#7a24ff', 16); area((-.95, -.8, .1), (-1.0, -.8, 2.4), (.3, .9), '#ff7a1a', 9)
     area((.62, .72, 1.95), (.3, .5, 1.2), (.4, .1), '#b8ff20', 4); area((0, -2.0, 1.6), (0, .5, 1.6), (.8, .8), '#ffe0c0', 7)
     area((-.4, .9, 2.44), (0, 1.1, 1.9), (.8, .1), '#ffd080', 4)
+    area((0, -4.4, 2.9), (0, F0, 1.4), (1.6, .5), '#ffd0a0', 60); area((-2.4, -3.2, .3), (0, F0, 1.4), .6, '#ff2a90', 18)
     return k, o
 
 
 def post(objs):
-    mirror(objs, ['baked', 'x_gold', 'doorL', 'doorR', 'lamp_ceiling'], F1 + .006)
+    mirror(objs, ['baked', 'doorL', 'doorR', 'lamp_ceiling'], F1 + .006)
+    cull_mirror(objs, [(x, y, z) for x in (-.6, 0, .6) for y in (-5, -1.7, -.4) for z in (1.1, 1.75)], F1 + .006, .9, 1.9, 1.3)

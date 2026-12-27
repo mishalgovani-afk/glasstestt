@@ -16,14 +16,14 @@ def build():
     def cc(v, n):
         c = fill(CASE, len(v)) * (1 + .06 * fbm(v, 9, 2))[:, None]; c = mix(c, lin('#d99a3a'), .35 * ss(.1, .8, fbm(v, 5, 6))); r = (sc(v[:, 0], v[:, 1]) - 1) * .175
         c = mix(c, lin(ACC), ss(.040, .036, r) * (v[:, 2] > .165) * 1.); return mix(c, lin(DK), ss(.006, .001, r) * (v[:, 2] > .10) + .8 * (shell(v) < -.012))
-    pc = piece(case, (-.37, -.03, -.46), (.37, .60, .25), .0072, cc, 7000, nw=.3)
+    pc = piece(case, (-.37, -.03, -.46), (.37, .60, .25), .0072, cc, 6500, nw=.3, cw=.6)
     # face badge, knobs, stickers
     pl = []; ch = []; lamp = []
     for i, (x, c) in enumerate(((.10, '#ff3c8a'), (.165, '#ffb400'))):
-        a = np.linspace(0, 2 * np.pi, 24, endpoint=False); k = lathe([(.029, 0), (.029, .022), (.024, .028), (1e-4, .029)], c, (x, .088, .195), (0, 0, 1), 20); pl.append(k); pl.append(pipe([(x, .088, .225), (x + .012 * (1 - 2 * i), .108, .224)], .0035, '#fff4e0', 5))
-    lamp.append(ball((.235, .088, .192), .013, '#ff2a2a', 12, 8)); ch.append(lathe([(.018, 0), (.018, .006), (.013, .006)], '#ffffff', (.235, .088, .186), (0, 0, 1), 16))
+        a = np.linspace(0, 2 * np.pi, 24, endpoint=False); q = surf(shell, x, .088)[0]; k = lathe([(.029, -.02), (.029, .022), (.024, .028), (1e-4, .029)], c, q, (0, 0, 1), 20); pl.append(k); pl.append(pipe([q + A(0, 0, .029), q + A(.012 * (1 - 2 * i), .020, .028)], .0035, '#fff4e0', 5))
+    q = surf(shell, .235, .088)[0]; lamp.append(ball(q + A(0, 0, .004), .013, '#ff2a2a', 12, 8)); ch.append(lathe([(.018, 0), (.018, .006), (.013, .006)], '#ffffff', q, (0, 0, 1), 16))
     for s, t in ((1, (.30, .93, -.10)), (-1, (-.21, .98, -.03))):   # rabbit ears, one bent
-        p = A(.035 * s, .555, -.04); q = np.array(t, F); m = (p + q) / 2 + (A(-.05, .02, 0) if s < 0 else A(0, 0, 0)); ch += [pipe(bez(p, m, q, n=9) if s < 0 else [p, m, q], np.linspace(.0065, .0035, 9 if s < 0 else 3), '#ffffff', 6), ball(q, .015, '#ffffff', 10, 7)]
+        p = A(.035 * s, .555, -.04); q = np.array(t, F); m = (p + q) / 2 + (A(-.05, .02, 0) if s < 0 else A(0, 0, 0)); ch += [pipe(bez(p, m, q, n=9) if s < 0 else [p, m, q], np.linspace(.010, .005, 9 if s < 0 else 3), '#ffffff', 6), ball(q, .020, '#ffffff', 12, 8)]
     pl.append(ball((0, .555, -.04), (.07, .035, .05), DK, 14, 8))
     note = grid(np.stack([np.stack([.175 + u * .0 + .085 * v - .0, .575 + .012 * np.sin(v * 3) * 0 - u * .10 + 0 * v, .175 + .034 * u ** 2 + .015 + 0 * v], 1) for v in [np.linspace(0, 1, 4)] for u in np.linspace(0, 1, 6)]) @ rot(0, 0, 0).T, lin('#e4ff2a')); note.v = (note.v - A(.21, .54, .19)) @ rot(0, 0, -.16).T + A(.215, .545, .212); note.n = vnormals(note.v, note.f)
     if note.n[:, 2].mean() < 0: note = Mesh(note.v, -note.n, note.f[:, ::-1], note.c)
@@ -52,9 +52,10 @@ def build():
     knot = A(0, 1.075, .085)
     def tie(P):
         x, y = P[:, 0], P[:, 1]; z = .083 + .035 * np.sin((1.08 - y) * 7) + .012 * np.sin(y * 30); s = poly2(x, y, [(-.020, 1.07), (.020, 1.07), (.062, .84), (.0, .775), (-.062, .84)]); return smin(smax(s, np.abs(P[:, 2] - z) - .007, .008), ell(P, knot, (.034, .030, .024)), .010)
-    cl = [piece(tie, (-.09, .75, .03), (.09, 1.13, .16), .0055, lambda v, n: mix(fill('#ff2f8f', len(v)), lin('#ffe23a'), np.sin((v[:, 0] + v[:, 1]) * 120) > .35), 1000)]
+    cl = [piece(tie, (-.09, .75, .03), (.09, 1.13, .16), .0055, lambda v, n: mix(fill('#ff2f8f', len(v)), lin('#ffe23a'), np.sin((v[:, 0] + v[:, 1]) * 120) > .35), 900, cw=.8)]
     a = np.linspace(0, 2 * np.pi, 24, endpoint=False); cl.append(pipe(np.stack([np.cos(a) * .062, 1.085 + .01 * np.sin(a), .02 + np.sin(a) * .066], 1), .011, '#ff2f8f', 6, closed=True))
     cloth, chr_, rub, bpl = join(cl), join(cr), join(ru), join(bp); hp, hc = join([pc] + pl), join(ch); O = A(*PV)
-    occlude([hp], [S.moved((0, 0, 0)), hc, cloth.moved(-O)], .2, .28); occlude([cloth, chr_, rub, bpl], [hp.moved(O)], .25, .35)
+    for m in (hp, hc, S, *lamp): m.v = m.v * 1.18
+    occlude([hp], [S, hc, cloth.moved(-O)], .2, .28); occlude([cloth, chr_, rub, bpl], [hp.moved(O)], .25, .35)
     for m in (chr_,): m.c = np.maximum(m.c, .35).astype(F)
     return Node('char-hr9000', kids=[Node('body', meshes={'chrome': chr_, 'plastic': bpl, 'rubber': rub, 'cloth': cloth}), Node('head', PV, {'plastic': hp, 'chrome': hc, 'lamp': join(lamp)}, [scr])])
