@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
 import { paintSlot } from '../gfx/painters.js';
-import boardroom from '../sets/boardroom.js';
+import { clone as cloneSkinned } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import doornine from '../sets/doornine.js';
 
 // Sets made in code instead of Blender: name -> build(ctx)
-const CODE_SETS = { 'set-boardroom': boardroom, 'set-door': doornine };
+const CODE_SETS = { 'set-boardroom': async (ctx) => (await import('../sets/boardroom.js')).default(ctx), 'set-door': doornine };
 
 const at = (p) => new URL(`../../${p}`, import.meta.url).href;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -15,7 +15,8 @@ const texLoader = new THREE.TextureLoader();
 
 export function createAssets(mats) {
   const glbs = new Map(), done = new Map(), texs = new Map(), arts = new Map();
-  let manifest = {}, cloneSkinned;
+  const skinned = new WeakSet();
+  let manifest = {};
   const manifestReady = fetch(at('art/manifest.json')).then((r) => r.json()).then((m) => { manifest = m; }).catch(() => {});
 
   const texture = (file, { flipY = false } = {}) => {
@@ -41,9 +42,8 @@ export function createAssets(mats) {
       loader.loadAsync(at(`assets/${name}.glb`)),
       baked ? texture(`assets/${name}.webp`).catch(() => null) : null,
     ]);
-    // Rigid models need only Object3D.clone. Load bone remapping before
-    // exposing any skinned model so glb() stays synchronous.
-    if (gltf.parser.json.skins?.length) cloneSkinned ??= (await import('../../vendor/three/addons/utils/SkeletonUtils.js')).clone;
+    // Only models with bones need SkeletonUtils' extra tree walks and maps.
+    if (gltf.parser.json.skins?.length) skinned.add(gltf.scene);
     await manifestReady;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -86,7 +86,7 @@ export function createAssets(mats) {
       await Promise.all([manifestReady, ...pending]);
     },
     /** A fresh copy (shared geometry and materials) of a model that was preloaded. */
-    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return cloneSkinned ? cloneSkinned(s) : s.clone(); },
+    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return skinned.has(s) ? cloneSkinned(s) : s.clone(); },
     has: (name) => done.has(name),
   };
 }
