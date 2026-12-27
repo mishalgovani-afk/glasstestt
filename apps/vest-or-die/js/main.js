@@ -35,13 +35,13 @@ const ctx = {
 const ui = createUI($('#ui'), { audio });
 if (params.has('mute')) audio.mute(true);
 
-let view = null, market = null, last = performance.now(), frames = 0;
+let view = null, market = null, tutorialPaused = false, last = performance.now(), frames = 0;
 const dbg = (window.__vod = { ready: false, view: '', gfx: gfx.stats, frames: 0, quality });
 function loop(now) {
   requestAnimationFrame(loop);
   const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, 0.25);
   if (document.hidden) return;
-  if (market) { let left = dt; while (left > 0) { const s = Math.min(left, 0.1); market.step(s); left -= s; } }
+  if (market && !tutorialPaused) { let left = dt; while (left > 0) { const s = Math.min(left, 0.1); market.step(s); left -= s; } }
   if (!dbg.frozen) view?.frame(dt, raw);
   ui.tick(dt); dbg.frames = ++frames;
 }
@@ -86,7 +86,8 @@ async function playGame() {
     trade: async (o) => {
       stage.trading(true); const back = cue; if (cue !== 'crash') audio.music('trade'); const base = book.net(market);
       const id = setInterval(() => { const gain = book.net(market) / Math.max(1, base) - 1; stage.greed(gain * 1.6); audio.intensity(0.35 + Math.min(0.65, Math.abs(gain) * 1.5)); }, 200);
-      const r = await ui.trade(o); clearInterval(id); stage.trading(false); stage.greed(0); audio.intensity(0.3); audio.music(back); return r;
+      tutorialPaused = o.tutorial;
+      const r = await ui.trade({ ...o, start() { tutorialPaused = false; o.start(); } }); clearInterval(id); stage.trading(false); stage.greed(0); audio.intensity(0.3); audio.music(back); return r;
     },
     news: (n) => ui.news(n),
     stats: (s) => { ui.stats(s); const d = s.delta || {}; if ((d.clout || 0) > 0 || (d.cash || 0) > 0) stage.react('good'); else if ((d.clout || 0) < 0 || (d.heat || 0) > 0) stage.react('bad'); },

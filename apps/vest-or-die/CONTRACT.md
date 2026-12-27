@@ -63,9 +63,10 @@ host.scene(id)                       // 'elevator-down' | 'basement' | 'printer'
 host.actor(id | null, { mood })      // 'dolores' | 'brenda' | 'kevin' | 'gorge' | 'hr9000'
 await host.say({ id, who, text, mood })                       // id doubles as the voice file: assets/vo/<id>.mp3
 await host.choose({ prompt, seconds, options: [{ id, label, hint, locked }] })  // -> option id; on timeout -> 'timeout'
-await host.trade({ seconds, title, goal, focus, tutorial })   // opens the phone; resolves when time is up or player leaves
+await host.trade({ seconds, title, goal, focus, tutorial, start })   // opens the phone; resolves when time is up or player leaves
+    // Call start() once when orders open or the player exits the tutorial. It starts the news and insider clock.
 host.news({ sym, text, tone })       // tone: 'good' | 'bad' | 'weird'
-host.stats({ cash, clout, soul, heat, rank, delta })          // delta: what just changed, for the pop animation
+host.stats({ cash, clout, soul, heat, rank, floor, delta })          // delta: what just changed, for the pop animation
 await host.minigame(slot)            // -> 0..1 or null when none registered
 await host.ending({ id, title, verdict, stats, choices })     // -> 'replay' | 'title'
 ```

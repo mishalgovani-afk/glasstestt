@@ -1,6 +1,6 @@
 # ChatGPT's list, in order
 
-- [ ] **0. The story. Do this first.** Read `STORY-BRIEF.md` and follow its steps in order. It outranks everything below.
+- [x] **0. The story. Do this first.** Read `STORY-BRIEF.md` and follow its steps in order. It outranks everything below.
       Finish it before starting 6 to 10; if you run out of time, those can wait.
 
 ## Before that (done) and after it

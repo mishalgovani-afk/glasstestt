@@ -30,7 +30,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
     T.slow = 9;
   }
 
-  function trade({ seconds = 30, title = 'Market open', goal = '', focus, tutorial } = {}) {
+  function trade({ seconds = 30, title = 'Market open', goal = '', focus, tutorial, start: onStart } = {}) {
     if (!S.market || !S.book) return Promise.resolve(null);
     T?.finish();
     return new Promise((res) => {
@@ -64,7 +64,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       });
       const drawStake = () => stakes.forEach((s) => { s.b.classList.toggle('on', s.f === frac); s.b.setAttribute('aria-checked', String(s.f === frac)); });
       const mk = (c, l, ic, fn) => { const b = h('button', `act ${c}`, `<span class="in">${ic}<span class="l"><b>${l}</b><small></small></span></span>`); b.addEventListener('click', fn); $('.acts').append(b); squish(b, { r: 18, wob: 2 }); return { b, sm: b.querySelector('small'), last: '' }; };
-      const order = (r, b) => { if (!r.ok) { audio.sfx('lose'); T.say(r.reason); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } else { navigator.vibrate?.(12); tut?.did(b); } };
+      const order = (r, b) => { if (!r.ok) { audio.sfx('lose'); T.say(r.reason); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } else navigator.vibrate?.(12); };
       const spend = () => book.cash * frac;
       const buy = mk('buy', 'BUY', '', () => order(book.buy(sym, spend()), buy.b));
       const sell = mk('sell', 'SELL', '', () => order(book.sell(sym, frac), sell.b));
@@ -185,27 +185,34 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         g.restore();
       }
 
-      // tutorial: three pointing callouts, one at a time, none of them in the way
+      // Keep the price, orders and news on the same clock. Leaving is always allowed.
+      const controls = ph.querySelectorAll('button:not(.leave)');
+      const lock = (on) => controls.forEach((b) => { b.disabled = on; });
       let tut = null;
       if (tutorial) {
-        const steps = [[() => $('.px b'), `This is what one ${sym} costs right now. It never sits still.`], [() => buy.b, 'Think it will go up? BUY. Then SELL for more than you paid.'], [() => call.b, 'Or bet on the next 15 seconds. CALL: it goes up. PUT: it goes down.']];
-        let i = -1, c = null, tt = 0, tg = null;
+        lock(true);
+        const steps = [
+          [$('.px b'), `One ${sym} share costs this much. Prices stay frozen until you start.`],
+          [buy.b, 'Pick a percentage of your cash. BUY shares, then SELL if the price rises.'],
+          [call.b, 'CALL bets on a rise. PUT bets on a fall. In 15 seconds you could lose your stake.'],
+        ];
+        let i = -1, c = null, tg = null;
+        const opening = setTimeout(() => tut.next(), calm() ? 50 : 550);
         tut = {
           next() {
-            c?.remove(); tg?.classList.remove('point'); if (++i >= steps.length) { tut = null; return; }
-            tt = 0; tg = steps[i][0](); tg.classList.add('point');
-            c = h('button', 'tip', `<span class="in">${esc(steps[i][1])}<span class="ok">${i < 2 ? 'Got it' : "Let's gamble"} <i>${i + 1}/3</i></span></span>`); el.append(c);
+            c?.remove(); tg?.classList.remove('point');
+            if (++i >= steps.length) { tut = null; onStart?.(); lock(false); return; }
+            tg = steps[i][0]; tg.classList.add('point');
+            c = h('button', 'tip', `<span class="in">${esc(steps[i][1])}<span class="ok">${i < 2 ? 'Got it' : 'Start trading'} <i>${i + 1}/3</i></span></span>`); el.append(c);
             const E = el.getBoundingClientRect(), q = tg.getBoundingClientRect(), cw = Math.min(280, E.width - 32); c.style.width = `${cw}px`;
             const tx = q.left + q.width / 2, lx = clamp(tx - E.left - cw / 2, 14, E.width - cw - 14); c.style.left = `${lx}px`;
             const ty = q.top - (i ? 24 : 20); c.style.top = `${Math.max(6, ty - E.top - c.offsetHeight)}px`;
             const at = clamp((tx - E.left - lx) / cw, 0.14, 0.86); boil(blob(c, { r: 16, wob: 2, tail: { side: 'bottom', at, len: 24, lean: 4, width: 30 } }));
-            c.addEventListener('click', () => { audio.sfx('click'); tut?.next(); });
+            c.addEventListener('click', () => { audio.sfx('click'); tut?.next(); }, { once: true });
           },
-          did(b) { if ((i === 1 && b === buy.b) || (i === 2 && (b === call.b || b === put.b))) tut.next(); },
-          tick(dt) { if ((tt += dt) > 8) tut.next(); },
-          end() { c?.remove(); },
+          advance() { c?.click(); },
+          end() { clearTimeout(opening); c?.remove(); tg?.classList.remove('point'); },
         };
-        setTimeout(() => tut?.next(), calm() ? 50 : 520);
       }
 
       T = {
@@ -215,28 +222,36 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         coins(n) { if (calm() || !box) return; for (let i = 0; i < n; i++) parts.push({ x: box.x + box.w / 2 + (Math.random() - 0.5) * 60, y: box.y + box.h * 0.6, vx: (Math.random() - 0.5) * 340, vy: -180 - Math.random() * 260, r: 6 + Math.random() * 5, a: Math.random() * 6, l: 1.5 }); },
         key(e) {
           const k = e.key.toLowerCase();
+          if (closing) return true;
+          if (k === 'escape') { back.click(); return true; }
+          if (tut) {
+            if (k === 'enter' || k === ' ') { if (!e.repeat) tut.advance(); return true; }
+            return false;
+          }
           if (k >= '1' && k <= '4') { pick(k - 1); return true; }
           const b = { b: buy, s: sell, c: call, p: put }[k]; if (b) { b.b.click(); return true; }
           if (k === 'arrowleft' || k === 'arrowright') { const n = tabs.findIndex((x) => x.s === sym); pick((n + (k === 'arrowleft' ? 3 : 1)) % tabs.length); return true; }
-          if (k === 'escape') { back.click(); return true; }
           return false;
         },
         finish() { close(); },
         tick(dt) {
           if (closing) { draw(dt); return; }
-          left -= dt; t10 += dt; wobT += dt; if (note > 0) note -= dt; tut?.tick(dt);
+          if (tut) { draw(0); return; }
+          left -= dt; t10 += dt; wobT += dt; if (note > 0) note -= dt;
           if (t10 >= 0.1 || T.slow) { t10 = 0; T.slow = 0; slowTick(); }
           draw(dt);
           if (left <= 0) close(true);
         },
       };
       async function close(bell) {
-        if (closing) return; closing = true; tut?.end(); tut = null; const me = T;
+        if (closing) return; closing = true; ph.inert = true; const me = T;
+        if (tut) { tut.end(); tut = null; onStart?.(); }
         if (bell) { audio.sfx('ding'); me.stamp('Time!', money(book.net(m) - start, true), book.net(m) >= start ? 'win' : 'loss'); await wait(900); }
         if (T === me) { T = null; root.classList.remove('trading'); }
         el.classList.add('out'); await wait(calm() ? 20 : 300); ro.disconnect(); el.remove(); res({ net: book.net(m), profit: book.net(m) - start });
       }
       drawStake(); pick(tabs.findIndex((x) => x.s === sym), true); measure(); hud.show(true); hud.setCash(book.cash, true); slowTick();
+      if (!tutorial) onStart?.();
       void body;
     });
   }
