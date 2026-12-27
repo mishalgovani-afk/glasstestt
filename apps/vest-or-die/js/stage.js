@@ -58,8 +58,15 @@ export function createStage(ctx) {
     async warm(ids) { for (const id of ids) { const r = build(SCENES[id]); for (const n of ['dolores', 'brenda', 'kevin', 'gorge', 'hr9000']) { const a = actor(n); r.scene.add(a.root); } await gfx.compile(r.scene, camera); for (const a of actors.values()) a.root.removeFromParent(); } },
     async go(id) {
       const d = SCENES[id] || SCENES.basement;
-      if (room && d !== def) { fadeT = 1; await new Promise((r) => setTimeout(r, 260)); audio.sfx('whoosh'); }
-      await assets.preload([d.set]); def = d; room = build(d); gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool; { const c = d.focus && room.spot(d.focus); room.rot.gC.value.copy(c || room.actorAt).y += c ? 0.9 : 1.5; } inside = insideT = 0; seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
+      const changing = room && d !== def;
+      if (changing) fadeT = 1;
+      const fadeOut = changing && new Promise((resolve) => setTimeout(resolve, 260));
+      await assets.preload([d.set]);
+      const next = build(d);
+      next.ready ??= gfx.compile(next.scene, camera);
+      await next.ready;
+      if (changing) { await fadeOut; audio.sfx('whoosh'); }
+      def = d; room = next; gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool; { const c = d.focus && room.spot(d.focus); room.rot.gC.value.copy(c || room.actorAt).y += c ? 0.9 : 1.5; } inside = insideT = 0; seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
       eye.copy(room.cam); aim.copy(room.look); fadeT = 0; warp = Math.max(warp, 0.8);
     },
     /** Door Nine: { door: 0..1, drum: 1, crowd: 0..1, inside: 0 | 1 }. */
@@ -67,6 +74,14 @@ export function createStage(ctx) {
     async actor(name, { mood = 'neutral' } = {}) {
       if (!name) { if (who) who.leaving = true; return; }
       await assets.preload([`char-${name}`]); const a = actor(name);
+      // All stage rigs have the same light counts. Compile once per actor
+      // with the room's environment, then detach before the next frame.
+      if (!a.ready) {
+        room.scene.add(a.root);
+        a.ready = gfx.compile(room.scene, camera);
+        a.root.removeFromParent();
+        await a.ready;
+      }
       if (who !== a) { who?.root.removeFromParent(); who = a; a.leaving = false; a.enter = 0; a.root.position.copy(room.actorAt); a.root.rotation.y = 0; room.scene.add(a.root); room.shadow.visible = true; a.pop(0.8); }
       a.leaving = false; a.mood(mood);
     },
