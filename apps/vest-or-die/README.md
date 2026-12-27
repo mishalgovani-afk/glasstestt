@@ -22,7 +22,7 @@ No build step. Plain ES modules and a vendored three.js.
 Tests: `node --test apps/vest-or-die/tests/*.test.mjs`
 
 ## Where things are
-`DESIGN.md` plan · `CONTRACT.md` interfaces · `STATUS.md` who's doing what · `CODEX-TASKS.md` ChatGPT's list
+`HANDOFF.md` start here · `DESIGN.md` plan · `CONTRACT.md` interfaces · `STATUS.md` who's doing what · `CODEX-TASKS.md` ChatGPT's list
 
 | Folder | |
 |---|---|

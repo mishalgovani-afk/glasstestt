@@ -8,7 +8,7 @@
 | Puppets, baked sets, tower, logo | `assets/`, `src/blender/` | Claude | Done |
 | Shots 1, 2, 3, 4, 6 | `js/cine/shots/` | Claude, now free for ChatGPT to improve | Done |
 | Shots 5, 7, 8, boardroom, Coffee Run | `js/cine/shots/`, `js/sets/`, `js/minigames/` | ChatGPT | Done, merged in #2 |
-| **Generated art** | `art/` | **ChatGPT** | **Open: tasks 6** |
+| **Generated art** | `art/` | **ChatGPT** | **Open: task 6** |
 | **Grades** | `js/gfx/grades.js` | **ChatGPT** | **Open: task 7** |
 | **Fresh eyes, one improvement per Claude shot, wild card** | | **ChatGPT** | **Open: tasks 8 to 10** |
 
