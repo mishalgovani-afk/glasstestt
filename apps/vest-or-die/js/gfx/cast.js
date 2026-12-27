@@ -38,12 +38,13 @@ export function createCast(assets, mats, gfx) {
       const rest = { head: head?.rotation.clone(), headP: head?.position.clone(), body: body?.scale.clone(), hands: hands.map((h) => [h.position.clone(), h.rotation.clone()]) };
       const face = screen && screenFace(screen);
       const cur = {}, seed = name.length * 7.3; let mood = MOODS.neutral, moodName = 'neutral', t = seed, blink = 2, bl = 0, talk = 0, talkT = 0, squash = 0, sv = 0;
+      const target = new THREE.Vector3();
       let look = null, yaw = 0, pitch = 0, sx = 0, sy = 0, sacc = 0, hop = 0, stare = 0, tic = 0, ticT = 3;
 
       const api = {
         name, root, head, model,
         mood(m) { moodName = MOODS[m] ? m : 'neutral'; const next = MOODS[moodName]; if (next !== mood) { mood = next; sv += 1.6; } return api; },
-        lookAt(p) { look = p ? (p.isVector3 ? p.clone() : new THREE.Vector3(...p)) : null; return api; },
+        lookAt(p) { look = p ? (p.isVector3 ? target.copy(p) : target.set(...p)) : null; return api; },
         talk(l) { talkT = clamp(l, 0, 1); return api; },
         /** A cartoon jolt: squash then overshoot. */
         pop(k = 1) { sv -= 5 * k; return api; },

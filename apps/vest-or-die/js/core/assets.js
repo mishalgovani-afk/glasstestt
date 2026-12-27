@@ -2,13 +2,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
-import { clone as cloneScene } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import { paintSlot } from '../gfx/painters.js';
-import boardroom from '../sets/boardroom.js';
+import { clone as cloneSkinned } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import doornine from '../sets/doornine.js';
 
 // Sets made in code instead of Blender: name -> build(ctx)
-const CODE_SETS = { 'set-boardroom': boardroom, 'set-door': doornine };
+const CODE_SETS = { 'set-boardroom': async (ctx) => (await import('../sets/boardroom.js')).default(ctx), 'set-door': doornine };
 
 const at = (p) => new URL(`../../${p}`, import.meta.url).href;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -16,6 +15,7 @@ const texLoader = new THREE.TextureLoader();
 
 export function createAssets(mats) {
   const glbs = new Map(), done = new Map(), texs = new Map(), arts = new Map();
+  const skinned = new WeakSet();
   let manifest = {};
   const manifestReady = fetch(at('art/manifest.json')).then((r) => r.json()).then((m) => { manifest = m; }).catch(() => {});
 
@@ -36,9 +36,15 @@ export function createAssets(mats) {
   };
 
   async function prepare(name) {
-    if (CODE_SETS[name]) return CODE_SETS[name]({ THREE, mats, art });
-    const gltf = await loader.loadAsync(at(`assets/${name}.glb`));
-    const bakedMap = name.startsWith('set-') || name === 'tower' ? await texture(`assets/${name}.webp`).catch(() => null) : null;
+    if (CODE_SETS[name]) { await manifestReady; return CODE_SETS[name]({ THREE, mats, art }); }
+    const baked = name.startsWith('set-') || name === 'tower';
+    const [gltf, bakedMap] = await Promise.all([
+      loader.loadAsync(at(`assets/${name}.glb`)),
+      baked ? texture(`assets/${name}.webp`).catch(() => null) : null,
+    ]);
+    // Only models with bones need SkeletonUtils' extra tree walks and maps.
+    if (gltf.parser.json.skins?.length) skinned.add(gltf.scene);
+    await manifestReady;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       o.geometry.userData.shared = true;
@@ -74,9 +80,13 @@ export function createAssets(mats) {
   return {
     manifestReady, texture, art, load,
     artInfo: (slot) => manifest[slot] || {},
-    preload: async (names, onProgress) => { await manifestReady; let n = 0; await Promise.all(names.map((x) => load(x).then(() => onProgress?.(++n / names.length)))); },
+    preload: async (names, onProgress) => {
+      let n = 0;
+      const pending = names.map((x) => load(x).then(() => onProgress?.(++n / names.length)));
+      await Promise.all([manifestReady, ...pending]);
+    },
     /** A fresh copy (shared geometry and materials) of a model that was preloaded. */
-    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return cloneScene(s); },
+    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return skinned.has(s) ? cloneSkinned(s) : s.clone(); },
     has: (name) => done.has(name),
   };
 }

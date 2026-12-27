@@ -152,10 +152,18 @@ export function createGfx(canvas) {
     },
     async compile(scene, camera) {
       // Warm up shaders against the HDR target so the first visible frame doesn't hitch.
-      renderer.setRenderTarget(main);
-      const wait = new Promise((r) => setTimeout(r, 4000));
-      try { await Promise.race([renderer.compileAsync(scene, camera), wait]); } catch { /* it will compile on first draw */ }
-      renderer.setRenderTarget(null);
+      const previous = renderer.getRenderTarget();
+      let pending, timer;
+      try {
+        renderer.setRenderTarget(main);
+        // Three submits synchronously. Restore before yielding to the outgoing scene.
+        pending = renderer.compileAsync(scene, camera);
+      } catch { return; /* fall back to first draw */ }
+      finally { renderer.setRenderTarget(previous); }
+      try {
+        await Promise.race([pending, new Promise((resolve) => { timer = setTimeout(resolve, 4000); })]);
+      } catch { /* fall back to first draw */ }
+      finally { clearTimeout(timer); }
     },
     blitTo: blit, makePass: pass,
   };
