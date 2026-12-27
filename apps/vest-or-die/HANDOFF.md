@@ -9,6 +9,10 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 - Claude and ChatGPT build it together. First split was 80/20; the user then asked for ChatGPT to get real building
   work, not just improvements, because Claude's usage was running out.
 - Build, build, build. Not much code review.
+- **Ship every little change:** push it and refresh the private preview (`src/preview/pack.mjs`, same link) straight away. Don't
+  wait for a batch, and don't over-test: one quick run of the tests is enough.
+- This is only chapter one of a game lasting hours. The end goal is to usurp the CEO. No outcome ends the game.
+- Leave the film alone for now, including its mispronounced lines.
 - Subagents are welcome, with effort matched to each job. Don't run everything on high. ChatGPT was told the same.
 - ChatGPT should be able to start from the single word "go" (`AGENTS.md` in the repo root and in this folder).
 
@@ -24,17 +28,10 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 ## Not tested
 - Any real phone: frame rate, heat, Safari, iOS sound. Sound was measured, never listened to.
 
-## User feedback after playing
-The story doesn't tie together, options and consequences are loose, the pacing is too frantic, and it's unclear why things
-happen. **ChatGPT leads that fix** (`STORY-BRIEF.md`). The user wants it to find problems itself first; Claude's own feedback is
-in `CLAUDE-NOTES.md`.
-
 ## Next for Claude
-1. Stay out of the story files until ChatGPT's pull request arrives (base: the project branch).
-2. Merge it, run the tests, run the bots and play it.
-3. Record the new lines ChatGPT listed in `STATUS.md` with `src/voice/make.py`, which only makes lines that changed.
-4. Refresh the private preview with `src/preview/pack.mjs`, same link.
-5. Ask the user about merging to `main`. ChatGPT's tasks 6 to 10 (art, colour, polish) are still open.
+1. ChatGPT's story (#3) and the new voices are in `claude/sharp-gates-kxmagw`, which is ahead of the project branch.
+2. Ask the user about merging to `main`. ChatGPT's tasks 6 to 10 (art, colour, polish) are still open.
+3. Chapter two. Two good trades can already turn $100 into $3,000, so rebalance money before the game gets longer.
 
 ## Tools
 Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` need Playwright.
