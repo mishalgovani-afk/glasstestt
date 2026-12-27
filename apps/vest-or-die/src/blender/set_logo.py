@@ -15,17 +15,17 @@ def field():
     baselines = []
     def line(chars, top, height, width, dy, rot):
         f = ImageFont.truetype(FONT, 600); n = len(chars); boxes = [f.getbbox(c) for c in chars]
-        ws = [b[2] - b[0] for b in boxes]; gap = 14; tot = sum(ws) + gap * (n - 1); s = width * P / tot; x = W / 2 - width * P / 2
+        ws = [b[2] - b[0] for b in boxes]; gap = 44; tot = sum(ws) + gap * (n - 1); s = width * P / tot; x = W / 2 - width * P / 2
         for c, b, w, d, r in zip(chars, boxes, ws, dy, rot):
             t = Image.new('L', (w + 80, b[3] - b[1] + 80), 0); ImageDraw.Draw(t).text((40 - b[0], 40 - b[1]), c, font=f, fill=255)
             t = t.resize((int(t.width * s), int(t.height * height * P / (b[3] - b[1]))), Image.LANCZOS).rotate(r, resample=Image.BICUBIC, expand=True)
             im.paste(255, (int(x - 40 * s), int((top + d) * P - 40 * height * P / (b[3] - b[1]))), t); x += (w + gap) * s
     line('VEST', .45, 1.62, 4.0, (.06, 0, .05, -.03), (3, -2, 3, -4))
-    line('OR', 2.2, .8, 1.7, (.03, 0), (5, -5))
+    line('OR', 2.17, .84, 2.1, (.03, 0), (5, -5))
     line('DIE', 3.12, 1.75, 3.7, (0, .05, -.02), (2, -2, 3))
     a = np.asarray(im, float) / 255 > .5
     sd = (distance_transform_edt(~a) - distance_transform_edt(a)) / P
-    sd = gaussian_filter(sd, 1.6)
+    sd = gaussian_filter(sd, 1.6) - .045   # fatter than the font
     yy, xx = np.mgrid[0:H, 0:W] / P
     # drips: (x, start y, length, radius)
     dr = [(.78, 1.8, .62, .075), (1.62, 1.95, .34, .06), (1.95, 1.9, .95, .085), (2.75, 1.95, .28, .05), (3.05, 1.9, .5, .065), (3.98, 1.9, .95, .09), (4.15, 1.75, .45, .05),

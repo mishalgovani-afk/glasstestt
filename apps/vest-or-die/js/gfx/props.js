@@ -39,17 +39,17 @@ export function coinRain(mat, { count = 160, box = [8, 10, 8], speed = 1.2, size
 }
 
 /** A city of leaning gold bars with lit windows, one instanced draw. Fades into `fog` with distance. */
-export function skyline({ count = 420, radius = 150, inner = 26, seed = 3, fog = '#ff6a2a', scale = 1, night = 0 } = {}) {
+export function skyline({ count = 420, radius = 150, inner = 26, seed = 3, fog = '#ff6a2a', scale = 1, night = 0, haze = 1, maxZ = Infinity } = {}) {
   const g = new THREE.BoxGeometry(1, 1, 1, 1, 6, 1); g.translate(0, 0.5, 0); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = 1 - p.getY(i) * 0.24; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals();
   const mat = new THREE.ShaderMaterial({
-    uniforms: { fog: { value: new THREE.Color(fog) }, time: { value: 0 }, night: { value: night }, sun: { value: new THREE.Vector3(0.1, 0.25, -1).normalize() }, near: { value: inner * 1.2 }, far: { value: radius * 1.15 } },
+    uniforms: { fog: { value: new THREE.Color(fog) }, time: { value: 0 }, night: { value: night }, haze: { value: haze }, sun: { value: new THREE.Vector3(0.1, 0.25, -1).normalize() }, near: { value: inner * 1.2 }, far: { value: radius * 1.15 } },
     vertexShader: `attribute vec3 aCol; attribute float aSeed; varying vec3 vC, vW, vN, vL; varying float vS, vD; uniform float time;
       void main(){ vC = aCol; vS = aSeed; vec4 w = instanceMatrix * vec4(position, 1.); float hh = length(instanceMatrix[1].xyz);
         float y = position.y; w.x += sin(aSeed * 40. + y * 2.4 + time * .25) * y * y * hh * .035; // everything leans, slowly
         vL = vec3(position.x * length(instanceMatrix[0].xyz), y * hh, position.z * length(instanceMatrix[2].xyz)); vN = normalize(mat3(instanceMatrix) * normal);
         w = modelMatrix * w; vW = w.xyz; vec4 mv = viewMatrix * w; vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying vec3 vC, vW, vN, vL; varying float vS, vD; uniform vec3 fog, sun; uniform float time, night, near, far;
+    fragmentShader: `varying vec3 vC, vW, vN, vL; varying float vS, vD; uniform vec3 fog, sun; uniform float time, night, near, far, haze;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
       void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); vec3 r = reflect(-v, n);
         vec3 sky = mix(vec3(1.,.38,.1), vec3(.42,.06,.5), smoothstep(-.05,.7,r.y)); sky += vec3(1.,.8,.4) * 3. * pow(max(dot(r, sun),0.), 30.);
@@ -59,13 +59,13 @@ export function skyline({ count = 420, radius = 150, inner = 26, seed = 3, fog =
         float fl = .8 + .2 * sin(time * 3. + h(cell) * 40.); float aa = smoothstep(far * .55, near, vD);
         c = mix(c, c * .35, win * .7 * aa); c += win * on * fl * mix(vec3(1.,.75,.25), vec3(.75,1.,.3), step(.8, h(cell + 7.))) * (1.1 + night) * mix(.35, 1., aa);
         c *= .55 + .45 * smoothstep(0., 9., vL.y);
-        float d = smoothstep(near, far, vD); c = mix(c, fog, d * d * .92 + .5 * exp(-max(vW.y,0.) * .11) * smoothstep(near * .5, near * 2., vD) * .8);
+        float d = smoothstep(near, far, vD); c = mix(c, fog, d * d * .92 * haze + .5 * exp(-max(vW.y,0.) * .11) * smoothstep(near * .5, near * 2., vD) * .8 * haze);
         gl_FragColor = vec4(c, 1.); }`,
   });
   const m = new THREE.InstancedMesh(g, mat, count); const o = new THREE.Object3D(), col = new Float32Array(count * 3), sd = new Float32Array(count); m.frustumCulled = false;
   let s = seed; const r = () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647); for (let i = 0; i < 9; i++) r();
   const C = ['#ffb52e', '#ffb52e', '#e8902a', '#c4502a', '#8a2a6a', '#ffd76a'].map((x) => new THREE.Color(x));
-  for (let i = 0; i < count; i++) { const a = r() * 6.283, d = inner + (radius - inner) * Math.sqrt(r()); const w = (3 + r() * 5) * scale;
+  for (let i = 0; i < count; i++) { const a = r() * 6.283, d = inner + (radius - inner) * Math.sqrt(r()); const w = (3 + r() * 5) * scale; if (Math.sin(a) * d > maxZ) { i--; continue; }
     o.position.set(Math.cos(a) * d, -1, Math.sin(a) * d); o.rotation.y = Math.floor(r() * 4) * 0.4; o.scale.set(w, (7 + 34 * Math.pow(r(), 2.4)) * scale, w * (0.7 + r() * 0.6)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
     C[Math.floor(r() * C.length)].toArray(col, i * 3); sd[i] = r(); }
   g.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 3)); g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(sd, 1));

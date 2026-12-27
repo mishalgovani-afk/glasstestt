@@ -113,7 +113,7 @@ const DRAW = {
   slam() { const o = buf(1.5); tone(o, { f: (t) => 36 + 150 * Math.exp(-t * 18), d: 1.3, g: 1.4 }); hiss(o, { d: 0.35, g: 1, cut: 500 }); hiss(o, { d: 1.4, g: 0.25, cut: 5000, mode: 'hp' }); return drive(o, 1.9); },
   whoosh() { return hiss(buf(0.7), { d: 0.7, cut: (t) => 300 + 4200 * Math.sin(Math.PI * Math.min(1, t / 0.7)) ** 2, q: 1.4, shape: arc }); },
   tick() { const o = buf(0.05); tone(o, { f: 2300, d: 0.03, w: 'sq', g: 0.5 }); return tone(o, { f: 900, d: 0.045 }); },
-  melt() { const o = buf(1.8); for (const c of [1, 1.26, 1.51]) tone(o, { f: (t) => 420 * c * Math.exp(-t * 1.5) * (1 + 0.09 * Math.sin(TAU * 4 * t * (1 - t * 0.2))), d: 1.75, w: 'saw', g: 0.35, a: 0.03, curve: 'flat' }); filt(o, (t) => 2600 * Math.exp(-t * 1.6) + 180, 4); for (let i = 0; i < 6; i++) tone(o, { at: 0.5 + i * 0.19, f: (t) => 240 + 2600 * t, d: 0.09, g: 0.35 }); return o; },
+  melt() { const o = buf(1.8); for (const c of [1, 1.26, 1.51]) tone(o, { f: (t) => 420 * c * Math.exp(-t * 1.5) * (1 + 0.09 * Math.sin(TAU * 4 * t * (1 - t * 0.2))), d: 1.75, w: 'saw', g: 0.35, a: 0.03, curve: 'flat' }); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, (o.length - i) / RATE * 2.5); filt(o, (t) => 2600 * Math.exp(-t * 1.6) + 180, 4); for (let i = 0; i < 6; i++) tone(o, { at: 0.5 + i * 0.19, f: (t) => 240 + 2600 * t, d: 0.09, g: 0.35 }); return o; },
   applause() { const o = buf(2.6); for (let i = 0; i < 230; i++) { const at = (rnd() + 1) * 1.22; hiss(o, { at, d: 0.03, g: 0.5 * Math.min(1, at * 4 + 0.2, (2.55 - at) * 1.2), cut: 1000 + 900 * (rnd() + 1), q: 1.4 }); } for (const at of [0.4, 1.1]) tone(o, { at, f: (t) => 1300 + 1500 * arc(Math.min(1, t / 0.5)), d: 0.5, g: 0.18, curve: 'flat', a: 0.04 }); return o; },
 };
 const A_NOTE = { slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
@@ -142,7 +142,9 @@ export function createEngine(ctx) {
   const ceiling = shaper((x) => 0.95 * Math.tanh(1.12 * x), out);
   const glue = ctx.createDynamicsCompressor();
   glue.threshold.value = -12; glue.ratio.value = 5; glue.attack.value = 0.004; glue.release.value = 0.16; glue.knee.value = 8; glue.connect(ceiling);
-  const music = gain(0.55, glue), duck = gain(1, music), sfxBus = gain(0.9, glue), voiceBus = gain(1, glue);
+  // phone speakers have no bass and the kick would eat the compressor, so tilt the band towards the acid
+  const music = gain(0.78, glue), bite = filter('peaking', 1700, 0.6, music), low = filter('lowshelf', 170, 0, bite), duck = gain(1, low), sfxBus = gain(0.9, glue), voiceBus = gain(1, glue);
+  bite.gain.value = 5; low.gain.value = -7;
   const tap = ctx.createAnalyser(); tap.fftSize = 512; tap.connect(voiceBus);
   const verb = ctx.createConvolver();
   { const n = Math.floor(1.3 * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let lp = 0; for (let i = 0; i < n; i++) { lp += (rnd() - lp) * 0.45; d[i] = lp * (1 - i / n) ** 3; } verb.buffer = b; }
@@ -368,7 +370,7 @@ const CUES = {
     step(c, i, t, s, x) {
       const k = i % 16, bar = i >> 4, n = (bar % 4 === 3 ? this.B : this.A)[k], tr = bar % 8 >= 6 ? 3 : 0, sweep = 0.12 * Math.sin(i / 50);
       if (n) c.a(t, s, { ...n, n: n.n + tr }, { cut: 230, open: 0.12 + x * 0.85 + sweep, res: 0.72 + 0.28 * x, decay: 0.1 + 0.14 * x });
-      c.hit('kick', t, i % 4 ? 0 : 0.9); c.hit('hat', t, 0.24 * hit('o.X.o.X.o.X.o.Xx', k) * (0.5 + x), { to: c.right });
+      c.hit('kick', t, i % 4 ? 0 : 0.62 + 0.3 * x); c.hit('hat', t, 0.24 * hit('o.X.o.X.o.X.o.Xx', k) * (0.5 + x), { to: c.right });
       if (x > 0.2) c.hit('open', t, 0.2 * hit('..X...X...X...X.', k)); if (x > 0.35) c.hit('clap', t, 0.5 * hit('....X.......X...', k) + (bar % 4 === 3 ? 0.3 * hit('..............X.', k) : 0), { wet: 0.25 });
       if (x > 0.45) c.hit('bell808', t, 0.2 * hit('X..X..X..X..X.X.', k), { to: c.left }); if (x > 0.6 && this.C[k]) c.b(t, s, { ...this.C[k], n: this.C[k].n + tr }, { cut: 700, open: x * 0.8, res: 0.9 });
       if (x > 0.7 && hit('X..X......X.....', k) && bar % 2) c.chord('brass', t, (tr ? F7 : AM7).map((q) => q + (tr ? 7 : 0)), 0.42, { wet: 0.3 }); if (x > 0.85) c.hit('snare', t, 0.12 * hit('.x.x.x.x.x.x.xXX', k), { to: c.right });

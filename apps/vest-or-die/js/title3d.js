@@ -8,7 +8,7 @@ export function createTitle(ctx) {
   const { gfx, assets, mats } = ctx, scene = new THREE.Scene(); scene.environment = ctx.env('gold');
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 700);
   const info = assets.artInfo('sky-title'), sky = createSky(gfx, 'sunset', { art: info.file ? assets.art('sky-title') : null }); scene.add(sky.mesh);
-  const city = skyline({ count: 380, inner: 40 }); city.position.set(0, -14, -60); scene.add(city);
+  const city = skyline({ count: 380, inner: 40, haze: 0.55, fog: '#c02a6a', maxZ: 26 }); city.position.set(0, -14, -60); scene.add(city);
   const tower = assets.glb('tower'); tower.position.set(0, -14, -78); scene.add(tower);
   tower.traverse((o) => { if (o.isMesh && o.name === 'windows') o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.6) }); });
   const logo = assets.glb('logo'), hold = new THREE.Group(); hold.add(logo); scene.add(hold);
@@ -28,8 +28,8 @@ export function createTitle(ctx) {
     leave() { leaving = true; return new Promise((r) => setTimeout(r, 650)); },
     frame(dt, raw) {
       t += dt; if (leaving) out = Math.min(1, out + dt / 0.65); sx += (px - sx) * dt * 3; sy += (py - sy) * dt * 3;
-      const P = gfx.portrait(), fit = P ? (2 * Math.tan((21 * Math.PI) / 180) * 7 * gfx.aspect * 0.9) / size.x : Math.min(0.95, (2 * Math.tan((21 * Math.PI) / 180) * 7 * 0.5) / size.y);
-      hold.scale.setScalar(fit * (1 + out * 0.6)); hold.position.set(sx * 0.12, (P ? 1.15 : 0.85) + Math.sin(t * 0.8) * 0.05, 0); hold.rotation.set(-0.06 + sy * 0.12, Math.sin(t * 0.45) * 0.16 + sx * 0.28, Math.sin(t * 0.6) * 0.02);
+      const P = gfx.portrait(), fit = P ? (2 * Math.tan((21 * Math.PI) / 180) * 7 * gfx.aspect * 0.9) / size.x : Math.min(1.5, (2 * Math.tan((21 * Math.PI) / 180) * 7 * 0.72) / size.y);
+      hold.scale.setScalar(fit * (1 + out * 0.6)); hold.position.set(sx * 0.12 - (P ? 0 : 2.69 * gfx.aspect * 0.4), (P ? 1.15 : 0.55) + Math.sin(t * 0.8) * 0.05, 0); hold.rotation.set(-0.06 + sy * 0.12, Math.sin(t * 0.45) * 0.16 + sx * 0.28, Math.sin(t * 0.6) * 0.02);
       uni.t.value = t; uni.melt.value = 0.35 + 0.35 * Math.sin(t * 0.5) + out * 4;
       camera.position.set(sx * 0.5, 0.1 - sy * 0.25, 7); camera.lookAt(0, 0.35, 0);
       city.userData.update(t); rain.userData.update(t); sky.update(t);

@@ -28,7 +28,7 @@ const S = {
   stats: () => { stats(); setTimeout(() => stats({ cash: 12480, clout: 47, soul: 18, heat: 72, rank: '2', delta: { cash: 12380, clout: 12, soul: -32, heat: 60 } }), 300); },
   tut: () => { stats(); T({ tutorial: true }); }, idle: () => { stats(); T(); },
   win: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 40); b.option('NAPP', 'call', 30); m.shock('NAPP', 45, 3); }, 300); },
-  lose: () => { stats(); T({ title: 'Flash crash' }); setTimeout(() => { b.buy('NAPP', 40); b.option('NAPP', 'put', 20); m.shock('NAPP', -35, 3); }, 300); },
+  lose: () => { stats(); T({ title: 'Flash crash' }); setTimeout(() => { b.buy('NAPP', 40); b.option('NAPP', 'call', 20); m.shock('NAPP', -35, 3); }, 300); },
   hold: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 60); m.shock('NAPP', 14, 3); }, 300); setTimeout(() => ui.news({ sym: 'NAPP', text: 'Nappr unveils pillow, calls it a platform', tone: 'good' }), 1500); },
   sold: () => { stats(); T(); setTimeout(() => { b.buy('NAPP', 90); m.shock('NAPP', 40, 1); }, 200); setTimeout(() => b.sell('NAPP', 1), 2700); },
   news: () => { stats(); ui.news({ sym: 'AIRR', text: 'Breathe+ has run out of air. Customers asked to share.', tone: 'bad' }); },

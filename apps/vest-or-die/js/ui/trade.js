@@ -38,13 +38,13 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       const el = h('div', 'desk'), ph = h('section', 'phone'); ph.setAttribute('aria-label', `Trading phone: ${title}`);
       ph.innerHTML = `<div class="ant" aria-hidden="true"></div>
         <header><div class="tt"><h2>${esc(title)}</h2>${goal ? `<p>${esc(goal)}</p>` : ''}</div><div class="time" role="timer">${icons.clock}<b></b></div></header>
-        <div class="view"><div class="tabs" role="tablist"></div><div class="chart"><div class="px"><span class="co"></span><b></b><i></i></div></div><canvas aria-hidden="true"></canvas></div>
+        <div class="view"><div class="tabs" role="tablist"></div><div class="chart"></div><canvas aria-hidden="true"></canvas><div class="over"><div class="px"><span class="co"></span><b></b><i></i></div></div></div>
         <div class="ctl"><div class="pl"><span class="pin"><em></em><b></b></span></div>
         <div class="stake" role="radiogroup" aria-label="How much to use"><span>Use</span></div>
         <div class="acts"></div></div>`;
       el.append(ph); layer.append(el); root.classList.add('trading');
       const $ = (s) => ph.querySelector(s), body = blob(ph, { r: 34, wob: 2.6 });
-      const view = $('.view'), chart = $('.chart'), cv = $('canvas'), g = cv.getContext('2d');
+      const view = $('.view'), over = $('.over'), chart = $('.chart'), cv = $('canvas'), g = cv.getContext('2d');
       const timeEl = $('.time'), timeB = $('.time b'), pl = $('.pl'), plT = $('.pl em'), plB = $('.pl b'), pxB = $('.px b'), pxI = $('.px i'), co = $('.px .co');
       blob(timeEl, { r: 14, wob: 1.4 }); blob(chart, { r: 16, wob: 1.6 }); blob(pl, { r: 12, wob: 1.6 });
 
@@ -81,6 +81,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       }
       const measure = () => {
         dpr = Math.min(2, devicePixelRatio || 1); W = view.offsetWidth; H = view.offsetHeight; if (!W || !H) return;
+        Object.assign(over.style, { left: `${chart.offsetLeft}px`, top: `${chart.offsetTop}px`, width: `${chart.offsetWidth}px`, height: `${chart.offsetHeight}px` });
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         box = { x: chart.offsetLeft, y: chart.offsetTop, w: chart.offsetWidth, h: chart.offsetHeight, tabs: tabs.map(({ b }) => [b.offsetLeft + b.offsetParent.offsetLeft * (b.offsetParent !== view), b.offsetTop + b.offsetParent.offsetTop * (b.offsetParent !== view), b.offsetWidth, b.offsetHeight]) };
       };
@@ -104,11 +105,11 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         for (const s in book.positions) { val += book.positions[s].qty * m.price(s); cost += book.positions[s].cost; }
         for (const o of book.options) { val += book.value(o, m); cost += o.stake; }
         const p = val - cost, r = cost ? p / cost : 0;
-        if (note > 0) pl.className = 'pl note';
-        else if (!cost) { const made = book.net(m) - start; pl.className = 'pl idle'; plT.textContent = Math.abs(made) >= 1 ? 'So far today' : 'You own nothing.'; plB.textContent = Math.abs(made) >= 1 ? money(made, true) : 'Peaceful.'; }
+        if (note > 0) pl.className = 'pl has-blob note';
+        else if (!cost) { const made = book.net(m) - start; pl.className = 'pl has-blob idle'; plT.textContent = Math.abs(made) >= 1 ? 'So far today' : 'You own nothing.'; plB.textContent = Math.abs(made) >= 1 ? money(made, true) : 'Peaceful.'; }
         else {
           const st = p > 0.5 ? 'win' : p < -0.5 ? 'loss' : 'even', big = Math.abs(r) > 0.25 ? 'big' : '';
-          pl.className = `pl ${st} ${big}`; plT.textContent = st === 'win' ? (big ? 'You genius' : "You're up") : st === 'loss' ? (big ? 'Oh no' : "You're down") : 'Even'; plB.textContent = money(p, true);
+          pl.className = `pl has-blob ${st} ${big}`; plT.textContent = st === 'win' ? (big ? 'You genius' : "You're up") : st === 'loss' ? (big ? 'Oh no' : "You're down") : 'Even'; plB.textContent = money(p, true);
         }
         ph.style.setProperty('--mood', clamp(r * 2, -1, 1).toFixed(2)); ph.classList.toggle('winning', r > 0.12); ph.classList.toggle('losing', r < -0.12);
         const s = Math.max(0, Math.ceil(left));
@@ -186,7 +187,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       // tutorial: three pointing callouts, one at a time, none of them in the way
       let tut = null;
       if (tutorial) {
-        const steps = [[() => chart, `This wobbly line is what one ${sym} costs. It never sits still.`], [() => buy.b, 'Think it will go up? BUY. Then SELL for more than you paid.'], [() => call.b, 'Or bet on the next 15 seconds. CALL: it goes up. PUT: it goes down.']];
+        const steps = [[() => $('.px b'), `This is what one ${sym} costs right now. It never sits still.`], [() => buy.b, 'Think it will go up? BUY. Then SELL for more than you paid.'], [() => call.b, 'Or bet on the next 15 seconds. CALL: it goes up. PUT: it goes down.']];
         let i = -1, c = null, tt = 0, tg = null;
         tut = {
           next() {
@@ -194,8 +195,8 @@ export function createTrade(layer, audio, S, hud, keys, root) {
             tt = 0; tg = steps[i][0](); tg.classList.add('point');
             c = h('button', 'tip', `<span class="in">${esc(steps[i][1])}<span class="ok">${i < 2 ? 'Got it' : "Let's gamble"} <i>${i + 1}/3</i></span></span>`); el.append(c);
             const E = el.getBoundingClientRect(), q = tg.getBoundingClientRect(), cw = Math.min(280, E.width - 32); c.style.width = `${cw}px`;
-            const tx = i === 0 ? q.left + q.width * 0.62 : q.left + q.width / 2, lx = clamp(tx - E.left - cw / 2, 14, E.width - cw - 14); c.style.left = `${lx}px`;
-            const ty = i === 0 ? q.top + q.height * 0.3 : q.top - 24; c.style.top = `${Math.max(6, ty - E.top - c.offsetHeight)}px`;
+            const tx = q.left + q.width / 2, lx = clamp(tx - E.left - cw / 2, 14, E.width - cw - 14); c.style.left = `${lx}px`;
+            const ty = q.top - (i ? 24 : 20); c.style.top = `${Math.max(6, ty - E.top - c.offsetHeight)}px`;
             const at = clamp((tx - E.left - lx) / cw, 0.14, 0.86); boil(blob(c, { r: 16, wob: 2, tail: { side: 'bottom', at, len: 24, lean: 4, width: 30 } }));
             c.addEventListener('click', () => { audio.sfx('click'); tut?.next(); });
           },
@@ -208,8 +209,8 @@ export function createTrade(layer, audio, S, hud, keys, root) {
 
       T = {
         flash: 0, slow: 9,
-        say(s) { note = 1.7; plT.textContent = s; plB.textContent = ''; pl.className = 'pl note'; },
-        stamp(a, b, c) { chart.querySelector('.res')?.remove(); const s = h('div', `res ${c}`, `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}`); chart.append(s); blob(s, c === 'win' ? { kind: 'burst', spikes: 17 } : { r: 10, wob: 2 }); setTimeout(() => s.remove(), 1500); },
+        say(s) { note = 1.7; plT.textContent = s; plB.textContent = ''; pl.className = 'pl has-blob note'; },
+        stamp(a, b, c) { over.querySelector('.res')?.remove(); const s = h('div', `res ${c}`, `<b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}`); over.append(s); blob(s, c === 'win' ? { kind: 'burst', spikes: 17 } : { r: 10, wob: 2 }); setTimeout(() => s.remove(), 1500); },
         coins(n) { if (calm() || !box) return; for (let i = 0; i < n; i++) parts.push({ x: box.x + box.w / 2 + (Math.random() - 0.5) * 60, y: box.y + box.h * 0.6, vx: (Math.random() - 0.5) * 340, vy: -180 - Math.random() * 260, r: 6 + Math.random() * 5, a: Math.random() * 6, l: 1.5 }); },
         key(e) {
           const k = e.key.toLowerCase();

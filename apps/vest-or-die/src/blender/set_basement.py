@@ -114,7 +114,7 @@ def build(sc):
     # hanging B7 sign, right over the actor
     k.box((1.02, .09, .5), (.02, 2.0, 1.86), paint('#f2b200', '#6a3a10', .5), bevel=.05, seg=2, cuts=(3, 0, 1), rot=(.1, -.06, 0))
     k.box((.9, .02, .4), (.02, 1.95, 1.905), paint('#26123c', '#8a8a86', .3), bevel=.0, rot=(.1, -.06, 0))
-    k.text('B7', (-.22, 1.915, 2.12), .4, glow('#ff2f9a', 2.2), (math.pi / 2 + .1, -.06, 0), .012, T2)
+    k.text('B7', (-.235, 1.915, 2.12), .37, glow('#ff2f9a', 2.2), (math.pi / 2 + .1, -.06, 0), .012, T2)
     k.text('MAIL &\nINTERNS', (.24, 1.915, 2.14), .125, glow('#d8ff3a', 1.5), (math.pi / 2 + .1, -.06, 0), .008, T1)
     for x in (-.4, .42): k.tube([(x, 2., 2.32), (x * 1.04, 2., 2.75)], .012, flat('#3a3040'), n=5)
     # elevator at the back
@@ -246,14 +246,15 @@ def build(sc):
     k.X = X @ k.T((-.98, .95, 0)); gp = paint('#e02a7a', '#e8c8a0', .3)
     k.lathe([(.12, 0), (.15, .03), (.2, .3), (.22, .31), (.22, .36), (.18, .36), (.17, .3), (0, .3)], (0, 0, 0), gp, n=16)
     k.X = X @ k.T((.62, 1.95, 0))
-    for i in range(9):
+    for i in range(12):
         a = i * 2.4; h = .75 + .5 * r.random(); L = .3 + .2 * r.random(); c, s_ = math.cos(a), math.sin(a)
         p = [(0, 0, .28), (.03 * c, .03 * s_, .28 + h * .55), (.12 * c, .12 * s_, .28 + h * .95), (.12 * c + L * .5 * c, .12 * s_ + L * .5 * s_, .28 + h), (.12 * c + L * c, .12 * s_ + L * s_, .28 + h * .62), (.1 * c + L * c, .1 * s_ + L * s_, .28 + h * .3)]
         k.tube(p[:3], .008, flat('#6a7a20'), n=4, res=2)
-        P = [Vector(q) for q in p[2:]]; V, F = [], []; sd = Vector((-s_, c, 0)); N_ = 7
+        P = [Vector(q) for q in p[2:]]; V, F = [], []; sd = Vector((-s_, c, 0)); N_ = 11
         for j in range(N_):
-            t = j / (N_ - 1) * (len(P) - 1.001); q = P[int(t)].lerp(P[int(t) + 1], t % 1); w = .055 * math.sin(math.pi * (j / (N_ - 1)) ** .7) + .002
-            V += [(q - sd * w)[:], (q - Vector((0, 0, .02)))[:], (q + sd * w)[:]]
+            u = j / (N_ - 1); q = (1 - u) ** 3 * P[0] + 3 * u * (1 - u) ** 2 * (P[1] * 1.0 + Vector((0, 0, .12))) + 3 * u * u * (1 - u) * P[2] + u ** 3 * P[3]
+            w = .036 * math.sin(math.pi * u ** .6) * (1 + .12 * math.sin(j * 2.3)) + .002
+            V += [(q - sd * w + Vector((0, 0, .008 * math.sin(j * 1.9))))[:], (q - Vector((0, 0, .014)))[:], (q + sd * w)[:]]
         for j in range(N_ - 1):
             for e in range(2): z = j * 3 + e; F.append((z, z + 1, z + 4, z + 3))
         n = len(V); V += [(a_, b_, c_ - .002) for a_, b_, c_ in V]; F += [tuple(reversed([q + n for q in f])) for f in F]
@@ -269,7 +270,7 @@ def build(sc):
         for sz in (-1, 1): k.box((w + .12, .05, .06), (0, 0, sz * (h / 2 + .03)), fr, bevel=.015, base=False)
         k.box((w, .02, h), (0, .012, 0), flat('#e8dcc0'), bevel=0, base=False)
         k.art(f'poster-{i}', (0, -.004, 0), w, h); k.X = X
-    poster(1, (-.08, D1 - .2, 1.72), (.06, -.05, 0), .66, .88)
+    poster(1, (-.24, D1 - .2, 1.72), (.06, -.05, 0), .66, .88)
     poster(2, (-W + .12, 2.75, 1.7), (0, .04, math.pi / 2)); poster(3, (W - .1, 2.1, 1.72), (0, -.05, -math.pi / 2), .72, .96); poster(4, (W - .1, .15, 1.68), (0, .06, -math.pi / 2), .66, .88)
     # wall lettering
     k.text('DAYS SINCE\nLAST HOPE', (-2.05 + .75, D1 - .25, 2.33), .13, paint('#26123c', '#d9cfa8', .2), depth=.004, font=T1) if 0 else None

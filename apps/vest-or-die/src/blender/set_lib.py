@@ -631,30 +631,30 @@ def dilate(rgb, mask, it):
     return rgb
 
 
-def denoise(rgb, alb=None):
-    """OIDN through a tiny compositor graph."""
-    h, w = rgb.shape[:2]; sc = bpy.context.scene
-    def img(a, n):
-        i = bpy.data.images.new(n, w, h, float_buffer=True, alpha=True); i.colorspace_settings.name = 'Non-Color'
-        i.pixels.foreach_set(np.dstack([a, np.ones((h, w), 'f')]).astype('f').ravel()); i.update(); i.pack(); return i
-    s2 = bpy.data.scenes.new('dn'); s2.render.resolution_x = w; s2.render.resolution_y = h; s2.view_settings.view_transform = 'Standard'
-    s2.render.threads_mode = 'FIXED'; s2.render.threads = 2
-    g = bpy.data.node_groups.new('dn', 'CompositorNodeTree'); s2.compositing_node_group = g
-    g.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
-    d = g.nodes.new('CompositorNodeDenoise'); o = g.nodes.new('NodeGroupOutput')
-    i = g.nodes.new('CompositorNodeImage'); i.image = img(rgb, 'dnc'); g.links.new(i.outputs[0], d.inputs[0])
-    if alb is not None:
-        j = g.nodes.new('CompositorNodeImage'); j.image = img(alb, 'dna'); g.links.new(j.outputs[0], d.inputs['Albedo'])
-    g.links.new(d.outputs[0], o.inputs[0])
-    p = f'{OUT}/_dn{os.getpid()}.exr'
-    s2.render.filepath = p; s2.render.image_settings.file_format = 'OPEN_EXR'; s2.render.image_settings.color_depth = '32'
-    cam = bpy.data.objects.new('dc', bpy.data.cameras.new('dc')); s2.collection.objects.link(cam); s2.camera = cam
-    s2.render.engine = 'CYCLES'; s2.cycles.samples = 1
+def denoise(rgb):
+    """OIDN without a GPU: show the lightmap to an orthographic camera, one texel per pixel, and let Cycles denoise it."""
+    h, w = rgb.shape[:2]
+    im = bpy.data.images.new('dnc', w, h, float_buffer=True, alpha=True); im.colorspace_settings.name = 'Non-Color'
+    im.pixels.foreach_set(np.dstack([rgb, np.ones((h, w), 'f')]).astype('f').ravel()); im.update()
+    s2 = bpy.data.scenes.new('dn'); r = s2.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h
+    r.threads_mode = 'FIXED'; r.threads = 2; s2.view_settings.view_transform = 'Raw'
+    c = s2.cycles; c.samples = 1; c.use_adaptive_sampling = False; c.pixel_filter_type = 'BOX'; r.filter_size = .01; c.filter_width = .01
+    c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB'; c.sample_clamp_direct = 0
+    m = bpy.data.materials.new('dn'); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+    i = t.nodes.new('ShaderNodeTexImage'); i.image = im; i.interpolation = 'Closest'
+    e = t.nodes.new('ShaderNodeEmission'); o = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(i.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0])
+    me = bpy.data.meshes.new('dn'); me.from_pydata([(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)])
+    me.uv_layers.new().data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); me.materials.append(m)
+    ob = bpy.data.objects.new('dn', me); s2.collection.objects.link(ob)
+    cd = bpy.data.cameras.new('dc'); cd.type = 'ORTHO'; cd.ortho_scale = 1; cam = bpy.data.objects.new('dc', cd); cam.location = (0, 0, 1)
+    s2.collection.objects.link(cam); s2.camera = cam
+    p = f'{OUT}/_dn{os.getpid()}.exr'; r.filepath = p; r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_depth = '32'
     bpy.ops.render.render(write_still=True, scene='dn')
-    r = bpy.data.images.load(p); r.colorspace_settings.name = 'Non-Color'
-    a = np.empty(w * h * 4, 'f'); r.pixels.foreach_get(a); bpy.data.images.remove(r); os.remove(p)
-    bpy.data.scenes.remove(s2)
-    return a.reshape(h, w, 4)[..., :3]
+    q = bpy.data.images.load(p); q.colorspace_settings.name = 'Non-Color'
+    a = np.empty(w * h * 4, 'f'); q.pixels.foreach_get(a); bpy.data.images.remove(q); os.remove(p)
+    bpy.data.scenes.remove(s2); a = a.reshape(h, w, 4)[..., :3]
+    print('DENOISE mean in %.4f out %.4f, mean abs diff %.4f' % (rgb.mean(), a.mean(), np.abs(a - rgb).mean()))
+    return a
 
 
 def shoulder(x, k=.72):

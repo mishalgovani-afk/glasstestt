@@ -21,34 +21,41 @@ export function createSky(gfx, name = 'sunset', { every = 3, art = null } = {}) 
   const mat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
   const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = -10; mesh.frustumCulled = false;
   if (art) { mat.map = art; mat.color.setScalar(1.25); return { mesh, update() {}, dispose() {} }; }
-  const p = PALETTES[name] || PALETTES.sunset;
-  const size = gfx.quality.sky;
+  // The swirl texture covers a third of the way round and repeats, so it stays sharp; the dome shader adds the sun.
+  const p = PALETTES[name] || PALETTES.sunset, size = gfx.quality.sky;
   const rt = new THREE.WebGLRenderTarget(size * 2, size, { type: THREE.HalfFloatType, depthBuffer: false });
   rt.texture.wrapS = THREE.RepeatWrapping;
   const c = (x) => ({ value: new THREE.Color(x) });
-  const pass = gfx.makePass(`varying vec2 vUv; uniform vec3 top, mid, low, sun, cloud; uniform vec2 sunAt; uniform float time;
+  const pass = gfx.makePass(`varying vec2 vUv; uniform vec3 top, mid, low, cloud; uniform float time, px;
     ${NOISE}
     void main(){
-      float y = (vUv.y - .5) * 2.; vec2 q = vec2(vUv.x * 12., y * 5.);
-      float a = fbm(q + vec2(0., time*.03), 12.); float b = fbm(q + vec2(a*2.2, a*1.6 - time*.04), 12.);
-      float f = clamp(y + (b - .5) * .22, -1., 1.);
-      vec3 c = mix(low, mid, smoothstep(.0, .34, f)); c = mix(c, top, smoothstep(.25, .85, f));
-      float bands = smoothstep(.46, .5, fract(b * 5.5)) * smoothstep(.62, .54, fract(b * 5.5));  // liquid-light contour lines
-      c += cloud * bands * .42 * smoothstep(-.02, .12, y) * smoothstep(.95, .3, y);
-      c = mix(c, c * 1.5 + cloud * .10, smoothstep(.5, .8, b) * .7);
-      vec2 d = vec2((abs(vUv.x - sunAt.x)) * 6.283, (y - sunAt.y) * 1.571); float r = length(d);
-      c += sun * (smoothstep(.115, .105, r) * 5. + .55 * exp(-r * 5.) + .25 * exp(-r * 1.8));
-      if (y < 0.) c = mix(c, low * .35, smoothstep(0., -.25, y));
+      float y = vUv.y * 1.1 - .1; vec2 q = vec2(vUv.x * 5., y * 5.);
+      float a = fbm(q + vec2(0., time*.03), 5.); float b = fbm(q + vec2(a*2.2, a*1.6 - time*.04), 5.);
+      float f = clamp(y + (b - .5) * .26, -1., 1.);
+      vec3 c = mix(low, mid, smoothstep(-.02, .2, f)); c = mix(c, top, smoothstep(.13, .52, f));
+      float k = fract(b * 5.5), ln = smoothstep(.44, .52, k) * smoothstep(.64, .54, k); // liquid-light contour lines
+      float puff = smoothstep(.42, .72, b), lit = smoothstep(.35, .75, fbm(q + vec2(a*2.2 + .12, a*1.6 - time*.04 + .16), 5.));
+      c = mix(c, c * .62 + top * .2, puff * (1. - lit) * .7); c += (low * .3 + mid * .45) * puff * lit * .6;
+      c += cloud * ln * .3 * smoothstep(.0, .16, y) * smoothstep(1., .35, y);
       gl_FragColor = vec4(c, 1.);
-    }`, { top: c(p.top), mid: c(p.mid), low: c(p.low), sun: c(p.sun), cloud: c(p.cloud), sunAt: { value: new THREE.Vector2(...p.sunAt) }, time: { value: 0 } });
-  mat.map = rt.texture;
+    }`, { top: c(p.top), mid: c(p.mid), low: c(p.low), cloud: c(p.cloud), time: { value: 0 }, px: { value: 0 } });
+  const dome = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { map: { value: rt.texture }, low: c(p.low), top: c(p.top), sun: c(p.sun), sunY: { value: p.sunAt[1] } },
+    vertexShader: 'varying vec3 d; void main(){ d = position; vec4 v = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = v.xyww; }',
+    fragmentShader: `varying vec3 d; uniform sampler2D map; uniform vec3 low, top, sun; uniform float sunY;
+      void main(){ vec3 n = normalize(d); float y = asin(n.y) / 1.5708, x = atan(n.x, -n.z) / 6.28318; // sun sits towards -Z
+        vec2 uv = vec2(x * 3. + .5, clamp((y + .1) / 1.1, .002, .998));
+        vec3 c = textureGrad(map, uv, dFdx(vec2(abs(x) * 3., uv.y)), dFdy(vec2(abs(x) * 3., uv.y))).rgb;
+        float r = length(vec2(x * 6.283, (y - sunY) * 1.571));
+        c += sun * (smoothstep(.084, .079, r) * 4. + .4 * exp(-r * 7.) + .1 * exp(-r * 2.2));
+        c = mix(c, mix(low * .4, top * .55, smoothstep(0., -.16, y)), smoothstep(.004, -.03, y)); gl_FragColor = vec4(c, 1.); }` });
+  mat.dispose(); mesh.material = dome;
   let n = 0;
   const paint = (t) => { pass.uniforms.time.value = t; gfx.blitTo(pass, rt); gfx.renderer.setRenderTarget(null); };
   paint(0);
   return {
     mesh, texture: rt.texture,
     update(t) { if (n++ % every === 0) paint(t); },
-    dispose() { rt.dispose(); pass.dispose(); geo.dispose(); mat.dispose(); },
+    dispose() { rt.dispose(); pass.dispose(); geo.dispose(); dome.dispose(); },
   };
 }
 
