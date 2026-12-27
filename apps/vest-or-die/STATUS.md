@@ -30,3 +30,4 @@ See `CODEX-TASKS.md`.
 - 2026-12-27 Claude: took in ChatGPT's #3. User: this is only the start of a game lasting hours, whose goal is to usurp the CEO. Endings became chapter outcomes, the Scapegoat stays employed, and each chapter's result is saved.
 - 2026-12-27 Claude: re-recorded all 81 gameplay lines with correct pronunciation (the "ay" sound was wrong everywhere). The film still has the old recordings, on purpose: the user wants the film left alone for now.
 - 2026-12-27 Claude: chapter one is now Door Nine, from `story/CHAPTER-ONE.md`. The old act one, its endings and its recordings are gone. New set, Ann, the folder woman, the crowd, a voicemail. The film is unchanged and still tells the old story.
+- 2026-12-27 Claude: three browser runs at phone size reached their cards with no errors: Brenda (no trades, $70), Kevin (both trades, bought the printer), yourself (both trades, bought Eddie). All 132 lines voiced. Paused here; not played on a real phone.
