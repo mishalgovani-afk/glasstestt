@@ -12,6 +12,7 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 - **Ship every little change:** push it and refresh the private preview (`src/preview/pack.mjs`, same link) straight away. Don't
   wait for a batch, and don't over-test: one quick run of the tests is enough.
 - This is only chapter one of a game lasting hours. The end goal is to usurp the CEO. No outcome ends the game.
+- **Adult-rated, gritty, dirty, sad, acid bad trip.** Swearing is right. No cosy helpers, no rewards for kindness. See `DESIGN.md`.
 - Leave the film alone for now, including its mispronounced lines.
 - Subagents are welcome, with effort matched to each job. Don't run everything on high. ChatGPT was told the same.
 - ChatGPT should be able to start from the single word "go" (`AGENTS.md` in the repo root and in this folder).

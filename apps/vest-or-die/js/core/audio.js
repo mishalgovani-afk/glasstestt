@@ -7,6 +7,9 @@ const RATE = 32000, TAU = Math.PI * 2;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const hz = (n) => 440 * 2 ** ((n - 69) / 12);
 let seed = 7;
+let gseed = 4242;
+const gr = () => (gseed = (gseed * 16807) % 2147483647) / 2147483647;           // 0..1, only for the gameplay cues
+const apart = (fn) => { const keep = seed; seed = 99; try { return fn(); } finally { seed = keep; } };   // gameplay noise must not shift the film's noise
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 1073741823.5) - 1;   // -1..1, same every run
 
 /* ------------------------------------------------------------------ drawing sounds */
@@ -116,7 +119,41 @@ const DRAW = {
   melt() { const o = buf(1.8); for (const c of [1, 1.26, 1.51]) tone(o, { f: (t) => 420 * c * Math.exp(-t * 1.5) * (1 + 0.09 * Math.sin(TAU * 4 * t * (1 - t * 0.2))), d: 1.75, w: 'saw', g: 0.35, a: 0.03, curve: 'flat' }); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, (o.length - i) / RATE * 2.5); filt(o, (t) => 2600 * Math.exp(-t * 1.6) + 180, 4); for (let i = 0; i < 6; i++) tone(o, { at: 0.5 + i * 0.19, f: (t) => 240 + 2600 * t, d: 0.09, g: 0.35 }); return o; },
   applause() { const o = buf(2.6); for (let i = 0; i < 230; i++) { const at = (rnd() + 1) * 1.22; hiss(o, { at, d: 0.03, g: 0.5 * Math.min(1, at * 4 + 0.2, (2.55 - at) * 1.2), cut: 1000 + 900 * (rnd() + 1), q: 1.4 }); } for (const at of [0.4, 1.1]) tone(o, { at, f: (t) => 1300 + 1500 * arc(Math.min(1, t / 0.5)), d: 0.5, g: 0.18, curve: 'flat', a: 0.04 }); return o; },
 };
-const A_NOTE = { slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
+// Gameplay only: the bad trip. Dark, long, and mostly under or over the speech band.
+const TRIP = {
+  pipe() { const o = buf(0.7); for (const [f, g, d] of [[196, 0.7, 0.2], [437, 1, 0.5], [1013, 0.55, 0.34], [1787, 0.3, 0.2], [3120, 0.16, 0.1]]) tone(o, { f, d, g, vib: 0.002, vr: 13 }); hiss(o, { d: 0.015, g: 0.6, cut: 1800 }); return o; },
+  heart() { const o = buf(0.36); tone(o, { f: (t) => 52 + 60 * Math.exp(-t * 26), d: 0.34, g: 1.3, a: 0.006 }); return filt(drive(o, 2.6), 260); },
+  pound() { const o = buf(0.6); tone(o, { f: (t) => 62 + 90 * Math.exp(-t * 34), d: 0.4, g: 1.2 }); hiss(o, { d: 0.12, g: 0.7, cut: 380, q: 0.8 }); for (const at of [0.05, 0.085, 0.13]) hiss(o, { at, d: 0.04, g: 0.22, cut: 2900, q: 3 }); return drive(o, 1.6); },
+  breath() {   // in through the teeth, a catch, then out
+    const o = buf(2.5); hiss(o, { d: 1.0, cut: (t) => 1500 + 1900 * t, q: 1.6, g: 0.55, shape: (u) => u ** 1.4 * Math.min(1, (1 - u) * 9) * (1 + 0.4 * Math.sin(u * 95)) });
+    return hiss(o, { at: 1.15, d: 1.3, cut: (t) => 950 - 480 * t, q: 1.8, g: 1, shape: (u) => Math.min(1, u * 7) * (1 - u) ** 1.6 * (1 + 0.25 * Math.sin(u * 140)) });
+  },
+  suck() {     // A3: a struck cluster, backwards
+    const o = buf(2.6), up = (t) => (t / 2.6) ** 3; for (const [m, g] of [[0.5, 1], [1, 0.7], [1.0595, 0.7], [1.414, 0.5], [2.83, 0.12]]) tone(o, { f: (t) => 220 * m * (1 + 0.025 * Math.sin(3.1 * t * m)), d: 2.6, g, w: m < 2 ? 'tri' : 'sin', curve: 'flat' });
+    hiss(o, { d: 2.6, g: 0.6, cut: (t) => 200 + 900 * t, shape: () => 1 }); for (let i = 0; i < o.length; i++) o[i] *= up(i / RATE); return o;
+  },
+  monks() {    // A2, mouths shut
+    const o = buf(4.4), x = buf(4.4); for (const [c, vr] of [[0.988, 3.1], [1, 4.3], [1.009, 3.7], [0.5, 2.3]]) tone(x, { f: 110 * c, d: 4.4, w: 'saw', g: 0.3, a: 0.3, curve: 'flat', vib: 0.007, vr });
+    for (const [f, g] of [[290, 1], [560, 0.45]]) { const y = filt(x.slice(), f, 3.5, 'bp'); for (let i = 0; i < o.length; i++) o[i] += y[i] * g; }
+    for (let i = 0; i < o.length; i++) o[i] *= arc(i / o.length); return o;
+  },
+  toll() { const o = buf(4.5); for (const [m, g, d] of [[0.5, 0.8, 4.4], [1, 1, 3.6], [1.19, 0.6, 2.8], [1.51, 0.3, 2], [2.03, 0.35, 1.6], [2.74, 0.2, 0.9]]) tone(o, { f: 110 * m, d, g, vib: 0.0015, vr: 1.3 }); return o; },   // A2
+  keys() {     // A3: a piano on a dying tape machine
+    const o = buf(2.8); for (const [m, g, d] of [[1, 1, 2.7], [1.004, 0.6, 2.4], [2.01, 0.3, 1.3], [3.03, 0.1, 0.6]]) tone(o, { f: (t) => 220 * m * (1 + 0.007 * Math.sin(TAU * 0.9 * t) - 0.012 * t * t / 3), d, g, a: 0.012, w: m < 2 ? 'tri' : 'sin' });
+    hiss(o, { d: 2.7, g: 0.02, cut: 3500, shape: arc }); return filt(o, 1500);
+  },
+  wail() {     // somebody, two doors away
+    const x = buf(2.2), o = buf(2.2); for (const c of [0.985, 1, 1.02]) tone(x, { f: (t) => 410 * c * (1 + 0.22 * Math.sin(Math.min(1, t / 0.7) * 1.6) - 0.24 * Math.max(0, t - 0.6)), d: 2.2, w: 'saw', g: 0.3, a: 0.2, curve: 'flat', vib: 0.022, vr: 5.3 });
+    for (const [f, g] of [[620, 1], [1050, 0.4]]) { const y = filt(x.slice(), f, 4, 'bp'); for (let i = 0; i < o.length; i++) o[i] += y[i] * g; }
+    for (let i = 0; i < o.length; i++) o[i] *= arc(i / o.length); return filt(o, 1100);
+  },
+  groan() {    // the building
+    const o = buf(3.2); for (const c of [1, 1.06, 1.43]) tone(o, { f: (t) => c * (88 - 11 * t + 7 * Math.sin(5 * t + 3 * Math.sin(2.3 * t))), d: 3.2, w: 'saw', g: 0.4, curve: 'flat' });
+    filt(o, (t) => 260 + 210 * Math.sin(2.1 * t + 1.5 * Math.sin(3.7 * t)), 7); for (let i = 0; i < o.length; i++) o[i] *= arc(i / o.length); return o;
+  },
+};
+for (const [n, draw] of Object.entries(TRIP)) DRAW[n] = () => apart(draw);
+const A_NOTE = { suck: 57, monks: 45, toll: 45, keys: 57, slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
 const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5 };
 
 /* ------------------------------------------------------------------ notes */
@@ -171,15 +208,15 @@ export function createEngine(ctx) {
   }
 
   // One 303: oscillator -> two lowpasses (24 dB) -> amp -> drive. Mono, lives as long as its cue.
-  function acid(cue, { wave = 'sawtooth', level = 0.3, dirt = 2.6, send = 0.25 }) {
-    const post = gain(level, cue.mid), toDelay = gain(send, cue.delay); post.connect(toDelay);
+  function acid(cue, { wave = 'sawtooth', level = 0.3, dirt = 2.6, send = 0.25, wet = 0, glide = 0.022 }) {
+    const post = gain(level, cue.mid), toDelay = gain(send, cue.delay); post.connect(toDelay); if (wet) post.connect(gain(wet, cue.wet));
     const sh = shaper((x) => Math.tanh(dirt * x) / Math.tanh(dirt), post);
     const amp = gain(0, sh), f2 = filter('lowpass', 300, 8, amp), f1 = filter('lowpass', 300, 2, f2);
     const o = ctx.createOscillator(); o.type = wave; o.connect(f1); o.start(); cue.live.push(o);
     let tied = false;
     return (t, step, { n, acc, slide }, { cut = 320, open = 0.5, res = 0.7, decay = 0.18, g = 0.5 } = {}) => {
       const f = Math.min(5000, hz(n + cue.bend)), len = slide ? step * 1.02 : step * 0.62;
-      if (tied) o.frequency.setTargetAtTime(f, t, 0.022); else o.frequency.setValueAtTime(f, t);
+      if (tied) o.frequency.setTargetAtTime(f, t, glide); else o.frequency.setValueAtTime(f, t);
       const base = clamp(cut * 2 ** (open * 1.6), 60, 5000), peak = clamp(base * 2 ** (0.8 + open * 2.2 + (acc ? 1 : 0)), 100, 9000);
       if (!tied || acc) {
         const tc = decay * (acc ? 0.55 : 1);
@@ -192,15 +229,26 @@ export function createEngine(ctx) {
     };
   }
 
+  // Gameplay goes through its own long dark room, with a dip where people speak. Built the first time it is needed.
+  let hall = null;
+  function room() {
+    if (hall) return hall;
+    const dip = filter('peaking', 1300, 0.5, duck); dip.gain.value = -7;
+    const verb2 = ctx.createConvolver(), n = Math.floor(3.8 * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), pre = 0.035 * ctx.sampleRate; let lp = 0;
+    apart(() => { for (let i = 0; i < n; i++) { const u = i / n; lp += (rnd() - lp) * (0.3 * (1 - u) ** 2 + 0.03); d[i] = i < pre ? 0 : lp * Math.exp(-5 * u) * (1 - u); } });
+    verb2.buffer = b; verb2.connect(gain(1.1, dip)); return (hall = { dip, verb: verb2 });
+  }
+
   let cue = null, amount = 0.4;
 
   function start(name, t) {
-    const def = CUES[name], c = { name, t0: t, next: t, i: 0, bend: 0, live: [], S: {} };
-    c.bus = gain(0.0001, duck); c.bus.gain.setValueAtTime(0.0001, t); c.bus.gain.linearRampToValueAtTime(def.vol, t + (def.fade ?? 0.05));
+    const def = CUES[name], trip = def.trip ? room() : null, c = { name, t0: t, next: t, i: 0, bend: 0, live: [], S: {} };
+    c.bus = gain(0.0001, trip ? trip.dip : duck); c.bus.gain.setValueAtTime(0.0001, t);
+    if (trip) c.bus.gain.setTargetAtTime(def.vol, t, (def.fade ?? 0.6) / 3); else c.bus.gain.linearRampToValueAtTime(def.vol, t + (def.fade ?? 0.05));
     c.mid = gain(1, c.bus);
     const pan = (p) => { if (!ctx.createStereoPanner) return c.bus; const n = ctx.createStereoPanner(); n.pan.value = p; n.connect(c.bus); return n; };
     c.left = pan(-0.45); c.right = pan(0.45);
-    c.wet = gain(1, verb);
+    c.wet = gain(1, trip ? trip.verb : verb);
     c.delay = ctx.createDelay(1.5); c.delay.delayTime.value = 45 / def.bpm;      // dotted eighth
     { const back = gain(0.42, null), hp = filter('bandpass', 1500, 0.3, back); c.delay.connect(hp); back.connect(c.delay); hp.connect(gain(0.5, c.right)); }
     // handles the cues use
@@ -212,7 +260,19 @@ export function createEngine(ctx) {
     c.acid = (o) => acid(c, o);
     c.drone = (type, f, g, cut, to = c.mid) => { const lp = filter('lowpass', cut, 1, to), a = gain(g, lp), o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.connect(a); o.start(t); c.live.push(o); return { o, a, lp }; };
     c.wind = (g, cut, q) => { const f = filter('bandpass', cut, q, c.mid), a = gain(g, f), s = ctx.createBufferSource(), b = ctx.createBuffer(1, RATE * 2, RATE), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rnd() * 0.6; s.buffer = b; s.loop = true; s.connect(a); s.start(t); c.live.push(s); return { a, f }; };
-    def.start?.(c, t); c.def = def; return c;
+    if (trip) {
+      // c.mid is the bed (drones, 303s) and can be dimmed to almost nothing; c.far stays up so the pipes carry on alone
+      c.far = gain(1, c.bus); c.warp = gain(def.warp ?? 30);           // cents of tape wow on everything live
+      for (const [f, g] of [[0.13, 1], [0.41, 0.35]]) { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(g, c.warp)); o.start(t); c.live.push(o); }
+      const plain = { acid: c.acid, drone: c.drone };
+      c.acid = (o) => { const a = plain.acid(o); c.warp.connect(c.live[c.live.length - 1].detune); return a; };
+      c.drone = (...a) => { const d = plain.drone(...a); c.warp.connect(d.o.detune); return d; };
+      c.dim = (at, g, tc) => c.mid.gain.setTargetAtTime(g, at, tc);
+      c.beat = (at, g, gap = 0.2) => { c.hit('heart', at, g, { to: c.far }); c.hit('heart', at + gap, g * 0.62, { to: c.far, rate: 0.88 }); };
+      c.knock = (at, k, g) => { const rate = 0.8 + 0.3 * gr(), to = gr() < 0.5 ? c.left : c.right; for (let j = 0; j < k; j++) { c.hit('pipe', at, g * (0.7 + 0.3 * gr()), { rate: rate * (0.985 + 0.03 * gr()), to, wet: 2.2 }); at += 0.3 + 0.22 * gr() + (j === k - 2 ? 0.28 : 0); } };
+      apart(() => def.start?.(c, t));
+    } else def.start?.(c, t);
+    c.def = def; return c;
   }
   function stop(c, t, fade = 0.3) {
     c.bus.gain.cancelScheduledValues(t); c.bus.gain.setTargetAtTime(0, t, fade / 4);
@@ -225,7 +285,7 @@ export function createEngine(ctx) {
   return {
     ctx, out, tap, duck, sound,
     get cue() { return cue?.name ?? null; },
-    music(name, t = now() + 0.03) { if ((cue?.name ?? null) === name) return; if (cue) stop(cue, t); cue = name ? start(name, t) : null; },
+    music(name, t = now() + 0.03) { if ((cue?.name ?? null) === name) return; if (cue) stop(cue, t, cue.def.trip ? 0.9 : 0.3); cue = name ? start(name, t) : null; },
     intensity(x) { amount = clamp(+x || 0); },
     // Schedule every step that falls before `until`. A late timer drops steps instead of piling them up.
     pump(until) {
@@ -350,54 +410,92 @@ const CUES = {
       if (i % 24 === 23) c.hit('ding', t, 0.22, { rate: 1 - 0.5 * u, wet: 0.8 });          // another floor gone
     },
   },
-  office: {  // laid back, because it is not their money
-    bpm: 94, vol: 0.6, swing: 0.22,
-    start(c) { c.a = c.acid({ wave: 'square', level: 0.14, dirt: 1.6, send: 0.5 }); },
-    S: pat('A1 . . G1 A1 . C2 . . . E1 . G1 . G#1 .'), T: pat('D2 . . C2 D2 . F2 . . . A1 . B1 . E1 .'), A: pat('. . . . A2~ C3 . . . . . E3* D3~ C3 . .'),
-    step(c, i, t, s, x) {
-      const k = i % 16, bar = (i >> 4) % 4, d = bar === 2, sl = (d ? this.T : this.S)[k], a = this.A[k];
-      c.hit('kick', t, 0.7 * hit('X.....X...X.....', k)); c.hit('snare', t, 0.36 * hit('....X.......X...', k) + 0.1 * hit('.......x.x......', k), { wet: 0.15 });
-      c.hit('hat', t, 0.18 * hit('XoxoXoxoXoxoXox.', k), { to: c.right }); if (k === 15) c.hit('open', t, 0.1, { to: c.right });
-      if (sl) c.hit('slap', t, 0.6, { n: sl.n }); if (hit('..X....X..X..X..', k)) c.chord('clav', t, d ? D9 : AM7, 0.24, { to: c.left });
-      if ((bar === 1 || bar === 3) && hit('X.....X.........', k)) c.chord('organ', t, bar === 3 ? E7 : AM7, 0.24, { wet: 0.4 });
-      if (a && (bar % 2 || x > 0.6)) c.a(t, s, a, { cut: 420, open: 0.25 + 0.5 * x, res: 0.7, decay: 0.25 }); if (x > 0.5) c.hit('bell808', t, 0.12 * hit('..X..X....X..X..', k), { to: c.right });
-    },
-  },
-  trade: {   // the line is moving and so are you
-    bpm: 128, vol: 0.66,
-    start(c) { c.a = c.acid({ level: 0.36, dirt: 3.4 }); c.b = c.acid({ wave: 'square', level: 0.15, dirt: 2, send: 0.6 }); },
-    A: pat('A1 A1* A2 A1~ C2 A1 G2*~ A2 A1 . A1 E2* D2~ C2 A1 G1*'), B: pat('A1 A1* A2 A1~ Eb2 D2 C2*~ A1 A1 . G2 A2* G2~ Eb2 D2 C2*'), C: pat('A3 . . C4* . . A3 . G3~ A3 . . E4* . D4~ C4'),
-    step(c, i, t, s, x) {
-      const k = i % 16, bar = i >> 4, n = (bar % 4 === 3 ? this.B : this.A)[k], tr = bar % 8 >= 6 ? 3 : 0, sweep = 0.12 * Math.sin(i / 50);
-      if (n) c.a(t, s, { ...n, n: n.n + tr }, { cut: 230, open: 0.12 + x * 0.85 + sweep, res: 0.72 + 0.28 * x, decay: 0.1 + 0.14 * x });
-      c.hit('kick', t, i % 4 ? 0 : 0.62 + 0.3 * x); c.hit('hat', t, 0.24 * hit('o.X.o.X.o.X.o.Xx', k) * (0.5 + x), { to: c.right });
-      if (x > 0.2) c.hit('open', t, 0.2 * hit('..X...X...X...X.', k)); if (x > 0.35) c.hit('clap', t, 0.5 * hit('....X.......X...', k) + (bar % 4 === 3 ? 0.3 * hit('..............X.', k) : 0), { wet: 0.25 });
-      if (x > 0.45) c.hit('bell808', t, 0.2 * hit('X..X..X..X..X.X.', k), { to: c.left }); if (x > 0.6 && this.C[k]) c.b(t, s, { ...this.C[k], n: this.C[k].n + tr }, { cut: 700, open: x * 0.8, res: 0.9 });
-      if (x > 0.7 && hit('X..X......X.....', k) && bar % 2) c.chord('brass', t, (tr ? F7 : AM7).map((q) => q + (tr ? 7 : 0)), 0.42, { wet: 0.3 }); if (x > 0.85) c.hit('snare', t, 0.12 * hit('.x.x.x.x.x.x.xXX', k), { to: c.right });
-      if (i % 128 === 0 && i) c.hit('crash', t, 0.22 * (0.4 + x));
-    },
-  },
-  crash: {   // everyone, at once, towards one door
-    bpm: 156, vol: 0.64,
+  /* ---- gameplay only, none of these are in the film: a bad trip on a floor with no air ---- */
+  office: {  // the carpet is breathing and somebody is in the pipes
+    trip: true, bpm: 63, vol: 0.62, fade: 2.5, warp: 38,
     start(c, t) {
-      c.a = c.acid({ level: 0.36, dirt: 6 }); const d = c.drone('square', 620, 0.045, 2400, c.right), lfo = ctx0(c).createOscillator(), dep = ctx0(c).createGain();
-      lfo.type = 'triangle'; lfo.frequency.value = 0.65; dep.gain.value = 230; lfo.connect(dep); dep.connect(d.o.frequency); lfo.start(t); c.live.push(lfo);   // siren
+      for (const [f, g, cut] of [[55, 0.3, 260], [58.4, 0.2, 240], [155.2, 0.07, 420]]) c.drone('sawtooth', f, g, cut);
+      c.w = c.wind(0.035, 260, 1.5); c.a = c.acid({ wave: 'square', level: 0.17, dirt: 3, send: 0.35, wet: 0.5, glide: 0.13 }); c.tap = 9;
     },
-    A: pat('A2* G#2 G2~ F#2 F2* E2 Eb2~ D2 C#2* C2 B1~ Bb1 A1* A2 A1~ A2'),
+    A: pat('A1~ Bb1 . . . . Eb2~ D2~ A1 . . . . G#1~ A1 . . . . Bb2~ A2~ Eb2 . . . . . . .'),    // 29 steps: it never lands where you expect
     step(c, i, t, s, x) {
-      const k = i % 16, bar = i >> 4; c.bend = bar % 4 === 3 ? 1 : 0; c.a(t, s, this.A[k], { cut: 420, open: 0.45 + 0.5 * x + 0.1 * Math.sin(i / 9), res: 0.95, decay: 0.09 });
-      c.hit('kick', t, 0.85 * hit(bar % 2 ? 'X.X...X.X.X..X..' : 'X...X...X...X.X.', k)); c.hit('snare', t, 0.45 * hit(bar % 4 === 3 ? '....X.....XxXxXX' : '....X..x.x..X...', k), { wet: 0.15 }); c.hit('hat', t, 0.22, { to: c.left });
-      if (hit('X.....X.....X...', k)) c.chord('brass', t, chord('A3 C4 Eb4 G#4'), 0.5, { wet: 0.2 }); c.hit('bell808', t, 0.22 * hit('X.X.X.X.X.X.X.X.', k) * (bar % 2), { to: c.right }); if (i % 64 === 0) c.hit('crash', t, 0.35); if (i % 128 === 96) c.hit('scream', t, 0.18, { wet: 0.5 });
+      const k = i % 80, n = this.A[i % 29], hush = k >= 58; c.bend = 0.45 * Math.sin(i / 13) - 0.3;
+      if (k === 58) c.dim(t, 0.07, 0.8); if (k === 0 && i) c.dim(t, 1, 2.2);                       // about five seconds of nearly nothing
+      if (n) c.a(t, s, n, { cut: 170, open: 0.2 + 0.55 * x + 0.22 * Math.sin(i / 23), res: 0.9, decay: 0.35, g: hush ? 0 : 0.45 }); else c.a(t, s, { n: 33 }, { g: 0 });
+      if (k % 5 === 0 && !(hush && k > 65)) c.beat(t, 0.3 + 0.3 * x, 0.24);
+      if (i === c.tap) { c.knock(t + 0.1 * gr(), gr() < 0.5 ? 3 : 4, 0.3); c.tap += 27 + Math.floor(30 * gr()); }
+      if (k === 26 || k === 63) c.hit('breath', t, 0.16, { to: c.left, wet: 0.5, rate: 0.85 });
+      if (k === 69) c.hit('suck', t, 0.3, { n: 57, wet: 0.5, to: c.far }); if (k === 40) c.hit('groan', t, 0.22, { wet: 1 });
+      if (k === 14 || k === 19) c.hit('keys', t, 0.13, { n: k === 14 ? 69 : 75, wet: 1.2, to: c.right });
     },
   },
-  ending: {  // gospel for the balance sheet
-    bpm: 82, vol: 0.66, swing: 0.16,
-    start(c) { c.a = c.acid({ level: 0.13, dirt: 1.8, send: 0.6 }); },
-    H: [chord('A3 C#4 E4 G4'), chord('F#3 A3 D4 F#4'), chord('F3 A3 D4 F4'), chord('E3 A3 C#4 E4')], R: [33, 38, 29, 28], A: pat('A2~ C#3 E3 . G3* . E3~ C#3 A2 . . E3* . D3~ C#3 .'),
+  trade: {   // too fast, and it knows your name
+    trip: true, bpm: 142, vol: 0.62, fade: 0.4, warp: 26,
+    start(c, t) {
+      c.a = c.acid({ level: 0.32, dirt: 5, send: 0.18, wet: 0.12, glide: 0.045 }); c.b = c.acid({ wave: 'square', level: 0.13, dirt: 3, send: 0.5, wet: 0.4, glide: 0.1 });
+      c.drone('sawtooth', 55, 0.16, 210); c.d = c.drone('sawtooth', 77.8, 0.09, 300);
+    },
+    A: pat('A1 A1 Bb1*~ A1 . A1 Eb2~ E2~ Eb2* A1 . G#1~ A1 A2*~ Bb1'),                          // 15 steps against 16
+    B: pat('. . . Bb2~ A2 . . . . Eb3~ D3~ C#3 . . . . . G#2~ A2 . . .'),
     step(c, i, t, s, x) {
-      const k = i % 16, b = (i >> 4) % 4, h = this.H[b]; if (hit('X...X.X...X.X...', k)) c.chord('organ', t, h, 0.44, { wet: 0.4, to: k % 8 ? c.left : c.mid }); if (k === 0) c.chord('choir', t, h, 0.5, { wet: 0.8 });
-      if (hit('X..x..x.X.....x.', k)) c.hit('slap', t, 0.55, { n: this.R[b] + (k === 6 ? 12 : k === 14 ? 7 : 0) }); c.hit('kick', t, 0.7 * hit('X......xX.x.....', k)); c.hit('clap', t, 0.42 * hit('....X.......X...', k), { wet: 0.5 }); c.hit('shake', t, 0.2 * hit('XoxoXoxoXoxoXoxo', k), { to: c.right });
-      if (this.A[k] && i >= 32) c.a(t, s, this.A[k], { cut: 380, open: 0.3 + 0.4 * x, res: 0.7, decay: 0.24 }); if (b === 3 && k >= 12 && i > 32) c.hit('brass', t, 0.3, { n: 64 + k - 12, wet: 0.4 }); if (i % 64 === 0) c.hit('crash', t, 0.14, { wet: 0.4 });
+      const k = i % 16, q = i % 128, hush = q >= 112, n = this.A[i % 15], b = this.B[i % 22]; c.bend = 0.35 * Math.sin(i / 19) + (q >= 64 && q < 96 ? 1 : 0) + (q > 104 ? -(q - 104) * 0.35 : 0);
+      if (q === 112) c.dim(t, 0.05, 0.12); if (q === 0 && i) c.dim(t, 1, 0.02);                   // the floor goes out from under you, then comes back
+      if (n && !hush) c.a(t, s, n, { cut: 190, open: 0.1 + 0.75 * x + 0.2 * Math.sin(i / 31), res: 0.8 + 0.2 * x, decay: 0.08 + 0.12 * x, g: 0.5 }); else c.a(t, s, { n: 33 }, { g: 0 });
+      if (b && x > 0.4 && !hush) c.b(t, s, b, { cut: 380, open: 0.7 * x, res: 0.95, g: 0.45 }); else c.b(t, s, { n: 45 }, { g: 0 });
+      if (k === 0 || k === 7 || (x > 0.6 && k === 11)) c.beat(t, 0.45 + 0.35 * x, 0.15);
+      c.hit('rim', t, hush ? 0 : (0.05 + 0.09 * x) * hit('x..x.x..x..x.xx.', k), { to: i & 16 ? c.left : c.right, rate: 1.5 + 0.2 * Math.sin(i / 7) });
+      if (q === 40 || q === 114) c.hit('breath', t, 0.24, { to: c.far, rate: 1.5, wet: 0.4 }); if (q === 117) c.knock(t, 3, 0.26); if (q === 106) c.hit('suck', t, 0.36, { n: 58, wet: 0.4, to: c.far });
+      if (x > 0.55 && q % 48 === 30) c.hit('monks', t, 0.2 * x, { n: 51, wet: 0.8 }); if (x > 0.8 && q === 72) c.hit('wail', t, 0.2, { to: c.left, wet: 1.2 });
+    },
+  },
+  crash: {   // it falls, stops, and falls again; people are hitting the doors
+    trip: true, bpm: 120, vol: 0.68, fade: 0.2, warp: 70, tempo: (el) => 138 - 78 * ((el % 21) / 21) ** 0.8,
+    start(c, t) {
+      c.a = c.acid({ level: 0.32, dirt: 8, send: 0.2, wet: 0.3, glide: 0.07 }); c.d = [[110, 0.16], [116.8, 0.13], [155.6, 0.1]].map(([f, g]) => ({ f, ...c.drone('sawtooth', f, g, 520) })); c.w = c.wind(0.05, 300, 1); c.lap = -1;
+    },
+    A: pat('A2~ G#2 . G2~ Eb2* . D2~ C#2 Bb1*~ A1 .'),
+    step(c, i, t, s, x, el) {
+      const lap = Math.floor(el / 21), u = (el % 21) / 21, hush = u > 0.83, n = this.A[i % 11]; c.bend = -13 * u;
+      if (lap !== c.lap) {
+        c.lap = lap; c.S = { hush: false, i0: i, door: i + 5 }; c.dim(t, 1, 0.03); c.hit('slam', t, 0.6, { wet: 0.8, to: c.far });
+        for (const d of c.d) { d.o.frequency.setTargetAtTime(d.f, t, 0.02); d.o.frequency.setTargetAtTime(d.f * 0.36, t + 1, 8); }
+      }
+      if (hush && !c.S.hush) { c.S.hush = true; c.dim(t, 0.05, 0.25); c.hit('breath', t + 0.3, 0.26, { to: c.far, wet: 0.5 }); c.hit('suck', t + 0.85, 0.42, { n: 69, wet: 0.4, to: c.far }); }
+      const j = i - c.S.i0;
+      if (n && !hush) c.a(t, s, n, { cut: 330, open: 0.75 - 0.6 * u + 0.25 * x, res: 0.95, decay: 0.12, g: 0.5 }); else c.a(t, s, { n: 33 }, { g: 0 });
+      if (!hush && j % 6 === 0) c.beat(t, 0.6, 0.17);
+      if (i >= c.S.door && !hush) { const k = 2 + Math.floor(4 * gr()); let at = t; for (let q = 0; q < k; q++) { c.hit('pound', at, 0.34 + 0.2 * gr(), { to: q % 2 ? c.left : c.right, wet: 0.7, rate: 0.8 + 0.25 * gr() }); at += 0.13 + 0.1 * gr(); } c.S.door = i + 13 + Math.floor(12 * gr()); }
+      if (j === 12 || j === 49) c.hit('wail', t, 0.22 + 0.1 * x, { to: j === 12 ? c.left : c.right, wet: 1.4, rate: j === 12 ? 1 : 0.8 }); if (j === 28) c.hit('groan', t, 0.5, { wet: 0.8 }); if (j === 38) c.knock(t, 4, 0.28);
+    },
+  },
+  'g-boardroom': { // mass, for the quarterly numbers
+    trip: true, bpm: 48, vol: 0.7, fade: 3, warp: 20,
+    start(c, t) { c.drone('sawtooth', 55, 0.24, 200); c.drone('sawtooth', 58.27, 0.12, 190); c.drone('triangle', 110.3, 0.16, 400); c.a = c.acid({ level: 0.13, dirt: 2.5, send: 0.2, wet: 0.9, glide: 0.22 }); c.tap = 37; },
+    H: [chord('A2 E3 Bb3'), chord('Bb2 E3 A3'), chord('G2 C#3 G#3'), chord('A2 Eb3 A3')], A: pat('A1~ Bb1~ A1 . . . Eb2~ D2~ Bb1~ A1 . . .'),
+    step(c, i, t, s, x) {
+      const k = i % 16, bar = (i >> 4) % 5, n = this.A[i % 13], empty = bar === 4; c.bend = 0.25 * Math.sin(i / 21);         // four bars of service, one of silence
+      if (k === 0) c.dim(t, empty ? 0.06 : 1, empty ? 0.5 : 1.2);
+      if (!empty && (k === 0 || k === 9)) c.chord('monks', t, k ? this.H[bar].map((q) => q - (q === this.H[bar][2] ? 1 : 0)) : this.H[bar], k ? 0.3 : 0.44, { wet: 1.1 });
+      if (k === 0 && (bar === 0 || bar === 2)) c.hit('toll', t, 0.34, { n: bar ? 39 : 45, wet: 1, to: c.far });
+      if (!empty) c.hit('pound', t, (0.24 + 0.3 * x) * hit('X.....x...x.....', k), { rate: 0.55, wet: 1.2 });
+      if (n && !empty && (bar % 2 || x > 0.5)) c.a(t, s, n, { cut: 200, open: 0.2 + 0.6 * x, res: 0.9, decay: 0.5, g: 0.45 }); else c.a(t, s, { n: 33 }, { g: 0 });
+      if (empty && k === 3) c.hit('breath', t, 0.17, { to: c.far, wet: 0.9, rate: 0.7 }); if (empty && k === 8) c.hit('suck', t, 0.32, { n: 57, wet: 0.8, to: c.far });
+      if (i === c.tap) { c.knock(t, 3, 0.2); c.tap += 48 + Math.floor(30 * gr()); } if (bar === 3 && k === 4) c.hit('wail', t, 0.1, { to: c.right, wet: 1.6, rate: 0.7 });
+    },
+  },
+  ending: {  // nobody left to knock
+    trip: true, bpm: 52, vol: 0.72, fade: 2.5, warp: 32,
+    start(c, t) { c.drone('triangle', 110, 0.16, 300); c.drone('triangle', 110.9, 0.14, 300); c.drone('sawtooth', 82.2, 0.07, 240); c.w = c.wind(0.03, 340, 1.2); c.pulse = 4; c.gap = 5; c.taps = 4; },
+    B: [45, 44, 43, 42, 41, 40], M: ['0:64 6:60 11:59', '2:64 9:62', '0:60 7:59 12:55', '4:57', '0:60 6:57 11:53', '3:56 10:52'],      // a lament: the bass can only go down
+    step(c, i, t, s, x) {
+      const k = i % 16, bar = (i >> 4) % 7, dead = bar === 6; c.bend = 0.18 * Math.sin(i / 9) - Math.min(1, i / 700);               // the tape is running out
+      if (k === 0) c.dim(t, dead ? 0.1 : 1, 1); if (!dead) {
+        if (k === 0) { c.hit('keys', t, 0.42, { n: this.B[bar], wet: 0.9 }); c.hit('monks', t, 0.13 + 0.1 * x, { n: this.B[bar] + 7, wet: 1 }); }
+        for (const m of this.M[bar].split(' ')) { const [q, n] = m.split(':'); if (+q === k) c.hit('keys', t + 0.05 * gr(), 0.3, { n: +n, wet: 1.3, to: +q % 2 ? c.left : c.right }); }
+      }
+      if (i === c.pulse && c.gap < 15) { c.beat(t, 0.34, 0.27); c.gap += i % 3 ? 0 : 1; c.pulse += c.gap; }                         // a heart that slows, and stops
+      if (c.taps && i % 40 === 28) c.knock(t, c.taps--, 0.22);                                                                     // four, three, two, one
+      if (k === 8 && (bar === 1 || bar === 4)) c.hit('breath', t, 0.13, { to: c.far, wet: 0.7, rate: 0.72 }); if (dead && k === 5) c.hit('suck', t, 0.17, { n: 52, wet: 1, to: c.far });
     },
   },
 };

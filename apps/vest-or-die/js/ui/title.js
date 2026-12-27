@@ -2,9 +2,9 @@ import { h, squish, blob, boil, esc } from './shape.js';
 import { icons } from './icons.js';
 
 const FINE = [
-  'By clocking in you agree to the terms. The terms do not agree with you.',
-  'Past performance is no guarantee of a chair.',
-  'No interns were harmed. Several were restructured.',
+  '18+. Strong language, violence and death. By clocking in you agree to the terms. The terms do not agree with you.',
+  '18+. Past performance is no guarantee of a chair.',
+  '18+. Interns were harmed.',
 ];
 
 export function soundButton(audio) {

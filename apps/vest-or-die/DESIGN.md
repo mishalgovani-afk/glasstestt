@@ -75,29 +75,23 @@ Not in the slice: everything after chapter one, cloud saves, multiplayer.
 | NAPP | Nappr | Sleep as a service. Hype. |
 | DOOM | Doomscroll Media | Rises when things go wrong. |
 
-## The five minutes — Who gets a key?
+## Chapter one: they want a body
 
-Get the one paid job upstairs. Dolores runs the lift. Her son Kevin is the other intern.
-The last manager took the fall for Gorge's layoffs, leaving a vacancy and nine thousand locked badges.
-Brenda offers a contract. Sign fast for influence, negotiate a $40 advance toward an audit,
-or read clause 309 and discover that only a manager can accept liability.
+Adult-rated. Gritty, dirty, sad: a bad trip with a payroll. The jokes are gallows jokes. **Nobody helps you for free, and
+decency costs.** Clean corporate language belongs only to HR-9000, which makes it worse.
 
-Kevin's mum used to work a second shift opening Breathe+ valves. Slide nine puts the dismissed
-crew back on shift before the reserve tanks run dry. Share credit and Kevin will testify,
-steal it for Clout and he'll keep the original, or leave his name alone and let him keep the credit.
-The printer gives you Brenda's signed order to lock out the crew. Publish it and AIRR falls now,
-keep it and trade ahead of the bulletin under HR surveillance, or shred it to sustain the cover story.
-A $125 independent audit can recover the order or get tainted evidence admitted.
+Last Tuesday Gorge sacked 9,000 Breathe+ workers and killed their badges mid-shift. The badges open the doors. They are
+still inside, running out of air, tapping on the pipes. 412 are already dead. The board holds an inquiry tonight and wants a body.
 
-Gorge only sees whoever carries his coffee. Keep the latte full to earn Clout.
-Sell him the recall, triple the price, or spend influence on a worker takeover.
-GORG sells off on payroll costs, rises then tanks on empty pipes, or loses a division and its liabilities.
-Dolores explains the move before you trade. Afterward she reports whose badge works.
+- **Brenda** signed the order. She is friendly because she is fattening you up: your contract makes you Head of Safety, backdated.
+- **Dolores** bet against Gorge on Monday, before the sackings. She knew about those, not the doors. Her husband was
+  inside. She helps you because she needs somebody other than Kevin to take the fall, and later because she wants Gorge dead.
+- **Kevin** wants one switch flipped to let his father out. He is never rewarded. Every outcome costs him.
+- **Gorge** started in the same basement and killed the last man in the chair. That is the long game: do it to him.
 
-At the inquiry, name Brenda with admissible proof, frame Kevin, take responsibility, or buy the audit.
-Kevin can defend a partner or expose a thief. A clean rescue can earn Saint, a profitable betrayal
-Shark, a procedural escape Ghost, and an exposed lie or an unprotected confession Scapegoat.
-The review names the outcome for the crew. Decisions wait for a tap. Only the two markets and coffee run use clocks.
+Get the doors open, sell the survivors their own grave, or triple the price and let the tapping stop. Then give the board
+Brenda, Kevin or yourself. Brenda says he told her to. She has a little girl. There is no clean winner.
+Saint, Shark, Ghost and Scapegoat all wake up in chapter two worse off than they look.
 
 ## Who builds what
 **Claude:** engine, simulation, UI, audio, puppets, Blender sets, title screen, shots 1, 2, 3, 4 and 6.

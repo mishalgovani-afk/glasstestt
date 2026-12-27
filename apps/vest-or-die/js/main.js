@@ -79,7 +79,7 @@ async function playGame() {
   const stage = createStage(ctx); ui.bindMarket(market, book, state);
   let cue = 'office'; const setCue = (c) => { cue = c; audio.music(c); };
   const host = {
-    scene: async (id) => { await stage.go(id); setCue(id === 'trading-floor' ? 'crash' : id === 'boardroom' ? 'boardroom' : 'office'); },
+    scene: async (id) => { await stage.go(id); setCue(id === 'trading-floor' ? 'crash' : id === 'boardroom' ? 'g-boardroom' : 'office'); },
     actor: (id, o) => stage.actor(id, o),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
     choose: (o) => ui.choose(o),

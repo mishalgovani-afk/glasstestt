@@ -75,7 +75,7 @@ Moods: `neutral smug angry happy scared sad shock`.
 ## Audio: `js/core/audio.js` exports `audio`
 ```js
 await audio.unlock()          // call in a tap handler
-audio.music(cue)              // 'title' | 'void' | 'ad' | 'factory' | 'boardroom' | 'coaster' | 'descent' | 'office' | 'trade' | 'crash' | 'ending' | null
+audio.music(cue)              // 'title' | 'void' | 'ad' | 'factory' | 'boardroom' | 'coaster' | 'descent' | 'office' | 'trade' | 'crash' | 'ending' | 'g-boardroom' (game only) | null
 audio.intensity(0..1)         // opens the acid filter; follows the market while trading
 audio.sfx(name)               // 'coin' 'stamp' 'click' 'choose' 'buy' 'sell' 'win' 'lose' 'news' 'ding' 'bite' 'scream' 'slam' 'whoosh' 'tick' 'melt' 'applause'
 const v = audio.say(id)       // -> { duration, done: Promise, level(): 0..1 }  missing file -> silent, duration guessed
