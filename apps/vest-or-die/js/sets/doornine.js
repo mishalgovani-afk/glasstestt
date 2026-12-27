@@ -86,6 +86,7 @@ export function doorRig(model) {
   const LONG = 10.5, o = new THREE.Object3D(), col = new THREE.Color(), damp = THREE.MathUtils.damp;
   const P = Array.from({ length: PEOPLE }, (_, i) => ({ u: -(i >> 1) * 0.56 - (i % 2) * 0.27, lane: i % 2 ? 1 : -1, on: false, s: 0.94 + rnd(i) * 0.16, w: 0.88 + rnd(i, 5) * 0.34, k: rnd(i, 6) * 6 }));
   P.forEach((p, i) => crowd.setColorAt(i, col.setHSL(0.09 + rnd(i, 7) * 0.09, 0.04 + rnd(i, 8) * 0.07, 0.72 + rnd(i, 9) * 0.28)));
+  crowd.visible = false;
   let open = 0, to = 0, turn = 0, turnTo = 0, flow = 0, apart = 0;
   return {
     show(s) {
@@ -96,6 +97,8 @@ export function doorRig(model) {
     update(dt, t, actor) {
       open += Math.sign(to - open) * Math.min(Math.abs(to - open), dt * 0.32); door.position.y = open * (TALL + 0.05) + (open !== to ? Math.sin(t * 43) * 0.006 : 0);
       turn = damp(turn, turnTo, 3, dt); drum.rotation.x = turn; apart = damp(apart, actor ? 1 : 0, 1.6, dt); boot.visible = open > 0.05;
+      // Keep walking until the last person has left, then stop uploading matrices.
+      if (!flow && !crowd.visible) return;
       let any = false;
       P.forEach((p, i) => {
         // Nobody steps out unless the line is moving; whoever is already out keeps walking.
