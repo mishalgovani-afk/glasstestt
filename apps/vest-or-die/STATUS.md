@@ -3,7 +3,7 @@
 | Area | Files | Owner | State |
 |---|---|---|---|
 | Engine, title, stage | `js/core/`, `js/gfx/`, `js/stage.js`, `js/title3d.js` | Claude | Done |
-| **Story, choices, pacing** | `js/content/`, `js/sim/story.js`, `js/cine/script.js`, story tests, `js/ui/` wording and timing | **ChatGPT** | **Open: task 0, first. Claude stays out until it's merged** |
+| **Story, choices, pacing** | `js/content/`, `js/sim/story.js`, `js/cine/script.js`, story tests, `js/ui/` wording and timing | **Codex** | Building |
 | Market, trading, UI | `js/sim/market.js`, `js/sim/book.js`, `js/ui/`, `styles.css` | Claude | Done |
 | Voice, music | `src/voice/`, `js/core/audio.js` | Claude | Done, 115 lines recorded |
 | Puppets, baked sets, tower, logo | `assets/`, `src/blender/` | Claude | Done |
