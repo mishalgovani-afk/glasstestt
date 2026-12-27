@@ -37,8 +37,11 @@ export function createAssets(mats) {
 
   async function prepare(name) {
     if (CODE_SETS[name]) return CODE_SETS[name]({ THREE, mats, art });
-    const gltf = await loader.loadAsync(at(`assets/${name}.glb`));
-    const bakedMap = name.startsWith('set-') || name === 'tower' ? await texture(`assets/${name}.webp`).catch(() => null) : null;
+    const baked = name.startsWith('set-') || name === 'tower';
+    const [gltf, bakedMap] = await Promise.all([
+      loader.loadAsync(at(`assets/${name}.glb`)),
+      baked ? texture(`assets/${name}.webp`).catch(() => null) : null,
+    ]);
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       o.geometry.userData.shared = true;
