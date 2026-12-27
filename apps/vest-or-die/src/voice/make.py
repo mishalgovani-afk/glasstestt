@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
 """Make every voice line: js/cine/script.js + js/content/act1.js -> assets/vo/<id>.mp3 and assets/vo/index.json
 
-  python src/voice/make.py            only lines whose words, voice or time budget changed
+  python src/voice/make.py            only lines whose words, voice, time budget or (game lines) pronunciation changed
   python src/voice/make.py c05a b01   just these, always
   python src/voice/make.py --check    decode every file and report problems
+  python src/voice/make.py --say      print how each game line is pronounced, make nothing
+
+Film lines (js/cine/script.js) are not remade when only their pronunciation changes. Name them to remake them.
 
 Needs: node, ffmpeg, and pip install onnxruntime numpy phonemizer-fork espeakng-loader
-Kokoro-82M (Apache-2.0) is not in the repo. Point these at it:
-  KOKORO_MODEL   the q8 .onnx (input_ids, style, speed)
-  KOKORO_VOICES  folder of voice packs (*.bin)
+Not in the repo:
+  KOKORO_MODEL   Kokoro-82M v1.0 (Apache-2.0), the q8 .onnx (input_ids, style, speed)
+  KOKORO_VOICES  its folder of voice packs (*.bin)
+  MISAKI         misaki's English dictionaries (Apache-2.0), as the wheel or an unpacked folder:
+                 pip download --no-deps --ignore-requires-python misaki==0.7.4
+                 Not needed if misaki is installed. Pronunciation rules are in phonemes.py.
 """
 import hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 import numpy as np
+from phonemes import VOCAB, phonemes
 
 APP = Path(__file__).resolve().parents[2]
 OUT = APP / 'assets/vo'
@@ -44,50 +51,14 @@ CAST = {
                      fx="aeval='val(0)*(0.72+0.28*sin(2*PI*62*t))':c=same,acrusher=bits=9:samples=2:mix=0.35:mode=log,highpass=f=220,lowpass=f=6800,aecho=0.8:0.6:11:0.25"),
 }
 ALIAS = {'hr-9000': 'hr9000', 'hr': 'hr9000', 'pa': 'hr9000', 'system': 'narrator'}
-BRITISH = {'narrator', 'brenda', 'gorge'}
+BRITISH = {'narrator', 'brenda'}   # b* packs. a* packs were trained on American phonemes.
 
-# The Kokoro symbol table, in training order (index = id).
-SYMBOLS = ('$;:,.!?¡¿—…"«»“” ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
-           'ɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘')
-VOCAB = {c: i for i, c in enumerate(SYMBOLS)}
-VOCAB['ᵻ'] = 177
-for c in '¡¿«»': VOCAB.pop(c)
-
-SAY = [  # spelling -> how to read it
-    (r'\bBreathe\s?(\+|Plus\b)', 'Breathe Plus'), (r'\bHR-?9000\b', 'H R nine thousand'), (r'\bHR\b', 'H R'),
-    (r'\bOmniGorge\b', 'Omni Gorge'), (r'\bNappr\b', 'Napper'), (r'\bB7\b', 'B seven'), (r'\bCEO\b', 'C E O'),
-    (r'\bGORG\b', 'Gorge'), (r'\bAIRR\b', 'Air'), (r'\bNAPP\b', 'Nap'), (r'\bDOOM\b', 'Doom'),
-    (r'\bPUTs?\b', lambda m: m[0].lower()), (r'\bCALLs?\b', lambda m: m[0].lower()), (r'\bIII\b', 'the Third'),
-    (r'\$([\d,.]+)( (?:hundred|thousand|million|billion))?', r'\1\2 dollars'), (r'(?<=\d),(?=\d)', ''),
-    (r'%', ' percent'), (r'&', ' and '), (r'[‘’]', "'"), (r'\s*[–—]\s*', '—'), (r'\.\.\.', '…'), (r'[*_]', ''), (r'\s+', ' '),
-]
-PUNCT = re.compile(r'(\s*[;:,.!?—…"“”]+\s*)')
-EMPHASIS = {'c08a': ('ɪz juː', 'ɪz jˈuː')}   # line id -> (phonemes, better phonemes)
-_backend = {}
-
-def phonemes(text, british):
-    from phonemizer.backend import EspeakBackend
-    from phonemizer.backend.espeak.wrapper import EspeakWrapper
-    import espeakng_loader
-    lang = 'en-gb' if british else 'en-us'
-    if lang not in _backend:
-        EspeakWrapper.set_library(espeakng_loader.get_library_path())
-        EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
-        _backend[lang] = EspeakBackend(lang, with_stress=True, tie='^', language_switch='remove-flags')
-    for a, b in SAY: text = re.sub(a, b, text)
-    out = ''
-    for part in PUNCT.split(text.strip()):
-        if not part: continue
-        out += part if PUNCT.fullmatch(part) else _backend[lang].phonemize([part], strip=True)[0]
-    # espeak spelling -> the spelling Kokoro was trained on
-    table = [('ʔˌn\u0329', 'tn'), ('ʔn\u0329', 'tn'), ('a^ɪ', 'I'), ('a^ʊ', 'W'), ('d^ʒ', 'ʤ'), ('e^ɪ', 'A'), ('t^ʃ', 'ʧ'), ('ɔ^ɪ', 'Y')]
-    table += [('e^ə', 'ɛː'), ('i^ə', 'ɪə'), ('ə^ʊ', 'Q')] if british else [('o^ʊ', 'O'), ('ɜːɹ', 'ɜɹ'), ('ɜː', 'ɜɹ'), ('ɪə', 'iə'), ('ː', '')]
-    table += [('^', ''), ('ʲ', ''), ('ɚ', 'əɹ'), ('r', 'ɹ'), ('x', 'k'), ('ç', 'k'), ('ɐ', 'ə'), ('ɬ', 'l'), ('e', 'A'), ('g', 'ɡ')]
-    if not british: table += [('o', 'ɔ'), ('ɾ', 'T'), ('ʔ', 't')]
-    for a, b in table: out = out.replace(a, b)
-    lost = {c for c in out if c not in VOCAB} - {'\u0329', '\u0303'}
-    if lost: print('  dropped symbols', lost, 'in', text)
-    return ''.join(c for c in out if c in VOCAB)
+EMPHASIS = {   # line id -> (phonemes, better phonemes)
+    'c08a': ('ɪz juː', 'ɪz jˈuː'),
+    'b01': ('ɑː tɹˈakt', 'ˈɑː tɹˈakt'),          # was heard as "hugs attract"
+    'f02': ('sˌɜː', 'sˈɜː'),                     # was heard as "so max a million"
+    'shift_expose': ('wˈɑnt tə', 'wˈɑnt tu'),    # was heard as "wanna"
+}
 
 _sess = None
 def synth(ph, voice, speed):
@@ -125,10 +96,11 @@ def loudness(x):
     err = ff([*RAW, '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], x.astype(np.float32).tobytes()).stderr.decode()
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', err)[-1])
 
-def make(line, budget):
+def say(line):
+    return phonemes(line['text'], line['who'] in BRITISH, line['id']).replace(*EMPHASIS.get(line['id'], ('', '')))
+
+def make(line, budget, ph):
     c = CAST[line['who']]
-    ph = phonemes(line['text'], line['who'] in BRITISH)
-    ph = ph.replace(*EMPHASIS.get(line['id'], ('', '')))
     speed = c['speed']
     for _ in range(4):
         x = trim(fx(synth(ph, c['voice'], speed), c['fx']))
@@ -137,7 +109,7 @@ def make(line, budget):
         speed *= min(1.12, secs / budget * 1.02)
     x = fx(x, f'volume={LUFS - loudness(x):.2f}dB,alimiter=limit=0.8:attack=2:release=50:level=0')
     ff([*RAW, '-i', '-', '-c:a', 'libmp3lame', '-b:a', '48k', '-map_metadata', '-1', '-id3v2_version', '0', str(OUT / f"{line['id']}.mp3")], x.tobytes())
-    return secs, speed, ph
+    return secs, speed
 
 def read_js(path, expr):
     if not path.exists(): return []
@@ -152,6 +124,7 @@ def lines():
         end = float(durs.get(str(int(shot[1:3])), 0)) or None
         for i, l in enumerate(ls):
             stop = ls[i + 1]['at'] if i + 1 < len(ls) else end
+            l['film'] = True
             out.append((l, round(stop - l['at'] - .3, 2) if stop else None))
     out += [(l, None) for l in read_js(APP / 'js/content/act1.js', 'm.LINES||[]')]
     seen = set()
@@ -183,15 +156,21 @@ def main():
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     index = json.loads((OUT / 'index.json').read_text()) if (OUT / 'index.json').exists() else {}
     todo = lines(); ids = {l['id'] for l, _ in todo}
+    if '--say' in args:
+        for l, _ in todo:
+            if not l.get('film'): print(f"{l['id']:14}{l['who']:9}{l['text']}\n{'':23}{say(l)}")
+        return
     for l, budget in todo:
         if l['who'] not in CAST: print('no voice for', l['who'], '-', l['id']); continue
-        h = hashlib.sha1(json.dumps([l['text'], CAST[l['who']], budget, LUFS, EMPHASIS.get(l['id'])]).encode()).hexdigest()[:12]
+        made_of = [l['text'], CAST[l['who']], budget, LUFS, EMPHASIS.get(l['id'])]
+        if not l.get('film'): made_of.append(say(l))
+        h = hashlib.sha1(json.dumps(made_of).encode()).hexdigest()[:12]
         f = OUT / f"{l['id']}.mp3"
         if l['id'] not in args and (args or (cache.get(l['id']) == h and f.exists() and l['id'] in index)): continue
-        secs, speed, ph = make(l, budget)
+        ph = say(l); secs, speed = make(l, budget, ph)
         index[l['id']], cache[l['id']] = round(secs, 2), h
         print(f"{l['id']:14}{secs:6.2f}s x{speed:.2f}  {ph}" + ('   OVER BUDGET' if budget and secs > budget else ''), flush=True)
-        CACHE.write_text(json.dumps(cache, indent=1, sort_keys=True) + '\n')
+        CACHE.write_text(json.dumps({k: cache[k] for k in cache if k in ids}, indent=1, sort_keys=True) + '\n')
         (OUT / 'index.json').write_text(json.dumps({k: index[k] for k in sorted(index) if k in ids}) + '\n')
     stale = [p.name for p in OUT.glob('*.mp3') if p.stem not in ids]
     if stale: print('no longer in any script (delete by hand):', *stale)

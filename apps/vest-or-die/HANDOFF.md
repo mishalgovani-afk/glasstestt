@@ -51,4 +51,4 @@ Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` 
 Software rendering is slow: run at most two browsers at once, with two to four frames each.
 
 Rebuilding assets: `src/blender/` needs `pip install bpy` (Python 3.13). `src/voice/make.py` needs `KOKORO_MODEL` (join the
-parts in the npm package `kokoro-q8-shards`) and `KOKORO_VOICES` (the `voices` folder of the npm package `kokoro-js`).
+parts in the npm package `kokoro-q8-shards`) and `KOKORO_VOICES` (the `voices` folder of the npm package `kokoro-js`), and `MISAKI` for the pronunciation dictionaries (see its header).
