@@ -10,10 +10,10 @@
 | Blender sets, tower, logo | `assets/set-*`, `tower`, `logo` | Claude | Logo done; basement, elevator, tower, factory coming |
 | Shot 1 | `s01-coin.js` | Claude | Done |
 | Shots 2, 3, 4, 6 | `s02`, `s03`, `s04`, `s06` | Claude | Building |
-| **Shot 5 + boardroom** | `s05-boardroom.js`, `js/sets/boardroom.js` | **ChatGPT** | Open |
-| **Shot 7** | `s07-descent.js` | **ChatGPT** | Open |
-| **Shot 8** | `s08-you.js` | **ChatGPT** | Open |
-| **Minigame** | `js/minigames/` | **ChatGPT** | Open |
+| **Shot 5 + boardroom** | `s05-boardroom.js`, `js/sets/boardroom.js` | **ChatGPT (Codex)** | Building |
+| **Shot 7** | `s07-descent.js` | **ChatGPT (Codex)** | Building |
+| **Shot 8** | `s08-you.js` | **ChatGPT (Codex)** | Building |
+| **Minigame** | `js/minigames/` | **ChatGPT (Codex)** | Building |
 | **Art** | `art/` | **ChatGPT** | Open |
 | **Grades** | `js/gfx/grades.js` | **ChatGPT** | Open |
 
