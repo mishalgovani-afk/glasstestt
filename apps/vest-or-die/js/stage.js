@@ -74,10 +74,10 @@ export function createStage(ctx) {
       }
       // Frame the head: on upright phones the actor sits in the upper half, clear of the UI
       const headY = who?.head ? who.head.getWorldPosition(tmp2).y : room.look.y;
-      const wantAim = tmp.copy(room.look), dist = P ? 2.15 : 2.0, half = dist * Math.tan(((P ? 47 : 38) * Math.PI) / 360);
+      const wantAim = tmp.copy(room.look), low = !P && innerHeight < 520, dist = P ? 2.15 : 2.0, half = dist * Math.tan(((P ? 47 : 38) * Math.PI) / 360);
       const foc = def.focus && !who && room.spot(def.focus);
       // Top of the hair sits just under the stats bar; everything below the chest belongs to the UI
-      if (who) wantAim.set(room.actorAt.x, headY + who.tall - half * (P ? 0.74 : 0.7), room.actorAt.z);
+      if (who) wantAim.set(room.actorAt.x, headY + who.tall - half * (P ? 0.74 : low ? 1.02 : 0.7), room.actorAt.z);
       if (foc) wantAim.copy(foc).y = P ? 0.75 : 1.05;
       const aimY = wantAim.y; wantAim.y -= phone * (P ? 0.3 : 0.08); wantAim.x += (def.side || 0) * 0.3 + (P ? 0 : phone * 0.45);
       for (const a of ['x', 'y', 'z']) aim[a] = damp(aim[a], wantAim[a], 4, dt);

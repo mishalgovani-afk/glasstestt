@@ -9,8 +9,12 @@ export function createTitle(ctx) {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 700);
   const info = assets.artInfo('sky-title'), sky = createSky(gfx, 'sunset', { art: info.file ? assets.art('sky-title') : null }); scene.add(sky.mesh);
   const city = skyline({ count: 380, inner: 40, haze: 0.55, fog: '#c02a6a', maxZ: 26 }); city.position.set(0, -14, -60); scene.add(city);
-  const tower = assets.glb('tower'); tower.position.set(0, -14, -78); scene.add(tower);
-  tower.traverse((o) => { if (o.isMesh && o.name === 'windows') o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.6) }); });
+  const tower = assets.glb('tower'); tower.position.set(0, -17, -96); scene.add(tower);
+  tower.traverse((o) => { // dusk behind the logo: a violet silhouette with a few warm windows
+    if (!o.isMesh) return;
+    if (/^windows/.test(o.name) || o.parent?.name === 'windows') o.material = new THREE.MeshBasicMaterial({ color: '#c8407a' });
+    else if (o.material.name === 'baked') { const src = o.material; o.material = src.clone(); o.material.onBeforeCompile = src.onBeforeCompile; o.material.customProgramCacheKey = src.customProgramCacheKey; o.material.color.set('#8a4a9a'); }
+  });
   const logo = assets.glb('logo'), hold = new THREE.Group(); hold.add(logo); scene.add(hold);
   const uni = { t: { value: 0 }, melt: { value: 0 } }; const box = new THREE.Box3().setFromObject(logo), size = box.getSize(new THREE.Vector3()); box.getCenter(logo.position).multiplyScalar(-1);
   logo.traverse((o) => { if (!o.isMesh) return; const src = mats.gold, m = src.clone(); m.roughness = 0.16; m.userData = {};

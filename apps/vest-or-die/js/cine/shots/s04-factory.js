@@ -51,7 +51,7 @@ export default {
         syncAspect(camera, gfx); const P = ctx.portrait(), A = along(t), b = t / BEAT, n = Math.floor(b), f = b - n, since = f * BEAT, halted = t > STOP * BEAT;
         // ---- press: hangs, coils, drops, sticks, leaves
         const crushK = Math.exp(-since * 26), kSlot = t < 12 ? 9 : t < 17.7 ? 14 : 19;
-        const hitH = n === kSlot ? 1.93 * KS : 1.2 * H, down = TOP + hitH * 0.7 - 2.965, up = 0.62, hold = n === 9 ? 0.2 : 0.1;
+        const hitH = n === kSlot && n !== 14 ? 1.93 * KS : 1.2 * H, down = TOP + hitH * 0.7 - 2.965, up = 0.62, hold = n === 9 ? 0.2 : 0.1;
         const y = halted ? up : f < hold ? down : f < 0.46 ? lerp(down, up, ease.io(seg(f, hold, 0.46))) : f < 0.9 ? up + 0.1 * ease.io(seg(f, 0.74, 0.9)) : lerp(up + 0.1, down, ease.in(seg(f, 0.9, 1)));
         if (stamp) stamp.position.y = s0 + y; gears.forEach((g, i) => { if (g) g.rotation.x = A * (i ? 1.1 : -0.87) + (i ? 0.14 : 0); }); rolls.forEach((r) => { if (r) r.rotation.x = A * 3.6; }); if (tapeMap) tapeMap.offset.y = (A * STEP) / 1.5 % 1;
         const squash = (d) => (d < 0 ? (d > -0.09 ? -0.3 : 0) : d < 0.12 ? -0.3 : (0.3 * ease.io(seg(d, 0.12, 0.24)) - 0.3) + 0.22 * Math.exp(-(d - 0.12) * 4.5) * Math.sin((d - 0.12) * 22));
@@ -59,7 +59,7 @@ export default {
         // ---- the interns
         const first = Math.floor(A) - 6; // furthest down the line that can still be on screen
         for (let i = 0; i < COUNT; i++) {
-          const slot = first + ((i - first) % COUNT + COUNT) % COUNT; let z = (A - slot) * STEP, y0 = TOP, rx = 0, hide = slot === kSlot || (slot < kSlot && ((t > 7.76 && t < 12) || (t > 13.88 && t < 17.7))) || (t > 5.9 && t <= 7.76 && z > 0.5); const fall = t - crossed(slot);
+          const slot = first + ((i - first) % COUNT + COUNT) % COUNT; let z = (A - slot) * STEP, y0 = TOP, rx = 0, hide = (slot === kSlot && !(t >= 12 && t < 13.88)) || (slot < kSlot && ((t > 7.76 && t < 12) || (t >= 13.88 && t < 17.7))) || (t > 5.9 && t <= 7.76 && z > 0.5); const fall = t - crossed(slot);
           if (fall > 0) { z = EDGE + Math.min(fall, 0.6) * 2.7; y0 = TOP + 0.9 * fall - 5.2 * fall * fall; rx = fall * 4.6; if (fall > 1.1) hide = true; }
           const moving = Math.sin(seg(f, 0.3, 0.84) * Math.PI) * (halted ? 0 : 1), hitD = t - slot * BEAT, stare = halted ? 0 : Math.sin(slot * 3.1), wob = Math.sin(t * 6.5 + slot * 2) * 0.03;
           const nearPress = z > -1.5 && z < -0.05, m = eggs.set(i, 0, y0, z, stare * 0.12, { scale: hide ? 0.0001 : H, squash: (hitD > 0 && hitD < 1.4 ? squash(hitD) : 0) + moving * 0.03 + Math.abs(Math.sin(t * 6.545)) * 0.02, rx: rx - moving * 0.1, rz: wob, gx: nearPress ? 0 : stare * 0.8, gy: nearPress ? 0.95 : fall > 0 ? 0.9 : hitD > 0 ? -0.35 : 0.05 });
@@ -68,9 +68,9 @@ export default {
 
         // ---- Kevin
         const kz = (A - kSlot) * STEP, hitD = t - kSlot * BEAT, y1 = [15.36, 16.32, 17.28], late = t >= 17.7;
-        let size = KS; if (t > 13.9) { size = [KS, 0.6, 0.43, 0.3].reduce((s, v, i) => (i ? lerp(s, v, pop(t, y1[i - 1], 0.3)) : v), 0); if (late) size = 0.36; }
-        const slap = y1.reduce((m, x) => (t > x && t < x + 0.5 ? Math.exp(-(t - x) * 8) : m), 0) * (t > 13.9 && !late ? 1 : 0), sq = t < 12 || (t > 13.4 && t < 13.9) ? squash(hitD - (kSlot === 9 ? 0.08 : 0)) : -0.25 * slap;
-        kev.root.position.set(0, TOP, kz); kev.root.scale.set(size * (1 - sq * 0.6), size * (1 + sq), size * (1 - sq * 0.6)); kev.root.visible = !(t > 12 && t < 13.9);
+        let size = KS; if (t >= 13.88) { size = [KS, 0.6, 0.43, 0.3].reduce((s, v, i) => (i ? lerp(s, v, pop(t, y1[i - 1], 0.3)) : v), 0); if (late) size = 0.36; }
+        const slap = y1.reduce((m, x) => (t > x && t < x + 0.5 ? Math.exp(-(t - x) * 8) : m), 0) * (t >= 13.88 && !late ? 1 : 0), sq = t < 12 || (t > 13.4 && t < 13.88) ? squash(hitD - (kSlot === 9 ? 0.08 : 0)) : -0.25 * slap;
+        kev.root.position.set(0, TOP, kz); kev.root.scale.set(size * (1 - sq * 0.6), size * (1 + sq), size * (1 - sq * 0.6)); kev.root.visible = !(t >= 12 && t < 13.88);
         const turn = ease.io(seg(t, 20.9, 21.5)); kev.root.rotation.set(-0.08 * Math.sin(seg(f, 0.3, 0.84) * Math.PI) * (halted ? 0 : 1), late ? lerp(0, Math.atan2(camera.position.x, camera.position.z - kz) * 0.6, turn) : t < 2.7 ? 0.5 : 0, 0);
         kev.mood(t < 5.9 ? 'happy' : t < 8.64 ? 'scared' : t < 9.5 ? 'shock' : t < 12 ? 'sad' : t < 15 ? 'neutral' : late ? (turn > 0.5 ? 'scared' : 'neutral') : 'shock');
         if (t < 2.7) look.copy(t > 1.2 ? camera.position : p.set(2, 2.2, kz + 4)); else if (t < 5.9) look.set(0.5, 2.6, 6); else if (t < 8.64) look.set(0, 3.6 + y * 0.3, 0.1); else if (t < 12) look.set(0.1, 3.4, kz + 0.9); else if (late) { if (turn > 0.02) look.copy(camera.position); else look.set(0, 1.2, 9); } else look.set(Math.sin(t * 9) * 0.6, 2, kz + 3);
@@ -80,8 +80,8 @@ export default {
         value.visible = (t > 9.35 && t < 12) || (t > 15 && t < 17.7); if (value.visible) { const vi = t < 12 ? (t < 9.9 ? 0 : t < 10.6 ? 1 : 2) : t < y1[0] ? 2 : t < y1[1] ? 3 : t < y1[2] ? 4 : 5; setValue(vi); const last = t < 12 ? (vi ? [0, 9.9, 10.6][vi] : 9.35) : vi > 2 ? y1[vi - 3] : 15; value.position.set(0, TOP + 1.93 * size + 0.28 + 0.02 * Math.sin(t * 6), kz + 0.12); value.quaternion.copy(camera.quaternion); value.rotateZ(0.05 * Math.sin(t * 5)); value.scale.setScalar((P ? 0.86 : 1) * (1 + 0.35 * Math.exp(-(t - last) * 9)) * pop(t, t < 12 ? 9.35 : 15, 0.3)); }
 
         // ---- stations
-        scan.visible = t > 13.86; years.forEach((g, i) => { g.visible = t > 13.86; const d = t - y1[i], h = g.userData.hand, sKev = [KS, 0.6, 0.43][i], hitNow = d < 0 ? ease.in(seg(d, -0.14, 0)) : 1 - ease.io(seg(d, 0.1, 0.45)); h.position.set(lerp(-1.25, -0.24 * sKev - 0.1, hitNow), 1.45 * sKev, 0.05); h.rotation.x = Math.sin(t * 3 + i) * 0.1; h.scale.setScalar(0.8); });
-        const sw = seg(t, 13.95, 14.75), on = t > 13.86 && t < 14.9; beam.visible = on; beam.position.y = 0.05 + 1.75 * (0.5 - 0.5 * Math.cos(sw * Math.PI * 4)); beam.material.uniforms.k.value = t > 13.9 ? 1 : 0.4; readout.visible = t > 14.12 && t < 15; readout.position.set(P ? 0.12 : 1.05, TOP + (P ? 0.52 : 1.25), STEP + 0.9); readout.quaternion.copy(camera.quaternion); readout.scale.setScalar(pop(t, 14.12, 0.25) * (P ? 0.72 : 0.9)); hop.visible = t < 6 || t > 13.9;
+        scan.visible = t >= 13.88; years.forEach((g, i) => { g.visible = t >= 13.88; const d = t - y1[i], h = g.userData.hand, sKev = [KS, 0.6, 0.43][i], hitNow = d < 0 ? ease.in(seg(d, -0.14, 0)) : 1 - ease.io(seg(d, 0.1, 0.45)); h.position.set(lerp(-1.25, -0.24 * sKev - 0.1, hitNow), 1.45 * sKev, 0.05); h.rotation.x = Math.sin(t * 3 + i) * 0.1; h.scale.setScalar(0.8); });
+        const sw = seg(t, 13.95, 14.75), on = t >= 13.88 && t < 14.9; beam.visible = on; beam.position.y = 0.05 + 1.75 * (0.5 - 0.5 * Math.cos(sw * Math.PI * 4)); beam.material.uniforms.k.value = t >= 13.88 ? 1 : 0.4; readout.visible = t > 14.12 && t < 15; readout.position.set(P ? 0.12 : 1.05, TOP + (P ? 0.52 : 1.25), STEP + 0.9); readout.quaternion.copy(camera.quaternion); readout.scale.setScalar(pop(t, 14.12, 0.25) * (P ? 0.72 : 0.9)); hop.visible = t < 6 || t > 13.9;
 
         // ---- camera
         let kick = 0, roll = 0; const hit = (k) => { kick = Math.max(kick, k * Math.exp(-since * 13)); };
