@@ -242,12 +242,12 @@ export const ACT1 = {
       { shop: 'coat' }, note("Between floors there's one bar of signal."), { trade: pillowTrade },
     ] },
     { id: 'tin', scene: 'basement', play: [
-      on('brenda'), wait(0.6), note("Brenda has her back to you. She's on the phone. The biscuit tin is open at her elbow."), 'b_mummy',
+      on('brenda'), { turn: 1 }, wait(0.6), note("Brenda has her back to you. She's on the phone. The biscuit tin is open at her elbow."), 'b_mummy',
       { choose: { id: 'tin', prompt: 'The burial fund', options: [
         { id: 'leave', label: 'Leave it', hint: "It's only a biscuit tin", flags: { tin: 0 }, recap: 'Left the burial fund alone' },
-        { id: 'hand', label: 'Put your hand in', hint: "You're the treasurer", stats: { soul: -5 }, recap: 'Put your hand in the burial fund', play: [{ nerve: 'tin' }, (s) => (F(s).caught ? 'b_hand' : [])] },
+        { id: 'hand', label: 'Put your hand in', hint: "You're the treasurer", stats: { soul: -5 }, recap: 'Put your hand in the burial fund', play: [{ nerve: 'tin' }, (s) => (F(s).caught ? ['b_hand', { turn: 1 }] : [])] },
       ] } },
-      note('She rings off.'), 'b_search', (s) => (F(s).peach ? [] : note("There's juice on her chin.")), { search: true },
+      note('She rings off.'), { turn: 0 }, wait(0.5), 'b_search', (s) => (F(s).peach ? [] : note("There's juice on her chin.")), { search: true },
     ] },
     { id: 'sort3', scene: 'printer', play: [
       wait(0.6), off('b_last'), (s) => prank(s), { sort: 3 },

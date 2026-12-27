@@ -30,25 +30,25 @@ export function createTrade(layer, audio, S, hud, keys, root) {
     T.slow = 9;
   }
 
-  function trade({ seconds = 30, title = 'Market open', goal = '', focus, tutorial, start: onStart } = {}) {
+  function trade({ seconds = 30, title = 'Market open', goal = '', focus, tutorial, limit = 30, start: onStart } = {}) {
     if (!S.market || !S.book) return Promise.resolve(null);
     T?.finish();
     return new Promise((res) => {
       const m = S.market, book = S.book, syms = S.syms(), start = book.net(m);
       const el = h('div', 'desk'), ph = h('section', 'phone'); ph.setAttribute('aria-label', `Trading phone: ${title}`);
       ph.innerHTML = `<div class="ant" aria-hidden="true"></div>
-        <header><div class="tt"><h2>${esc(title)}</h2>${goal ? `<p>${esc(goal)}</p>` : ''}</div><div class="time" role="timer">${icons.clock}<b></b></div></header>
+        <header><div class="tt"><h2>${esc(title)}</h2>${goal ? `<p>${esc(goal)}</p>` : ''}<p class="lim"></p></div><div class="time" role="timer">${icons.clock}<b></b></div></header>
         <div class="view"><div class="tabs" role="tablist"></div><div class="chart"></div><canvas aria-hidden="true"></canvas><div class="over"><div class="px"><span class="co"></span><b></b><i></i></div></div></div>
         <div class="ctl"><div class="pl"><span class="pin"><em></em><b></b></span></div>
-        <div class="stake" role="radiogroup" aria-label="How much to use"><span>Use</span></div>
+        <div class="stake" role="radiogroup" aria-label="How much to put in"><span>Use</span></div>
         <div class="acts"></div></div>`;
       el.append(ph); layer.append(el); root.classList.add('trading');
       const $ = (s) => ph.querySelector(s), body = blob(ph, { r: 34, wob: 2.6 });
       const view = $('.view'), over = $('.over'), chart = $('.chart'), cv = $('canvas'), g = cv.getContext('2d');
-      const timeEl = $('.time'), timeB = $('.time b'), pl = $('.pl'), plT = $('.pl em'), plB = $('.pl b'), pxB = $('.px b'), pxI = $('.px i'), co = $('.px .co');
+      const timeEl = $('.time'), timeB = $('.time b'), pl = $('.pl'), plT = $('.pl em'), plB = $('.pl b'), pxB = $('.px b'), pxI = $('.px i'), co = $('.px .co'), lim = $('.lim');
       blob(timeEl, { r: 14, wob: 1.4 }); blob(chart, { r: 16, wob: 1.6 }); blob(pl, { r: 12, wob: 1.6 });
 
-      let sym = syms.some((s) => s.sym === focus) ? focus : syms[0].sym, frac = 0.5, left = seconds, closing = false;
+      let sym = syms.some((s) => s.sym === focus) ? focus : syms[0].sym, want = Math.round(limit * 2 / 3), left = seconds, closing = false;
       let t10 = 9, now = m.time ?? 0, dp = m.price(sym), lo = 0, hi = 0, fut = 5, mom = 0, lastS = -1, note = 0, W = 0, H = 0, dpr = 1, box = null, wobT = 0;
       const parts = [];
 
@@ -57,17 +57,20 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         b.addEventListener('click', () => pick(i)); $('.tabs').append(b); squish(b, { r: 11, wob: 1.2, shine: false });
         return { b, s: s.sym, pct: b.querySelector('i'), last: '' };
       });
-      const stakes = [[0.25, '25%'], [0.5, '50%'], [1, '100%']].map(([f, l]) => {
-        const b = h('button', 'stk', `<span class="in">${l}</span>`); b.setAttribute('role', 'radio');
-        b.addEventListener('click', () => { frac = f; audio.sfx('click'); drawStake(); T.slow = 9; }); $('.stake').append(b); squish(b, { r: 13, wob: 1.2, shine: false });
+      const stakes = [1, 2, 3].map((n) => {
+        const f = Math.round((limit * n) / 3), b = h('button', 'stk', `<span class="in">$${f}</span>`); b.setAttribute('role', 'radio');
+        b.addEventListener('click', () => { if (f > book.left + 0.5) { audio.sfx('lose'); T.say(short()); return; } want = f; audio.sfx('click'); T.slow = 9; }); $('.stake').append(b); squish(b, { r: 13, wob: 1.2, shine: false });
         return { b, f };
       });
-      const drawStake = () => stakes.forEach((s) => { s.b.classList.toggle('on', s.f === frac); s.b.setAttribute('aria-checked', String(s.f === frac)); });
+      // What the next order puts in: the stake you picked, or the biggest one that still fits, or whatever's left.
+      const short = () => (book.cash < 1 ? 'No cash left' : book.left < 1 ? `Intern account. $${limit} a session.` : book.left < book.cash - 0.5 ? `Only ${money(book.left)} of your limit left` : `You have ${money(book.cash)}`);
+      const picked = () => { const fit = stakes.filter((s) => s.f <= book.left + 0.5).map((s) => s.f); return fit.includes(want) ? want : fit.at(-1) ?? 0; };
+      const spend = () => (book.left < 1 ? want : Math.min(picked() || book.left, book.left));   // nothing left: ask anyway, and the book says why not
+      const drawStake = () => { const p = picked(); stakes.forEach((s) => { s.b.classList.toggle('on', s.f === p); s.b.classList.toggle('off', s.f > book.left + 0.5); s.b.setAttribute('aria-checked', String(s.f === p)); }); };
       const mk = (c, l, ic, fn) => { const b = h('button', `act ${c}`, `<span class="in">${ic}<span class="l"><b>${l}</b><small></small></span></span>`); b.addEventListener('click', fn); $('.acts').append(b); squish(b, { r: 18, wob: 2 }); return { b, sm: b.querySelector('small'), last: '' }; };
       const order = (r, b) => { if (!r.ok) { audio.sfx('lose'); T.say(r.reason); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } else navigator.vibrate?.(12); };
-      const spend = () => book.cash * frac;
       const buy = mk('buy', 'BUY', '', () => order(book.buy(sym, spend()), buy.b));
-      const sell = mk('sell', 'SELL', '', () => order(book.sell(sym, frac), sell.b));
+      const sell = mk('sell', 'SELL', '', () => order(book.sell(sym, 1), sell.b));
       const call = mk('call', 'CALL', icons.up, () => order(book.option(sym, 'call', spend()), call.b));
       const put = mk('put', 'PUT', icons.down, () => order(book.option(sym, 'put', spend()), put.b));
       const back = h('button', 'leave', '<span class="in">Back to work</span>'); $('.ctl').append(back); squish(back, { r: 12, wob: 1.2, shine: false });
@@ -90,7 +93,8 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       const ro = new ResizeObserver(measure); ro.observe(view);
 
       function slowTick() {
-        const price = m.price(sym), pos = book.positions[sym], cash = book.cash;
+        const price = m.price(sym), pos = book.positions[sym], cash = book.cash, can = book.left >= 1;
+        drawStake(); const lt = `Intern account. $${limit} limit.${book.used >= 0.5 ? ` ${money(Math.max(0, limit - book.used))} left` : ''}`; if (lim.textContent !== lt) lim.textContent = lt;
         tabs.forEach((x) => {
           const c = (m.price(x.s) / S.open(m, x.s) - 1) * 100, s = `${c < 0 ? '−' : '+'}${Math.abs(c).toFixed(Math.abs(c) >= 100 ? 0 : 1)}%`;
           if (s !== x.last) { x.pct.textContent = x.last = s; x.b.classList.toggle('dn', c < 0); }
@@ -100,9 +104,9 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         const ch = m.change ? m.change(sym, 10) : 0; pxI.textContent = `${ch < 0 ? '−' : '+'}${Math.abs(ch).toFixed(1)}% in 10 s`; pxI.className = ch < 0 ? 'dn' : '';
         hud.setNet(book.net(m), cash);
         const set = (o, s) => { if (o.last !== s) o.sm.textContent = o.last = s; };
-        set(buy, cash >= 1 ? `${money(spend())} of ${sym}` : 'No cash left');
-        set(sell, pos ? `get ${money(pos.qty * price * frac)}` : 'you own none');
-        buy.b.classList.toggle('off', cash < 1); call.b.classList.toggle('off', cash < 1); put.b.classList.toggle('off', cash < 1); sell.b.classList.toggle('off', !pos);
+        set(buy, can ? `${money(spend())} of ${sym}` : cash < 1 ? 'No cash left' : 'Limit reached');
+        set(sell, pos ? `get ${money(pos.qty * price)}` : 'you own none');
+        for (const x of [buy, call, put]) x.b.classList.toggle('off', !can); sell.b.classList.toggle('off', !pos);
         // what everything open is worth against what it cost
         let val = 0, cost = 0;
         for (const s in book.positions) { val += book.positions[s].qty * m.price(s); cost += book.positions[s].cost; }
@@ -194,7 +198,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         lock(true);
         const steps = [
           [$('.px b'), `One ${sym} share costs this much. Prices stay frozen until you start.`],
-          [buy.b, 'Pick a percentage of your cash. BUY shares, then SELL if the price rises.'],
+          [buy.b, `You can put in $${limit} a session. BUY shares, then SELL if the price rises.`],
           [call.b, 'CALL bets on a rise. PUT bets on a fall. In 15 seconds you could lose your stake.'],
         ];
         let i = -1, c = null, tg = null;

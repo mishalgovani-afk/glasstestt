@@ -40,7 +40,7 @@ export function createBagUI(root, audio, keys, talk) {
     if (S.sel === null) return out;
     const at = S.sel, id = B.at(at), it = ITEMS[id]; if (!id) return out;
     const offer = SHOPS[S.shop]?.buys ? kit.offer(at, S.shop) : 0;
-    if (offer) add(`Sell it. $${offer}`, () => { act(() => kit.sell(at, S.shop), 'sell'); S.sel = null; S.said = 'Sold.'; }, 'go');
+    if (offer) add(`Sell it. $${offer}`, () => { act(() => kit.sell(at, S.shop), 'sell'); S.sel = null; S.said = S.mode === 'scrap' ? (kit.cash < kit.due ? `Sold. $${kit.due - kit.cash} to go.` : 'Sold. That covers it.') : 'Sold.'; }, 'go');
     if (S.shop === 'coat' && id === 'watch') add('Offer it', () => { S.said = `“${S.say('d_notthat')}”`; });
     if (M === 'search' && it.hot && !S.planted) add("Kevin's bag", () => move(at, 'kevin'), 'bad');
     if (M !== 'scrap') {
@@ -100,7 +100,7 @@ export function createBagUI(root, audio, keys, talk) {
     }
     if (S.mode === 'search') { const k = h('div', 'his', "<span>Kevin's bag. It's open. There's room for one thing.</span>"); k.append(cell('kevin')); p.append(k); }
     const acts = S.busy ? [] : actions(), id = S.mode === 'place' ? S.id : S.good || (S.sel !== null ? B.at(S.sel) : null), it = id && ITEMS[id];
-    const worth = it && !S.good && S.mode !== 'place' ? (SHOPS[S.shop]?.buys ? '' : it.sell ? `Worth $${it.sell} to the right coat.` : '') : '';
+    const worth = it && !S.good && S.mode !== 'place' ? (S.mode === 'scrap' ? (kit.offer(S.sel, 'scrap') ? '' : 'Nobody wants it.') : SHOPS[S.shop]?.buys ? '' : it.sell ? `Worth $${it.sell} to the right coat.` : '') : '';
     const tag = h('div', 'tagp', it ? `${itemIcon(id)}<div><h3>${esc(it.name)}</h3><p>${esc(it.tag)}</p>${it.hot && !S.said ? '<p class="hotw">Trouble, if somebody finds it on you.</p>' : ''}${S.said ? `<p class="said">${esc(S.said)}</p>` : worth ? `<p class="wr">${worth}</p>` : ''}</div>` : `<div><p class="${S.said ? 'said' : ''}">${esc(S.said || S.hint || 'Tap a thing to see what it is. Drag it to move it.')}</p></div>`);
     if (acts.length) { const row = h('div', 'doing'); for (const a of acts) { const b = h('button', `do ${a.cls}`, `<span class="in">${esc(a.label)}</span>`); b.addEventListener('click', () => { if (S?.busy) return; const was = S; if (a.label !== 'Drop') S.sure = null; a.fn(); if (S === was) draw(); }); row.append(b); squish(b, { r: 13, wob: 1.4, shine: false }); } tag.append(row); }
     p.append(tag);

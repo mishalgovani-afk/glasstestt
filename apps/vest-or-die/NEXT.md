@@ -7,7 +7,7 @@ anything here that has changed, push, and start the session for the next one (se
 - [x] 1. The story as data, choices, bill and endings
 - [x] 2. Sorting
 - [x] 3. The bag, both shops, the search
-- [ ] 4. Kevin's tin, and trading on a limit
+- [x] 4. Kevin's tin, and trading on a limit
 - [ ] 5. Saving, "Carry on", easy mode
 - [ ] 6. Voices for the 73 new lines
 - [ ] 7. Feel, then the three full playthroughs and the closing message
@@ -36,17 +36,14 @@ writes the closing message and reports to the session that asked for the chapter
 - `js/sim/kit.js` is every action on the bag (`limit`, `clout`, `due`, `buy`, `sell`, `spend`...), `js/sim/bag.js` the places, `js/content/items.js` things and shops.
 - `js/ui/bag.js` is the bag, both shops, the scrap table (`mode: 'scrap'`) and the search. `ui.bag.allow(false)` hides it during work and trades. If the bag changes while a choice is up, the choice comes back as `'again'` and is asked afresh.
 - `js/minigames/` games are called as `play({ root, audio, rng, state, kit, say, ...opts })` and return a result; register them in `index.js` `slots`. `sort.js` is the model to follow.
+- `js/sim/nerve.js` and `js/minigames/nerve.js` are the tin. `{ turn: 1 | 0 }` in a beat, or `stage.turn(x)`, turns whoever is on stage away from you and back.
+- Trading: `js/ui/trade.js` gets `limit` from the story; `book.left` is what can still go in.
 - Beats: lift, brenda, sort1, kevin, hatch, sort2, recall, door, coffee, gorge, coat, tin, sort3, count, last. `?play&q=low&mute&seed=9&from=<beat>` starts at one. `window.__vod` has `kit`, `state`, `book`.
 - CSS class names are shared by the whole UI. `.done`, `.good`, `.fine`, `.slide` are taken; check before adding one.
 
-## Step 4: Kevin's tin, and trading on a limit (GDD parts 8 and 9)
-- `js/minigames/nerve.js`, slot `nerve`, called with `{ kit }`, returns `{ amount, caught }`: hold to take, let go when Brenda looks. Up to 3 goes, up to $38. Her glances come 2 to 4.5 s apart with a 0.5 s warning, 1 s with the flask. A big thumb target.
-- `js/ui/trade.js`: `host.trade` is already given `limit`, and `Book` already refuses over it. Stake buttons become shares of the limit ($10/$20/$30, or $20/$40/$60 with the lanyard); "Intern account. $30 limit." under the title; the tutorial still talks about a percentage of your cash.
-- Look at the count: the bill, the scrap table when you're short, both endings.
-
 ## Step 5: saving
 - `host.save(beatId)` is already called at every scene; `main.js` has no `save` yet. Keep `vod.run` in localStorage with state, bag, cash, market and book, wrapped in try. Title gets "Carry on". Ignore old or broken saves; clear it at the ending.
-- "Take your time" in the title: belts 30% slower, warnings in the tin and at the search doubled. `sort` takes an `easy` option that nothing passes yet.
+- "Take your time" in the title: belts 30% slower, warnings in the tin and at the search doubled. `sort` and `nerve` both take an `easy` option that nothing passes yet (`nerve` doubles its warning; the search has no clock, so there is only the pace of her looking).
 
 ## Step 6: voices
 - `src/voice/make.py`, set-up in its header and in `HANDOFF.md`. Record only the lines in `LINES` with no recording. 73 are missing. If the model can't be fetched, ship with captions and say so. Leave the film's lines alone.
@@ -55,7 +52,7 @@ writes the closing message and reports to the session that asked for the chapter
 - Tune, breath, board, pictures: whatever is weakest on screen. Sorting and the bag must feel good under a thumb.
 - Update `src/dev/bot.cjs` to the new chapter: it still plays the old one. It needs swipes, shops, bag, search, tin, coffee, cards.
 - At 390x844 with real swipes and taps, play to the end three times: winning the desk, losing it, and broke with an empty bag. Look at sorting, the bag, a shop, the search and the count.
-- Never yet seen working in a browser: the can in sorting round 2, the scrap table, the count.
+- Never yet seen working in a browser: the can in sorting round 2.
 - Add the GDD's three optional ChatGPT tasks to `CODEX-TASKS.md`. Update `HANDOFF.md` and `STATUS.md`, and delete this file.
 - Closing message to the user, short and plain: what's new to play, the preview link, what wasn't tested (a real phone, sound by ear), what is still a stand-in.
 
@@ -66,6 +63,7 @@ Playwright scripts need `NODE_PATH=/opt/node22/lib/node_modules` and `python3 -m
 |---|---|
 | `node src/dev/bagshot.cjs 1..5` | First bag, hatch, coat, search, full bag: real taps and drags, with pictures `b-*.png` |
 | `node src/dev/sortshot.cjs sort1 <path prefix> [skill] [setup js] [think ms]` | Plays a sorting round with real swipes |
+| `node src/dev/tinshot.cjs tin\|caught\|trade\|gold\|broke\|count\|lose` | The tin, trading and the count, tapped through, with pictures `t-*.png`. Two names at once at most: 20 to 60 s each |
 | `node src/dev/read.mjs choice=option ...` | Prints a playthrough as a script, instantly |
 | `node src/dev/model.mjs` | Who wins the desk, by skill |
 | `python3 src/dev/sheet.py out.png a.png b.png ...` | Pictures side by side |

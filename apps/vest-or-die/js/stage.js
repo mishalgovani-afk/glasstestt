@@ -27,6 +27,7 @@ export function createStage(ctx) {
   const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 400);
   const eye = new THREE.Vector3(0, 1.55, 2), aim = new THREE.Vector3(0, 1.5, 0), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   let room = null, def = SCENES.basement, who = null, t = 0, phone = 0, phoneT = 0, heat = 0, heatT = 0, warp = 0, fade = 1, fadeT = 0, kick = 0, voice = null;
+  let away = 0, awayT = 0; // how far the actor has turned from you: 0 facing, 1 their back
   let spike = 0, loss = 0, dread = 0, lean = 0, seen = 0, seenT = 14, side = 1, inside = 0, insideT = 0; // spike: bad news, fading over a few seconds
 
   addEventListener('pointermove', (e) => { ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
@@ -67,26 +68,28 @@ export function createStage(ctx) {
     async actor(name, { mood = 'neutral' } = {}) {
       if (!name) { if (who) who.leaving = true; return; }
       await assets.preload([`char-${name}`]); const a = actor(name);
-      if (who !== a) { who?.root.removeFromParent(); who = a; a.leaving = false; a.enter = 0; a.root.position.copy(room.actorAt); a.root.rotation.y = 0; room.scene.add(a.root); room.shadow.visible = true; a.pop(0.8); }
+      if (who !== a) { away = awayT = 0; who?.root.removeFromParent(); who = a; a.leaving = false; a.enter = 0; a.root.position.copy(room.actorAt); a.root.rotation.y = 0; room.scene.add(a.root); room.shadow.visible = true; a.pop(0.8); }
       a.leaving = false; a.mood(mood);
     },
     say(name, mood, v) { voice = { name, v }; if (who?.name === name) { who.mood(mood || 'neutral'); who.pop(0.25); } if (mood === 'shock' || mood === 'scared' || mood === 'angry') spike = Math.max(spike, 0.4); v?.done?.then(() => { if (voice?.v === v) voice = null; }); },
     // Good news is only a flush of fever. Bad news takes the lights with it.
     react(kind) { if (kind === 'good') { who?.pop(0.35); warp += 0.25; } if (kind === 'bad') { kick = 1; spike = 1; seenT = 0; room?.dying.drop(); who?.pop(1); } },
+    /** 1: their back to you. 0: facing you. Walking on already turned if they've only just come in. */
+    turn(x) { awayT = x; if (who && who.enter < 0.3) away = x; },
     trading(on) { phoneT = on ? 1 : 0; },
     greed(x) { heatT = Math.max(0, Math.min(1, x)); loss = Math.max(0, Math.min(1, -x * 2)); },
     frame(dt, raw) {
       if (!room) return false; t += dt;
       ptr.sx = damp(ptr.sx, ptr.x, 3, dt); ptr.sy = damp(ptr.sy, ptr.y, 3, dt);
-      phone = damp(phone, phoneT, 5, dt); heat = damp(heat, heatT, 2.5, dt); warp = damp(warp, 0, 2.6, dt); fade = damp(fade, fadeT, 14, dt); kick = damp(kick, 0, 7, dt);
+      phone = damp(phone, phoneT, 5, dt); heat = damp(heat, heatT, 2.5, dt); warp = damp(warp, 0, 2.6, dt); fade = damp(fade, fadeT, 14, dt); away = damp(away, awayT, awayT < 0.1 ? 13 : 8, dt); kick = damp(kick, 0, 7, dt);
       const P = gfx.portrait(), still = calm(), A = still ? 0.2 : 1; // reduced motion: keep the filth, lose the movement
       spike = damp(spike, 0, 0.9, dt); dread = damp(dread, Math.min(1.35, def.dread + spike * 0.45 + loss * 0.35), 2.5, dt);
       lean = damp(lean, (voice && who ? 0.07 : 0) + spike * 0.1 + 0.05 * Math.sin(t * 0.23), 1.4, dt) * (still ? 0 : 1);
       if (who) {
         who.enter = Math.min(1, who.enter + dt * (who.leaving ? -3 : 2.6)); const k = 1 - Math.pow(1 - Math.max(0, who.enter), 3);
-        who.root.position.set(room.actorAt.x + (1 - k) * 1.5, room.actorAt.y, room.actorAt.z - (1 - k) * 0.4); who.root.rotation.y = (1 - k) * -0.9 + Math.atan2(camera.position.x - room.actorAt.x, camera.position.z - room.actorAt.z) * 0.6;
+        who.root.position.set(room.actorAt.x + (1 - k) * 1.5, room.actorAt.y, room.actorAt.z - (1 - k) * 0.4); who.root.rotation.y = (1 - k) * -0.9 + Math.atan2(camera.position.x - room.actorAt.x, camera.position.z - room.actorAt.z) * 0.6 + away * 2.75;
         room.shadow.position.x = who.root.position.x; room.shadow.material.opacity = 0.7 * k;
-        who.lookAt(tmp.copy(camera.position)); who.talk(voice?.name === who.name && voice.v ? voice.v.level() : 0); who.creep(still ? 0 : Math.min(1, dread)); who.update(dt);
+        who.lookAt(away > 0.45 ? null : tmp.copy(camera.position)); who.talk(voice?.name === who.name && voice.v ? voice.v.level() : 0); who.creep(still ? 0 : Math.min(1, dread)); who.update(dt);
         if (who.leaving && who.enter <= 0) { who.root.removeFromParent(); room.shadow.visible = false; who = null; }
       }
       // Frame the head: on upright phones the actor sits in the upper half, clear of the UI

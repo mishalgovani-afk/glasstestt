@@ -232,7 +232,7 @@ So for most people, being decent about the coffee is what loses them the desk.
 
 **What you see.** Somebody with their back to you, a ring round your thumb, and an amount going up. **Hold** to keep going. Their shoulders move before they turn: a half-second warning, always. **Let go** and you keep what you've got. If you're still holding when they've turned, you lose it and Heat goes up.
 
-**Rules.** The amount rises faster the longer you hold. They glance round at uneven times (2 to 4.5 s apart in chapter one, seeded). You may stop at any time, and you can have three goes. Later the same ring is a phone call, a price dial and a falling share.
+**Rules.** The amount rises faster the longer you hold. (In the tin: $1 after half a second, $12 after 2.9, $24 after 4.5.) They glance round at uneven times (2 to 4.5 s apart in chapter one, seeded). You may stop at any time, and you can have three goes. The clock starts with the first go. Each go starts again from nothing, so the money is in going early and holding on. Being caught ends it; what you got on earlier goes is still up your sleeve. In the tin a good player gets about $33, a careful one about $6. Later the same ring is a phone call, a price dial and a falling share.
 
 ## CARRY
 
@@ -1059,7 +1059,7 @@ An item: `{ id, name, tag, buy, sell, worn, small, hot, use, icon }`. *Small* (f
 
 **The minigame contract grows by one field.** `play({ root, audio, rng, state, round, onEvent })` still resolves `{ score }`; sort also returns `{ points, right, pocketed: [], tipped }`. The runner stops treating coffee's score as Clout: it adds tally as scene 9 says. The three story items in each round are placed by index and always appear: if a slow player hasn't reached one by 8 seconds from the end, it moves to the front of the pile. The recall and Eddie's card can't be taken, missed or lost.
 
-**Trading limit.** `Book` gets `limit` (null = none) and `used`; `_check` refuses *Intern account. $30 a session.* once `used` reaches it, and orders above what's left are cut down to it. Reset `used` when a trade opens. The stake buttons become shares of the limit, not of your cash. Change the broke loan in `story.js` from $50 for Soul to $20 on the bill (`state.loan`).
+**Trading limit.** `Book` gets `limit` (null = none) and `used`; `_check` refuses *Intern account. $30 a session.* once `used` reaches it, and orders above what's left are cut down to it. Reset `used` when a trade opens. The stake buttons are thirds of the limit ($10, $20, $30), and grey out when they no longer fit what's left. SELL sells all you have of it. Change the broke loan in `story.js` from $50 for Soul to $20 on the bill (`state.loan`).
 
 **Voices that survive, word for word** (34, checked against `act1.js`): the ids marked ● above. Everything else in the old `LINES` is unused: remove it from `act1.js` and delete its mp3. New lines are every id without a ●, 73 of them, about 800 words. Record them with `src/voice/make.py` (setup in its header and in `HANDOFF.md`). If the voice model can't be fetched, ship silent lines; the game already handles a missing file.
 

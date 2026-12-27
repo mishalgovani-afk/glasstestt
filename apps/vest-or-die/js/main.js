@@ -84,7 +84,7 @@ async function playGame() {
     note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l, i) => ui.tap(l, i),
     kit: (k) => { dbg.kit = k; ui.bag.bind(k); }, give: (o) => ui.bag.give(o), place: (o) => ui.bag.place(o), search: () => ui.bag.search(),
     shop: (o) => ui.bag.shop(o, (id) => { const l = LINES.find((x) => x.id === id); audio.say(id, l.text); return l.text; }),
-    actor: (id, o) => stage.actor(id, o),
+    actor: (id, o) => stage.actor(id, o), turn: (x) => stage.turn(x),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
     choose: (o) => ui.choose(o),
     trade: async (o) => {
@@ -98,7 +98,7 @@ async function playGame() {
     minigame: async (slot, opts = {}) => {
       const g = slots[slot]; if (!g) return null; ui.bag.allow(false); const root = document.createElement('div'); root.className = `minigame mg-${slot}`; document.body.append(root);
       const say = (id) => { const l = LINES.find((x) => x.id === id); return { ...l, v: audio.say(id, l.text) }; }, limit = g.seconds ? wait((g.seconds + 25) * 1000) : new Promise(() => {});
-      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); ui.bag.allow(true); }
+      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, turn: stage.turn, ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); ui.bag.allow(true); }
     },
     ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); audio.breath(0); return ui.ending(c); },
   };

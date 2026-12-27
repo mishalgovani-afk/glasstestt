@@ -6,7 +6,7 @@ import { ITEMS } from '../content/items.js';
 import { LINES } from '../content/act1.js';
 
 const CAST = new Set(['dolores', 'brenda', 'kevin', 'gorge', 'hr9000', 'ann', 'folder']);
-const NO_STAGE = { scene() {}, actor() {}, note() {}, card() {}, tap: () => 0, show() {}, wait() {}, sfx() {}, breath() {}, music() {}, news() {}, stats() {}, kit() {}, give() {}, place() {}, shop() {}, search() {}, save() {}, minigame: () => null };
+const NO_STAGE = { scene() {}, actor() {}, note() {}, card() {}, tap: () => 0, show() {}, wait() {}, sfx() {}, breath() {}, music() {}, turn() {}, news() {}, stats() {}, kit() {}, give() {}, place() {}, shop() {}, search() {}, save() {}, minigame: () => null };
 export const AVERAGE = { 1: 22, 2: 29, 3: 29 };       // what a round is worth if the game can't be played
 
 /** runAct(act, { host, state, market, book, rng, from }) -> { ending, rank, again: 'replay' | 'title' }
@@ -15,7 +15,7 @@ export const AVERAGE = { 1: 22, 2: 29, 3: 29 };       // what a round is worth i
       'line_id'                         somebody says it, on stage          { off: 'line_id' }   heard, not seen
       { note }                          silent words on screen              { card }             a phone, a page, handwriting
       { tap: [labels], icons, flag, values, then }  one thing to do, or a few (needs: only if you still have it)           { choose: { id, prompt, options } }
-      { on: who | null, mood }  { scene }  { floor }  { show }  { wait }  { sfx }  { music }  { breath }     staging
+      { on: who | null, mood }  { scene }  { floor }  { show }  { wait }  { sfx }  { music }  { breath }  { turn: 1 | 0 }  back to you, or facing     staging
       { flags, stats, cash, tally, take, recap }    what changes            { cashOut: true }    sell every share
       { give: item, choose }            into the bag; choose = the player picks the place         { shop: 'hatch' | 'coat' }
       { sort: 1 | 2 | 3 }  { carry }  { nerve }     the work                { search: true }     Brenda looks in the bag
@@ -148,7 +148,7 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
   }
   // Pay, or sell what you've got, or owe.
   async function bill(last) {
-    await host.card({ kind: 'paper', title: "TONIGHT'S BILL", lines: [`As agreed: $${BILL}`, ...(state.loan ? [`Loan, from your friends at OmniGorge: $${state.loan}`] : [])], foot: `$${kit.due}. Due now. You have $${kit.cash}.` });
+    await host.card({ kind: 'bill', title: "TONIGHT'S BILL", lines: [`As agreed: $${BILL}`, ...(state.loan ? [`Loan, from your friends at OmniGorge: $${state.loan}`] : [])], foot: `$${kit.due}. Due now. You have $${kit.cash}.` });
     await host.tap(['Pay it'], []);
     if (kit.cash < kit.due && bag.places.some((p) => kit.offer(p, 'scrap') > 0)) await host.shop({ id: 'scrap', kit });
     if (kit.cash < kit.due && bag.has('watch')) await run(last(s));
@@ -166,6 +166,7 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
     if (x.scene) await scene(x.scene, x.cue);
     if (x.floor) floor(x.floor);
     if (x.on !== undefined) await actor(x.on, x.mood);
+    if (x.turn !== undefined) host.turn(x.turn);
     if (x.show) await host.show(x.show);
     if (x.music !== undefined) host.music(x.music);
     if (x.breath !== undefined) host.breath(x.breath);
