@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
-import { clone as cloneScene } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import { paintSlot } from '../gfx/painters.js';
 import boardroom from '../sets/boardroom.js';
 import doornine from '../sets/doornine.js';
@@ -16,7 +15,7 @@ const texLoader = new THREE.TextureLoader();
 
 export function createAssets(mats) {
   const glbs = new Map(), done = new Map(), texs = new Map(), arts = new Map();
-  let manifest = {};
+  let manifest = {}, cloneSkinned;
   const manifestReady = fetch(at('art/manifest.json')).then((r) => r.json()).then((m) => { manifest = m; }).catch(() => {});
 
   const texture = (file, { flipY = false } = {}) => {
@@ -36,12 +35,16 @@ export function createAssets(mats) {
   };
 
   async function prepare(name) {
-    if (CODE_SETS[name]) return CODE_SETS[name]({ THREE, mats, art });
+    if (CODE_SETS[name]) { await manifestReady; return CODE_SETS[name]({ THREE, mats, art }); }
     const baked = name.startsWith('set-') || name === 'tower';
     const [gltf, bakedMap] = await Promise.all([
       loader.loadAsync(at(`assets/${name}.glb`)),
       baked ? texture(`assets/${name}.webp`).catch(() => null) : null,
     ]);
+    // Rigid models need only Object3D.clone. Load bone remapping before
+    // exposing any skinned model so glb() stays synchronous.
+    if (gltf.parser.json.skins?.length) cloneSkinned ??= (await import('../../vendor/three/addons/utils/SkeletonUtils.js')).clone;
+    await manifestReady;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       o.geometry.userData.shared = true;
@@ -77,9 +80,13 @@ export function createAssets(mats) {
   return {
     manifestReady, texture, art, load,
     artInfo: (slot) => manifest[slot] || {},
-    preload: async (names, onProgress) => { await manifestReady; let n = 0; await Promise.all(names.map((x) => load(x).then(() => onProgress?.(++n / names.length)))); },
+    preload: async (names, onProgress) => {
+      let n = 0;
+      const pending = names.map((x) => load(x).then(() => onProgress?.(++n / names.length)));
+      await Promise.all([manifestReady, ...pending]);
+    },
     /** A fresh copy (shared geometry and materials) of a model that was preloaded. */
-    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return cloneScene(s); },
+    glb(name) { const s = done.get(name); if (!s) throw new Error(`${name} was not preloaded`); return cloneSkinned ? cloneSkinned(s) : s.clone(); },
     has: (name) => done.has(name),
   };
 }
