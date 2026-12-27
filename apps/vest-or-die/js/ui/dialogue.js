@@ -21,7 +21,7 @@ export function createDialogue(root, audio, keys) {
     bal.append(p, more); if (name) bal.append(tag);
     bal.setAttribute('aria-label', `${name}: ${text}. Continue`);
     layer.append(bal); root.append(layer);
-    const b = boil(blob(bal, { r: 24, wob: 2.4, tail: solo ? null : { side: 'top', at: 0.42, len: 30, lean: 20, width: 36 } }));
+    const b = boil(blob(bal, { r: 24, wob: 2.4, tail: solo ? null : { side: 'top', at: 0.64, len: 30, lean: 20, width: 36 } }));
     blob(tag, { r: 9, wob: 1.2 });
     live.textContent = `${name}: ${text}`;
     const spans = [...p.children], v = audio.say(id), guess = words.length * 0.3 + 0.7;

@@ -31,7 +31,7 @@ export function createUI(root, { audio } = {}) {
   const state = {
     market: null, book: null, state: null, cine: null, title: null,
     syms: () => (Array.isArray(table) ? table : Object.entries(table).map(([sym, v]) => ({ sym, ...v }))),
-    open: (m, s) => { const x = m.history(s)?.[0]; return typeof x === 'number' ? x : x?.p ?? x?.price ?? x?.v ?? 0; },
+    open: (m, s) => { if (m.open) return m.open(s); const x = m.history(s)?.[0]; return typeof x === 'number' ? x : x?.p ?? x?.price ?? x?.v ?? 0; },
   };
   const hud = createHud(layers.hudL), news = createNews(layers.newsL, A.sfx);
   const talk = createDialogue(layers.talkL, A, keys);

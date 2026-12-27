@@ -151,9 +151,10 @@ export function createTrade(layer, audio, S, hud, keys, root) {
           g.save(); g.beginPath(); g.rect(xa, Math.min(y0, y1), xb - xa, Math.abs(y1 - y0)); g.clip(); g.strokeStyle = 'rgba(29,11,46,.16)'; g.lineWidth = 3; g.beginPath(); for (let q = xa - hh; q < xb; q += 13) { g.moveTo(q, Y + hh); g.lineTo(q + hh, Y); } g.stroke(); g.restore();
           g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(xa, y0); g.lineTo(xb, y0); g.stroke(); g.strokeStyle = isC ? TANG : MAG; g.lineWidth = 2.5; g.stroke();
           for (let q = 0, k = 0; q < hh; q += 7, k++) { g.fillStyle = k % 2 ? CREAM : INK; g.fillRect(xb, Y + q, 5, 7); g.fillStyle = k % 2 ? INK : CREAM; g.fillRect(xb + 5, Y + q, 5, 7); }
-          const s = Math.max(0, Math.ceil(o.expires - now)), ly = clamp(y0 + (isC ? -13 - i * 0 : 19) , Y + 20, Y + hh - 10);
-          tagAt(`${isC ? 'CALL' : 'PUT'} ${s}s`, xb - 6, ly, isC ? TANG : MAG, 'right');
-          if (o === opts[opts.length - 1]) tagAt(win ? `pays ${money(pay)}` : pay > 0 ? `${money(pay)} back` : 'needs a miracle', xb - 6, clamp(ly + (isC ? -25 : 25), Y + 20, Y + hh - 10), win ? LIME : CREAM, 'right');
+          const s = Math.max(0, Math.ceil(o.expires - now)), ly = clamp(y0 + (isC ? -13  : 19) , Y + 20, Y + hh - 10);
+          const near = xb - hx < 125, tx = near ? xb + 15 : xb - 6, al = near ? 'left' : 'right';
+          tagAt(`${isC ? 'CALL' : 'PUT'} ${s}s`, tx, ly, isC ? TANG : MAG, al);
+          if (o === opts[opts.length - 1]) tagAt(win ? `pays ${money(pay)}` : pay > 0 ? `${money(pay)} back` : 'needs a miracle', tx, clamp(ly + (isC ? -25 : 25), Y + 20, Y + hh - 10), win ? LIME : CREAM, al);
         });
         // area, then ink line, then hot core
         g.beginPath(); pts.forEach(([t, v], i) => (i ? g.lineTo(xx(t), yy(v)) : g.moveTo(xx(t), yy(v)))); const P = new Path2D(); pts.forEach(([t, v], i) => (i ? P.lineTo(xx(t), yy(v)) : P.moveTo(xx(t), yy(v))));

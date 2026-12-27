@@ -4,6 +4,7 @@ A splash page (`index.html`) that links to each small web app built so far. Ever
 
 | App | Folder | What it is |
 |---|---|---|
+| Vest or Die | `apps/vest-or-die/` | Satirical office-climbing game: your choices move a live stock market you trade on. |
 | Hush | `apps/hush/` | Silent speech: mouth words at the camera, get text. On-device lip reading. |
 | P5R Fusion Calc | `apps/p5r-fusion/` | Persona 5 Royal reverse fusion calculator. |
 | Trump Tweets | `apps/trump-tweets/` | Running feed of @realDonaldTrump's Truth Social posts. |

@@ -33,7 +33,7 @@ export function createHud(root) {
       else if (r.textContent !== c || r.className) { r.className = c === ',' || c === '.' ? 'pt' : 'ch'; r.textContent = c; }
     });
     cashSR.textContent = `Cash ${txt}`;
-    el.classList.toggle('long', want.length > 7);
+    el.classList.toggle('long', want.length > 5);
     if (shown !== null && !quiet && old.length) bump(cash, n > shown ? 'up' : 'dn');
     shown = n;
   }

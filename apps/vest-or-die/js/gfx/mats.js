@@ -78,8 +78,14 @@ export function createMats() {
     lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 3.4, 2.4) }),
     screen: new THREE.MeshBasicMaterial({ color: '#182028' }),
     ink: new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { w: { value: 0.0045 } },
-      vertexShader: `#include <common>\n#include <morphtarget_pars_vertex>\nuniform float w;
-        void main(){ #include <beginnormal_vertex>\n#include <morphinstance_vertex>\n#include <begin_vertex>\n#include <morphtarget_vertex>
+      vertexShader: `#include <common>
+#include <morphtarget_pars_vertex>
+uniform float w;
+        void main(){
+#include <beginnormal_vertex>
+#include <morphinstance_vertex>
+#include <begin_vertex>
+#include <morphtarget_vertex>
           vec4 mv = modelViewMatrix * vec4(transformed, 1.); vec3 n = normalize(normalMatrix * objectNormal);
           mv.xyz += n * w * clamp(-mv.z * .55, .5, 6.); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: 'void main(){ gl_FragColor = vec4(.022, .002, .045, 1.); }' }),
