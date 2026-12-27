@@ -1,4 +1,4 @@
-// Boot and flow: title -> cinematic -> act one -> ending -> title.
+// Boot and flow: title -> cinematic -> chapter one -> chapter review -> title.
 import * as THREE from 'three';
 import { createGfx } from './gfx/gfx.js';
 import { quality } from './gfx/quality.js';
@@ -95,11 +95,11 @@ async function playGame() {
       const g = slots[slot]; if (!g) return null; const root = document.createElement('div'); root.className = 'minigame'; document.body.append(root);
       try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state }), wait((g.seconds + 25) * 1000)]); return r?.score ?? 0; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); }
     },
-    ending: (c) => { setCue('ending'); return ui.ending(c); },
+    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ outcome: c.id, stats: c.stats, flags: state.flags })); setCue('ending'); return ui.ending(c); },
   };
   audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
   view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;
-  const next = await runAct(ACT1, { host, state, market, book });
+  const next = (await runAct(ACT1, { host, state, market, book })).again;
   view = null; return next === 'replay' ? playGame() : showTitle();
 }
 

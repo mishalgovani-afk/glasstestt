@@ -3,7 +3,8 @@
 A satirical 3D browser game. Climb the ladder at OmniGorge, the greediest company on Earth, by picking options in
 meetings and trading options on your phone. Your choices move the market.
 
-**In this version:** title screen, a 3-minute opening film, and the first five minutes of play with four endings.
+**In this version:** title screen, a 3-minute opening film, and chapter one: about five minutes of play with four outcomes.
+This is the opening of a game planned to run for hours, ending with you taking the CEO's chair.
 
 ## Run it
 ```sh

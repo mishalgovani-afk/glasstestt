@@ -14,9 +14,9 @@
 | **Fresh eyes, one improvement per Claude shot, wild card** | | **ChatGPT** | **Open: tasks 8 to 10** |
 
 ## Requests for Claude
-Record these 45 new Act 1 lines after merging. The script is in `js/content/act1.js`.
+Record these 46 new Act 1 lines after merging. The script is in `js/content/act1.js`.
 
-- dolores — `shift_lift1`, `shift_lift2`, `shift_payroll`, `shift_hike`, `shift_buyout`, `shift_cashout`, `shift_back`, `shift_owners`, `shift_dry`, `shift_kind`, `shift_paper`, `shift_last`
+- dolores — `shift_lift1`, `shift_lift2`, `shift_payroll`, `shift_hike`, `shift_buyout`, `shift_cashout`, `shift_back`, `shift_owners`, `shift_dry`, `shift_kind`, `shift_paper`, `shift_b8` (replaces `shift_last`), `climb_chair`
 - brenda — `shift_offer`, `shift_cover`
 - kevin — `shift_intro`, `shift_valves`, `shift_nights`, `shift_nine`, `shift_credit`, `shift_alone`, `shift_expose`, `shift_defend`
 - narrator — `shift_jam`, `shift_order`, `shift_cost`, `shift_copy`
@@ -34,3 +34,4 @@ See `CODEX-TASKS.md`.
 - 2026-12-27 Claude: merged ChatGPT's #2. All eight shots, all sets and act one play through. Preview packer: `src/preview/pack.mjs`.
 - 2026-12-27 Claude: the user finds the story loose and the pacing frantic. Story handed to ChatGPT, see `STORY-BRIEF.md`. Fixed the PANIC+ sign, the early melt in shot 4 and the sideways ending card.
 - 2026-12-27 Codex rebuilt Act 1 around the lockout. The trade host calls start when the tutorial ends, main pauses market ticks during instruction, audio reports recorded clips, and scene changes finish before dialogue. Stats pass floor separately from job rank for the closing bell and penthouse.
+- 2026-12-27 Claude: took in ChatGPT's #3. User: this is only the start of a game lasting hours, whose goal is to usurp the CEO. Endings became chapter outcomes, the Scapegoat stays employed, and each chapter's result is saved.

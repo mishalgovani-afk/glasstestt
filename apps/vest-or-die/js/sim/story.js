@@ -106,12 +106,13 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   }
 
   const end = act.endings[ending];
-  if (!end) throw new Error('The act ran out of beats without an ending');
+  if (!end) throw new Error('The act ran out of beats without an outcome');
   const cash = book.closeAll();
   state.rank = act.rank(s, ending);
   showStats();
   await say(end.say);
+  await say(act.outro || []);
   const stats = { cash, clout: state.clout, soul: state.soul, heat: state.heat, rank: state.rank };
-  const again = await host.ending({ id: ending, title: end.title, verdict: val(end.verdict), cliffhanger: val(end.cliffhanger), stats, choices: [...state.choices] });
+  const again = await host.ending({ id: ending, chapter: act.chapter, next: act.next, title: end.title, verdict: val(end.verdict), cliffhanger: val(end.cliffhanger), stats, choices: [...state.choices] });
   return { ending, rank: state.rank, again };
 }

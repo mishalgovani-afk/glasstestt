@@ -32,7 +32,12 @@ runtime. `js/gfx/quality.js` measures frame time and scales resolution before an
 2. **Opening cinematic, 3:00.** Eight shots, real-time 3D, narrated, skippable.
 3. **First five minutes of play.** Basement B7 to your first promotion.
 
-Not in the slice: everything after the first promotion, cloud saves, multiplayer.
+**Chapter one is not the game.** The full game runs a few hours at least, and its end goal is to usurp Gorge as CEO.
+Saint, Shark, Ghost and Scapegoat are chapter one *outcomes*: how you start chapter two, never a game over. No outcome
+fires the player for good. Even the Scapegoat stays in the building, in basement eight. Finishing a chapter saves its
+outcome, stats and flags in the browser (`vod.chapter1`) for the next chapter to read.
+
+Not in the slice: everything after chapter one, cloud saves, multiplayer.
 
 ## Cinematic (180 s)
 | # | Shot | s | The joke |

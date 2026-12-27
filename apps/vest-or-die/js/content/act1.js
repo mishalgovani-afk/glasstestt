@@ -1,4 +1,4 @@
-// Act 1: Basement B7 to the first promotion. LINES = every spoken word (id = assets/vo/<id>.mp3). ACT1 = the beats.
+// Chapter 1: Basement B7 to the first desk. The opening of a long climb to Gorge's chair, never the end of the game. LINES = every spoken word (id = assets/vo/<id>.mp3). ACT1 = the beats.
 const L = (id, who, mood, text) => ({ id, who, text, mood });
 
 export const LINES = [
@@ -81,7 +81,8 @@ export const LINES = [
   L('e10', 'dolores', 'neutral', 'Going up, kid. Careful. The last shark on two is what they serve on three.'),
   L('shift_kind', 'dolores', 'happy', "Kevin saved you a seat. I saved you a key. Try it on the roof."),
   L('shift_paper', 'dolores', 'smug', "They made you management on paper. Don't get wet."),
-  L('shift_last', 'dolores', 'neutral', "Going down. Leave the pen. You're coming home with us for tea."),
+  L('shift_b8', 'dolores', 'neutral', "Going down. There's a floor under seven. Nobody watches it. That's what I'd call a head start."),
+  L('climb_chair', 'dolores', 'smug', "Gorge started in this basement, too. Somebody else had the chair back then. Think about it."),
 ];
 
 const event = (at, sym, pct, text) => ({
@@ -145,6 +146,8 @@ function review(text) {
 const defaultHike = { flags: { pitch: 'air' }, stats: { soul: -20 } };
 
 export const ACT1 = {
+  chapter: 1, next: 'Next, chapter 2. Gorge is still in the chair you want.',
+  outro: ['climb_chair'], // every outcome keeps climbing
   beats: [
     { id: 'lift', scene: 'elevator-down', say: ['d01', 'shift_lift1', 'shift_lift2'] },
     {
@@ -227,7 +230,7 @@ export const ACT1 = {
           flags: { framed: true }, stats: { soul: -30 }, say: s => thief(s) ? 'shift_expose' : partner(s) ? ['f11', 'f10'] : 'f10',
           outcome: s => ({ ending: thief(s) ? 'scapegoat' : 'shark' }), recap: 'Pointed at Kevin' },
         { id: 'me', label: s => protectedByClause(s) ? 'Invoke clause 309' : 'Take the blame',
-          hint: s => protectedByClause(s) ? 'Liability comes with a management job.' : partner(s) ? 'Kevin has your back.' : 'No protection. Lose the job.',
+          hint: s => protectedByClause(s) ? 'Liability comes with a management job.' : partner(s) ? 'Kevin has your back.' : 'No protection. Lose the desk.',
           say: s => protectedByClause(s) ? 'f20' : partner(s) ? ['shift_defend', 'shift_backstop'] : 'f19',
           outcome: s => ({ ending: protectedByClause(s) || partner(s) ? promoted(s) : 'scapegoat' }), recap: 'Accepted liability for the lockout' },
         { id: 'audit', label: 'Buy an independent audit', hint: 'Spend $125 to recover verified proof.',
@@ -237,7 +240,7 @@ export const ACT1 = {
       timeout: { say: ['shift_default'], outcome: { ending: 'scapegoat' }, recap: 'Let HR fill in the blank' },
     },
   ],
-  rank: (_, ending) => ({ shark: 'Head of Cuts', ghost: 'Acting Liability', saint: 'Shift Manager', scapegoat: 'Former Intern' })[ending],
+  rank: (_, ending) => ({ shark: 'Head of Cuts', ghost: 'Acting Liability', saint: 'Shift Manager', scapegoat: 'Intern, Basement 8' })[ending],
   endings: {
     shark: { title: 'The Shark', say: ['e01', 'e10'], verdict: review(f => f.framed
       ? 'Kevin cleared his locker. You got the desk.'
@@ -249,9 +252,9 @@ export const ACT1 = {
       ? 'HR flagged your trades. Your salary comes in an unmarked envelope.'
       : 'Under 50 Soul. HR pays you off the books.'),
       cliffhanger: 'The next envelope contains your resignation. Dated tomorrow.' },
-    scapegoat: { title: 'The Scapegoat', say: ['e02', 'shift_last'], verdict: review(f => f.framed
-      ? 'Kevin proved the forgery. He gets the desk. You get its box.'
-      : 'You took the fall. Kevin gets the desk. You get its box.'),
+    scapegoat: { title: 'The Scapegoat', say: ['e02', 'shift_b8'], verdict: review(f => f.framed
+      ? 'Kevin proved the forgery. He gets the desk. You get its box, and basement eight.'
+      : 'You took the fall. Kevin gets the desk. You get its box, and basement eight.'),
       cliffhanger: 'Someone has punched air holes in the lid. From the inside.' },
   },
 };
