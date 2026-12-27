@@ -38,7 +38,7 @@ export function createCast(assets, mats, gfx) {
       const rest = { head: head?.rotation.clone(), headP: head?.position.clone(), body: body?.scale.clone(), hands: hands.map((h) => [h.position.clone(), h.rotation.clone()]) };
       const face = screen && screenFace(screen);
       const cur = {}, seed = name.length * 7.3; let mood = MOODS.neutral, moodName = 'neutral', t = seed, blink = 2, bl = 0, talk = 0, talkT = 0, squash = 0, sv = 0;
-      let look = null, yaw = 0, pitch = 0, sx = 0, sy = 0, sacc = 0, hop = 0;
+      let look = null, yaw = 0, pitch = 0, sx = 0, sy = 0, sacc = 0, hop = 0, stare = 0, tic = 0, ticT = 3;
 
       const api = {
         name, root, head, model,
@@ -48,6 +48,8 @@ export function createCast(assets, mats, gfx) {
         /** A cartoon jolt: squash then overshoot. */
         pop(k = 1) { sv -= 5 * k; return api; },
         hop() { hop = 1; return api; },
+        /** Gameplay only. 0..1: blinks dry up, the eyes lock on, and now and then the neck jerks. */
+        creep(k) { stare = k; return api; },
         update(dt) {
           dt = Math.min(dt, 0.05); t += dt;
           talk = damp(talk, talkT, 26, dt);
@@ -64,11 +66,14 @@ export function createCast(assets, mats, gfx) {
           let ty = 0, tp = 0;
           if (look && head) { v.copy(look); root.worldToLocal(v); head.getWorldPosition(q); root.worldToLocal(q); v.sub(q); v.y -= 0.16; ty = clamp(Math.atan2(v.x, v.z), -1, 1); tp = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)), -0.6, 0.6); }
           sacc -= dt; if (sacc < 0) { sacc = 0.35 + Math.random() * 1.6 / mood.e; sx = (Math.random() - 0.5) * 0.16 * mood.e; sy = (Math.random() - 0.5) * 0.09 * mood.e; }
+          if (stare) { sx *= 1 - Math.min(1, dt * 8 * stare); sy *= 1 - Math.min(1, dt * 8 * stare); if (bl <= 0) blink += dt * 0.65 * stare;
+            ticT -= dt; if (ticT < 0) { tic = (Math.random() < 0.5 ? -1 : 1) * (0.05 + 0.07 * stare); ticT = Math.random() < 0.3 ? 0.35 : 3 + Math.random() * 7 * (1.4 - stare); } tic = damp(tic, 0, 7, dt); }
           yaw = damp(yaw, ty * 0.75, 5, dt); pitch = damp(pitch, tp * 0.7, 5, dt);
           for (const e of eyes) { e.rotation.y = damp(e.rotation.y, clamp(ty - yaw + sx, -0.5, 0.5), 28, dt); e.rotation.x = damp(e.rotation.x, clamp(tp - pitch + sy, -0.35, 0.35), 28, dt); }
           if (head) {
             const E = mood.e, shiver = moodName === 'scared' ? Math.sin(t * 47) * 0.012 : 0;
             head.rotation.set(rest.head.x + pitch + mood.x * 1 + Math.sin(t * 1.1) * 0.018 * E - talk * 0.07, rest.head.y + yaw + Math.sin(t * 0.7) * 0.03 * E + shiver, rest.head.z + damp(head.rotation.z - rest.head.z, mood.z, 5, dt) + talk * 0.025 * Math.sin(t * 5.2));
+            if (stare) { head.rotation.z += tic; head.rotation.y -= tic * 0.6; }
             head.position.copy(rest.headP); head.position.y += Math.sin(t * 1.9 - 0.5) * 0.006 + talk * 0.008;
           }
           if (body) { const b = Math.sin(t * 1.9); body.scale.set(rest.body.x * (1 + b * 0.008), rest.body.y * (1 + b * 0.005), rest.body.z * (1 + b * 0.014)); }

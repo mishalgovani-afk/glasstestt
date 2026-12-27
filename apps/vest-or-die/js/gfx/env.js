@@ -13,6 +13,7 @@ const PALETTES = {
   toxic: { top: '#08102a', mid: '#4a1b8f', low: '#a8ff2a', sun: '#ffffff', cloud: '#ff3fa4', sunAt: [0.5, 0.1] },
   gold: { top: '#3b0a4a', mid: '#ff5a2a', low: '#ffd34a', sun: '#ffffff', cloud: '#ff9ad5', sunAt: [0.5, 0.12] },
   storm: { top: '#05030d', mid: '#3a0a3a', low: '#d11a2a', sun: '#ff6a3a', cloud: '#20102e', sunAt: [0.5, 0.03] },
+  bile: { top: '#040208', mid: '#1c0830', low: '#4a4a08', sun: '#6a5a18', cloud: '#5a7a10', sunAt: [0.5, 0.03] }, // gameplay only
 };
 
 /** A sky dome. The swirl is painted into a small texture now and then, so it costs almost nothing per frame. */
@@ -67,6 +68,13 @@ const RIGS = {
   sunset: { d: [['#ffc27a', 2.3, 2.4, 1.4, 2.6], ['#ff2f9e', 3.8, -3, 1.4, -2], ['#8dff4a', 2.4, 3, 0.6, -2.6]], h: ['#b06bff', '#ff6a2a', 0.7] },
   ad: { d: [['#ffffff', 3, 1.5, 3, 3], ['#8fe8ff', 2.4, -3, 1.5, -1], ['#ff9ad8', 2.4, 3, 1.5, -1]], h: ['#ffffff', '#ffd0f0', 1.1] },
   alarm: { d: [['#ffd0c0', 2.2, 1, 2.6, 2.8], ['#ff1a2a', 5, -3, 1.4, -1.6], ['#ff5a1a', 4, 3, 1, -2]], h: ['#ff5a7a', '#30051a', 0.55] },
+  // Gameplay only. Keys drop lower as the chapter sours, until the boardroom is lit from under the chin.
+  'sick-lift': { d: [['#e6dc9a', 1.7, 0.9, 2.6, 2.2], ['#7a1fae', 3, -3, 1, -1.6], ['#a8861c', 2, 3, 1.6, -1.8]], h: ['#8a8250', '#30104a', 0.45] },
+  'sick-basement': { d: [['#d3e6a0', 1.7, -1.3, 2.6, 2], ['#7d9a20', 2.2, 3, 1.8, -2], ['#6a22b8', 3.4, -3, 1, -1.8]], h: ['#76805c', '#33124e', 0.42] },
+  'sick-hr': { d: [['#a9e6b8', 1.6, 1.6, 1.2, 2.2], ['#3f9a58', 2.4, 3, 1.4, -2], ['#8a1fc0', 4, -3, 1, -1.8]], h: ['#5a7a70', '#3a0e5a', 0.4] },
+  'sick-gorge': { d: [['#dcc27c', 1.7, -1.4, 0.5, 2.3], ['#a01226', 3.4, 3, 1, -1.6], ['#5a16a0', 3.4, -3, 1.6, -1.8]], h: ['#806040', '#3a0826', 0.4] },
+  'sick-alarm': { d: [['#d8cf90', 1.6, 1.2, 0.7, 2.4], ['#b80f1e', 3.8, -3, 1.4, -1.6], ['#5c18a8', 3.6, 3, 1, -2]], h: ['#7a4a48', '#2a0838', 0.4] },
+  'sick-board': { d: [['#b4d46a', 2, 0.9, -1.1, 2.1], ['#7a14b4', 4.4, -3, 1.6, -2], ['#7f9414', 2.8, 3, 0.8, -2.4]], h: ['#4c4060', '#3c4210', 0.45] },
 };
 /** Three directional lights and a hemisphere: enough for faces, cheap on phones. */
 export function lightRig(gfx, scene, name = 'studio', focus = [0, 1.4, 0]) {

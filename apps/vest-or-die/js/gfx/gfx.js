@@ -27,7 +27,7 @@ void main(){
 }`;
 const FINAL = `varying vec2 vUv;
 uniform sampler2D tex, glow; uniform vec2 res;
-uniform float time, exposure, sat, contrast, bloom, ca, grain, vignette, hue, warp, flash, fade, invert;
+uniform float time, exposure, sat, contrast, bloom, ca, grain, vignette, hue, warp, flash, fade, invert, sick;
 uniform vec3 shadow, high, flashColor;
 float hash(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
 vec3 aces(vec3 x){ // gentle shoulder that keeps acid colours acid
@@ -49,6 +49,13 @@ void main(){
   vec3 col = vec3(texture2D(tex, uv + d).r, texture2D(tex, uv).g, texture2D(tex, uv - d).b);
   col += texture2D(glow, uv).rgb * bloom * .22;
   col *= exposure * (1. - vignette * smoothstep(.1, .75, r2 * 1.6));
+  if (sick > .001) { // gameplay's bad trip: the edges see double, sweat violet and grow veins; the middle stays readable
+    float e = smoothstep(.06, .3, r2) * sick; vec2 s = .02 * e * vec2(sin(time * .37 + uv.y * 3.), cos(time * .29));
+    vec3 g = texture2D(tex, clamp(.5 + (uv - .5) * (1. - .09 * e) + s, .001, .999)).rgb; col = mix(col, max(col * .55, g), e * .6);
+    vec2 q = vec2(c.x * asp, c.y) * 7.; q += vec2(sin(q.y * 1.7 + time * .21), sin(q.x * 2.1 - time * .17)) * .9; q += .45 * vec2(sin(q.y * 3.9 - time * .13), sin(q.x * 4.3));
+    float v = smoothstep(.16, .0, abs(sin(q.x + sin(q.y)) * cos(q.y * .7))); float beat = .7 + .3 * sin(time * 1.9);
+    col *= 1. - e * (.3 + .55 * v * beat); col += vec3(.014, .0, .024) * e * beat;
+  }
   if (hue != 0.) col = max(hueRot(col, hue), 0.);
   col = pow(max(aces(col), 0.), vec3(1. / 2.2)); // grade in display space, or contrast crushes the darks
   float l = dot(col, vec3(.2126,.7152,.0722));
@@ -76,7 +83,7 @@ export function createGfx(canvas) {
 
   const mDown = pass(DOWN, { tex: { value: null }, px: { value: new THREE.Vector2() }, knee: { value: 0 } });
   const mUp = pass(UP, { tex: { value: null }, add: { value: null }, px: { value: new THREE.Vector2() } });
-  const U = {}; for (const k of ['time', 'exposure', 'sat', 'contrast', 'bloom', 'ca', 'grain', 'vignette', 'hue', 'warp', 'flash', 'fade', 'invert']) U[k] = { value: 0 };
+  const U = {}; for (const k of ['time', 'exposure', 'sat', 'contrast', 'bloom', 'ca', 'grain', 'vignette', 'hue', 'warp', 'flash', 'fade', 'invert', 'sick']) U[k] = { value: 0 };
   Object.assign(U, { tex: { value: main.texture }, glow: { value: up[0].texture }, res: { value: new THREE.Vector2(1, 1) },
     shadow: { value: new THREE.Vector3() }, high: { value: new THREE.Vector3() }, flashColor: { value: new THREE.Color(1, 1, 1) } });
   const mFinal = pass(FINAL, U);
@@ -90,7 +97,7 @@ export function createGfx(canvas) {
   const blit = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(qScene, qCam); };
 
   let grade = GRADES.title, w = 0, h = 0;
-  const FX0 = { warp: 0, bloom: 1, ca: 0, hue: 0, flash: 0, fade: 0, invert: 0, exposure: 1 };
+  const FX0 = { warp: 0, bloom: 1, ca: 0, hue: 0, flash: 0, fade: 0, invert: 0, sick: 0, exposure: 1 };
   const fx = { ...FX0 };
 
   function resize(force) {
@@ -135,7 +142,7 @@ export function createGfx(canvas) {
       U.time.value = time % 1000;
       U.exposure.value = grade.exposure * fx.exposure; U.sat.value = grade.sat; U.contrast.value = grade.contrast;
       U.bloom.value = grade.bloom * fx.bloom; U.ca.value = grade.ca + fx.ca; U.grain.value = grade.grain; U.vignette.value = grade.vignette;
-      U.hue.value = fx.hue + grade.hue * time; U.warp.value = fx.warp; U.flash.value = fx.flash; U.fade.value = fx.fade; U.invert.value = fx.invert;
+      U.hue.value = fx.hue + grade.hue * time; U.warp.value = fx.warp; U.flash.value = fx.flash; U.fade.value = fx.fade; U.invert.value = fx.invert; U.sick.value = fx.sick;
       U.shadow.value.fromArray(grade.shadow); U.high.value.fromArray(grade.high);
       blit(mFinal, null);
     },

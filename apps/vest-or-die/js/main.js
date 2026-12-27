@@ -89,7 +89,7 @@ async function playGame() {
       tutorialPaused = o.tutorial;
       const r = await ui.trade({ ...o, start() { tutorialPaused = false; o.start(); } }); clearInterval(id); stage.trading(false); stage.greed(0); audio.intensity(0.3); audio.music(back); return r;
     },
-    news: (n) => ui.news(n),
+    news: (n) => { ui.news(n); if (n.tone === 'bad') stage.react('bad'); },
     stats: (s) => { ui.stats(s); const d = s.delta || {}; if ((d.clout || 0) > 0 || (d.cash || 0) > 0) stage.react('good'); else if ((d.clout || 0) < 0 || (d.heat || 0) > 0) stage.react('bad'); },
     minigame: async (slot) => {
       const g = slots[slot]; if (!g) return null; const root = document.createElement('div'); root.className = 'minigame'; document.body.append(root);
