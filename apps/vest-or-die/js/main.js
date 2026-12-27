@@ -17,10 +17,12 @@ import { Book } from './sim/book.js';
 import { createState, START_CASH } from './sim/state.js';
 import { runAct } from './sim/story.js';
 import { ACT1, LINES } from './content/act1.js';
+import { pack, unpack } from './sim/save.js';
 import { slots } from './minigames/index.js';
 
 const params = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
-const store = { get: (k) => { try { return localStorage.getItem(`vod.${k}`); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(`vod.${k}`, v); } catch { /* private mode */ } } };
+const store = { get: (k) => { try { return localStorage.getItem(`vod.${k}`); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(`vod.${k}`, v); } catch { /* private mode */ } }, del: (k) => { try { localStorage.removeItem(`vod.${k}`); } catch { /* same */ } } };
+const easy = () => store.get('easy') === '1';      // "Take your time": slower belts, longer warnings
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const gfx = createGfx($('#gl')), mats = createMats(), assets = createAssets(mats), cast = createCast(assets, mats, gfx);
@@ -52,12 +54,13 @@ async function showTitle() {
   ui.loading(0.05, 'Inflating assets'); await assets.preload(TITLE_ASSETS, (p) => ui.loading(p, 'Inflating assets'));
   const title = createTitle(ctx); title.enter(); await gfx.compile(title.scene, title.camera); view = title; ui.loading(1);
   audio.music('title'); dbg.ready = true;
-  const choice = await new Promise((r) => { ctx.titleUI = ui.title({ market, hasSeenIntro: !!store.get('intro'), onStart: () => r('intro'), onSkipToGame: () => r('game') }); });
+  const run = unpack(store.get('run'), ACT1);
+  const choice = await new Promise((r) => { ctx.titleUI = ui.title({ market, hasSeenIntro: !!store.get('intro'), easy: easy(), onEasy: (on) => store.set('easy', on ? '1' : '0'), onCarry: run && (() => r('carry')), onStart: () => r('intro'), onSkipToGame: () => r('game') }); });
   await audio.unlock(); audio.sfx('slam'); ctx.titleUI.close();
   const first = choice === 'intro' ? makeDirector(0) : null; first?.d.prepare(0);
   await title.leave(); title.dispose(); view = null;
   if (first) await playIntro(first);
-  return playGame();
+  return playGame(choice === 'carry' ? run : null);
 }
 
 function makeDirector() {
@@ -71,18 +74,20 @@ async function playIntro({ d, bar }, from = 0, at = 0) {
   view = null; d.release(); ctx.director = null;
 }
 
-async function playGame() {
+/** run (optional): a saved one, from unpack(). */
+async function playGame(run = null) {
   dbg.view = 'game'; dbg.ready = false;
   if (!GAME_ASSETS.every(assets.has)) await assets.preload(GAME_ASSETS, (p) => ui.loading(Math.min(p, 0.99), 'Riding down to B7'));
   ui.loading(1); gfx.resetFx();
-  const seed = Number(params.get('seed')) || (Date.now() % 1e9), state = createState(seed), book = new Book(START_CASH); market = new Market(seed);
+  const seed = run?.seed ?? (Number(params.get('seed')) || (Date.now() % 1e9)), state = run?.state || createState(), book = run?.book || new Book(START_CASH); market = run?.market || new Market(seed);
+  const from = run?.beat || params.get('from');
   const stage = createStage(ctx); ui.bindMarket(market, book, state); audio.breath(0.03);
   let cue = 'office'; const setCue = (c) => { cue = c; audio.music(c); };
   const host = {
     scene: async (id, c) => { await stage.go(id); setCue(c || (id === 'boardroom' ? 'g-boardroom' : id === 'basement-eight' ? null : 'office')); },
     show: (o) => stage.show(o), wait: (s) => wait(s * 1000), sfx: (n) => audio.sfx(n), breath: (v) => audio.breath(v), music: (c) => setCue(c),
     note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l, i) => ui.tap(l, i),
-    kit: (k) => { dbg.kit = k; ui.bag.bind(k); }, give: (o) => ui.bag.give(o), place: (o) => ui.bag.place(o), search: () => ui.bag.search(),
+    kit: (k) => { dbg.kit = k; ui.bag.bind(k); }, give: (o) => ui.bag.give(o), place: (o) => ui.bag.place(o), search: () => ui.bag.search({ easy: easy() }), save: (beat) => store.set('run', pack({ beat, seed, state, market, book })),
     shop: (o) => ui.bag.shop(o, (id) => { const l = LINES.find((x) => x.id === id); audio.say(id, l.text); return l.text; }),
     actor: (id, o) => stage.actor(id, o), turn: (x) => stage.turn(x),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
@@ -98,13 +103,13 @@ async function playGame() {
     minigame: async (slot, opts = {}) => {
       const g = slots[slot]; if (!g) return null; ui.bag.allow(false); const root = document.createElement('div'); root.className = `minigame mg-${slot}`; document.body.append(root);
       const say = (id) => { const l = LINES.find((x) => x.id === id); return { ...l, v: audio.say(id, l.text) }; }, limit = g.seconds ? wait((g.seconds + 25) * 1000) : new Promise(() => {});
-      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, turn: stage.turn, ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); ui.bag.allow(true); }
+      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, turn: stage.turn, easy: easy(), ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); ui.bag.allow(true); }
     },
-    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); audio.breath(0); return ui.ending(c); },
+    ending: (c) => { store.del('run'); store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); audio.breath(0); return ui.ending(c); },
   };
   audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
-  view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;
-  const next = (await runAct(ACT1, { host, state, market, book, from: params.get('from') })).again;
+  view = stage; await stage.go(ACT1.beats.find((b) => b.id === from)?.scene || (state.flags.kevin === 'nights' ? 'elevator-last' : 'elevator-down')); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;
+  const next = (await runAct(ACT1, { host, state, market, book, from })).again;
   view = null; return next === 'replay' ? playGame() : showTitle();
 }
 

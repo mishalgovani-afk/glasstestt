@@ -16,18 +16,22 @@ export function soundButton(audio) {
 }
 
 export function createTitle(root, audio, state) {
-  return function title({ onStart, onSkipToGame, hasSeenIntro, market } = {}) {
+  return function title({ onStart, onSkipToGame, onCarry, onEasy, easy, hasSeenIntro, market } = {}) {
     const el = h('div', 'title');
-    const go = h('button', 'clockin', '<span class="in">CLOCK IN</span>');
-    const skip = h('button', 'punch', `<span class="in">${hasSeenIntro ? 'Straight to work' : 'Skip the propaganda'} ${icons.skip}</span>`);
+    // With a run to carry on, that's the big button, and clocking in starts again.
+    const go = h('button', 'clockin', `<span class="in">${onCarry ? 'CARRY ON' : 'CLOCK IN'}</span>`);
+    const skip = h('button', 'punch', `<span class="in">${onCarry ? 'Start again' : `${hasSeenIntro ? 'Straight to work' : 'Skip the propaganda'} ${icons.skip}`}</span>`);
     const fine = h('p', 'fine', esc(FINE[hasSeenIntro ? 1 + (Date.now() % 2) : 0]));
-    const mid = h('div', 'cta', [go, skip, fine]);
+    const slow = h('button', 'ease', '<span class="in"><i class="ebox" aria-hidden="true"></i><span>Take your time<small>Slower belts, longer warnings</small></span></span>');
+    slow.setAttribute('aria-pressed', String(!!easy));
+    slow.addEventListener('click', () => { const on = slow.getAttribute('aria-pressed') !== 'true'; slow.setAttribute('aria-pressed', String(on)); audio.sfx('click'); onEasy?.(on); });
+    const mid = h('div', 'cta', [go, skip, slow, fine]);
     const tape = h('div', 'tape', '<div class="run"></div>'); tape.setAttribute('aria-hidden', 'true');
     el.append(soundButton(audio), mid, tape); root.append(el);
     boil(squish(go, { r: 34, wob: 3 })); squish(skip, { r: 7, wob: 1.2, shine: false });
     let gone = false, t = 9, cells = [];
     const leave = (fn) => () => { if (gone) return; gone = true; audio.sfx('stamp'); fn?.(); };
-    go.addEventListener('click', leave(onStart)); skip.addEventListener('click', leave(onSkipToGame));
+    go.addEventListener('click', leave(onCarry || onStart)); skip.addEventListener('click', leave(onCarry ? onStart : onSkipToGame));
     const m = () => market || state.market, run = tape.firstChild;
     const syms = () => state.syms();
     const build = () => {

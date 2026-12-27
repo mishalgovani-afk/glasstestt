@@ -367,7 +367,7 @@ Only chapter two's float is fixed now: **$300**, against a bill of about $1,500.
 
 ## Saving
 
-- **During a chapter:** at the start of every scene, to `vod.run`: scene, seed, market state, book, stats, bag, tally, flags. The title offers **Carry on**. A phone call or a closed tab costs at most one scene.
+- **During a chapter:** at the start of every scene, to `vod.run`: scene, seed, market state, book, stats, bag, tally, flags. The title offers **Carry on**, and **Start again** in place of the skip. A phone call or a closed tab costs at most one scene.
 - **At the end:** `vod.chapter1`, now with `v: 2`: outcome, stats, bag, debt, flags. The old Door Nine save has no `v` and is ignored.
 - **Chapter two reads:** `won`, `kevin` (`nights`, `paid`, `lent`, `bought`), `short`, `debt`, `kin`, `told`, `recall`, `tin`, `cuff`, `letter`, `sandwich`, `voicemail`, `planted`, `glued`, the bag, and where the watch is.
 
@@ -1075,7 +1075,7 @@ An item: `{ id, name, tag, buy, sell, worn, small, hot, use, icon }`. *Small* (f
 
 **Tests to write.** Every path with $0 and an empty bag reaches the last lift. Every path with everything does too. Kevin says no swear word after `h_free`. The search takes exactly what the rule says. Informed trading at the limit gives +$90. The bill can always be settled or become debt. Lines stay at 27 words or fewer, labels at 6 words, hints at 13.
 
-**Easy mode and access.** *Take your time* in the title: belts 30% slower, search and nerve warnings doubled. Mouths can be tapped instead of swiped, and arrow keys work. Reduced motion as now.
+**Easy mode and access.** *Take your time* in the title: belts 30% slower, clock included; nerve warnings doubled; Brenda takes twice as long over each pocket, so there's longer to slide her the flask. It's remembered, and can be changed between visits. Mouths can be tapped instead of swiped, and arrow keys work. Reduced motion as now.
 
 **Is it done?** A stranger is sorting within two and a half minutes and grins at the first bell. They can tell you what they want and why Kevin wants it too. They've changed what's in their pockets at least four times. They got something for noticing the post. They remember one thing they did to Kevin.
 

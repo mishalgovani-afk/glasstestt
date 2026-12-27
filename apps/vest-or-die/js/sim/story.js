@@ -61,7 +61,7 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
     const cancel = []; let publicAt = Infinity;
     for (const e of val(events) || []) {
       if (e.public) publicAt = Math.min(publicAt, market.time + e.at);
-      market.after(e.at, () => market.shock(...e.shock));
+      market.later(e.at, ...e.shock);
       cancel.push(market.after(e.at, () => host.news(e.news)));
     }
     return { publicAt, quiet: () => cancel.forEach((off) => off()) };
@@ -192,6 +192,7 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
   }
 
   const first = Math.max(0, from ? act.beats.findIndex((b) => b.id === from) : 0);
+  s.floor = act.beats.slice(0, first + 1).filter((b) => b.floor).at(-1)?.floor;
   host.kit(kit); showStats();
   for (const beat of act.beats.slice(first)) {
     host.save(beat.id);

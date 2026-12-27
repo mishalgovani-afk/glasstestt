@@ -12,12 +12,12 @@ export const words = (text) => text.trim().split(/\s+/).length;
     pick(options, n, q, state, book)  tap(labels, state)  trade(book, market, q, window, t)  work(slot, opts)
     shop({ id, kit })  search({ kit })  place({ id, kit })
     tick:false freezes prices for the exhaustive walk; trade then runs once per window. */
-export async function play({ seed = 1, pick, trade, tick = true, choiceSeconds = 7, tutorialDelay = 0, cash = START_CASH, tap = () => 0, work = () => null, shop, search, place, from, setup }) {
-  const market = new Market(seed), book = new Book(cash), state = createState(); setup?.(state, book);
+export async function play({ seed = 1, pick, trade, tick = true, choiceSeconds = 7, tutorialDelay = 0, cash = START_CASH, tap = () => 0, work = () => null, shop, search, place, from, setup, run, onSave }) {
+  const market = run?.market || new Market(seed), book = run?.book || new Book(cash), state = run?.state || createState(); setup?.(state, book);
   const log = { said: [], scenes: [], options: [], picks: [], taps: [], news: [], cards: [], profits: [], saves: [], seconds: 0, end: null, book, market, state };
   const pass = (s) => { log.seconds += s; if (tick) market.step(s); };
   const host = {
-    kit(k) { log.kit = k; }, save(id) { log.saves.push(id); },
+    kit(k) { log.kit = k; }, save(id) { log.saves.push(id); onSave?.({ beat: id, seed, state, market, book }); },
     scene(id) { log.scenes.push(id); }, actor() {},
     wait(s) { pass(s); }, show() {}, sfx() {}, music() {}, give() {},
     note(t) { assert.equal(typeof t, 'string'); log.said.push(t); pass(words(t) / 4 + 0.8); },
@@ -43,7 +43,7 @@ export async function play({ seed = 1, pick, trade, tick = true, choiceSeconds =
     async minigame(slot, o) { const r = work(slot, o, state); pass(slot === 'sort' ? 60 : 20); return r; },
     async ending(e) { log.end = e; return 'replay'; },
   };
-  log.result = await runAct(ACT1, { host, state, market, book, rng: makeRng(seed), from });
+  log.result = await runAct(ACT1, { host, state, market, book, rng: makeRng(seed), from: run?.beat || from });
   return log;
 }
 export { ACT1, LINES };

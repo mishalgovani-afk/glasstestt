@@ -21,6 +21,17 @@ export class Book {
   /** What can still be put in play. */
   get left() { return this.limit === null ? this.cash : Math.max(0, Math.min(this.cash, this.limit - this.used)); }
 
+  /** What a saved run keeps. The log isn't needed: every trading window only reads its own. */
+  toJSON() { const { cash, positions, options, limit, used } = this; return { cash, positions, options, limit, used }; }
+  /** A book from toJSON(), following `market`, or null if it's no good. */
+  static from(d, market) {
+    const ok = (...a) => a.every((v) => Number.isFinite(v) && v >= 0), known = (sym) => market?.syms.includes(sym);
+    if (!d || !ok(d.cash, d.used) || !(d.limit === null || ok(d.limit)) || !d.positions || typeof d.positions !== 'object' || !Array.isArray(d.options)) return null;
+    if (!Object.entries(d.positions).every(([sym, p]) => known(sym) && ok(p?.qty, p?.cost))) return null;
+    if (!d.options.every((o) => known(o?.sym) && ['call', 'put'].includes(o.kind) && ok(o.id, o.stake, o.strike, o.leverage, o.bought, o.expires) && o.strike > 0)) return null;
+    const b = new Book(d.cash, market); Object.assign(b, { positions: d.positions, options: d.options, limit: d.limit, used: d.used, _id: Math.max(0, ...d.options.map((o) => o.id)) }); return b;
+  }
+
   /** Follow this market. Options settle themselves as it ticks. */
   attach(market) {
     if (this.market === market) return this;

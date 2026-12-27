@@ -136,9 +136,9 @@ export function createBagUI(root, audio, keys, talk) {
     const me = S, res = kit.bag.search(kit.state.heat); let flask = false;
     me.busy = true; me.sel = null; me.said = ''; me.hint = 'She licks her thumb.'; draw();
     if (kit.bag.holds('flask')) { const f = h('button', 'do go slide', `<span class="in">${itemIcon('flask')}Slide her the flask</span>`); f.addEventListener('click', () => { if (kit.spend('flask')) { flask = true; audio.sfx('zip'); f.remove(); } }); me.p.querySelector('.tagp').append(f); squish(f, { r: 13, wob: 1.6 }); }
-    await wait(800);
+    const slow = me.easy ? 2 : 1; await wait(800 * slow);
     for (let i = 0; i < res.pockets && !flask; i++) {
-      const c = me.p.querySelector(`[data-at="${i}"]`); c?.classList.add('looking'); audio.sfx('land', i * 2); await wait(1000); if (flask) break;
+      const c = me.p.querySelector(`[data-at="${i}"]`); c?.classList.add('looking'); audio.sfx('land', i * 2); await wait(1000 * slow); if (flask) break;
       if (res.found?.at === i) { c?.classList.add('caught'); audio.sfx('glass'); await wait(700); break; }
       c?.classList.remove('looking'); c?.classList.add('fine');
     }
@@ -155,6 +155,6 @@ export function createBagUI(root, audio, keys, talk) {
     give: ({ id, at }) => { audio.sfx('zip'); return open({ mode: 'give', title: 'Your bag', sel: typeof at === 'number' ? at : null, fresh: at }); },
     place: ({ id }) => { audio.sfx('zip'); return open({ mode: 'place', id, title: kit.bag.room() ? 'Where does it go?' : 'Something has to go', said: '' }); },
     async shop({ id }, say) { const s = SHOPS[id]; audio.sfx('ding'); await open({ mode: id === 'scrap' ? 'scrap' : 'shop', shop: id, title: s.title, done: s.leave, hint: id === 'scrap' ? `You're $${kit.due - kit.cash} short. Everything has a price, at midnight.` : id === 'coat' ? 'Tap a thing on the coat to see it. Tap one of yours, and she says what she’d pay.' : s.note, say }); changed = false; },
-    search: () => open({ mode: 'search', title: `She checks the first ${kit.searched > 1 ? kit.searched : 'one'}`, done: 'Ready', hint: 'Move things about. Take as long as you like. The shoe is never searched.' }),
+    search: ({ easy } = {}) => open({ easy, mode: 'search', title: `She checks the first ${kit.searched > 1 ? kit.searched : 'one'}`, done: 'Ready', hint: 'Move things about. Take as long as you like. The shoe is never searched.' }),
   };
 }

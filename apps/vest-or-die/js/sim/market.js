@@ -57,6 +57,29 @@ export class Market {
     this._timers.push(timer);
     return () => { const i = this._timers.indexOf(timer); if (i >= 0) this._timers.splice(i, 1); };
   }
+  /** A shock on its way: like after(), but it can be saved. */
+  later(seconds, ...shock) { this.after(seconds, () => this.shock(...shock)); this._timers.at(-1).shock = shock; }
+
+  /** What a saved run keeps. Timers that aren't shocks belong to a scene, and go with it. */
+  toJSON() {
+    const n = (v) => +v.toPrecision(7), s = {};
+    for (const [sym, { x, anchor, trend, shocks, recent, candles }] of Object.entries(this._s)) s[sym] = { x, anchor, trend, shocks, recent: recent.map(n), candles: candles.map((c) => [c.t, n(c.o), n(c.h), n(c.l), n(c.c)]) };
+    return { ticks: this._ticks, s, coming: this._timers.filter((t) => t.shock).map((t) => [t.at, ...t.shock]) };
+  }
+  /** A market from toJSON(), or null if it's no good. Prices carry on; what they do next is new. */
+  static from(d, seed = 1) {
+    const nums = (a, n) => Array.isArray(a) && (n === undefined ? a.length > 0 : a.length === n) && a.every(Number.isFinite);
+    if (!Number.isInteger(d?.ticks) || d.ticks < 0 || !Array.isArray(d.coming)) return null;
+    const m = new Market(seed + d.ticks); m._ticks = d.ticks; m.time = d.ticks * TICK; m._acc = 0;
+    for (const sym of SYMS) {
+      const k = d.s?.[sym];
+      if (!k || !nums([k.x, k.anchor, k.trend]) || !nums(k.recent) || !Array.isArray(k.shocks) || !k.shocks.every((q) => nums([q?.size, q?.i, q?.n])) || !Array.isArray(k.candles) || !k.candles.length || !k.candles.every((c) => nums(c, 5))) return null;
+      Object.assign(m._s[sym], { x: k.x, anchor: k.anchor, trend: k.trend, shocks: k.shocks, recent: k.recent, price: m._s[sym].open * Math.exp(k.x), candles: k.candles.map(([t, o, h, l, c]) => ({ t, o, h, l, c })) });
+    }
+    for (const [at, sym, ...how] of d.coming) { if (!SYMS.includes(sym) || !nums([at, ...how])) return null; m.later(at - m.time, sym, ...how); }
+    return m;
+  }
+
   /** fn(market) after every tick. Returns an unsubscribe function. */
   onTick(fn) { this._subs.add(fn); return () => this._subs.delete(fn); }
 
