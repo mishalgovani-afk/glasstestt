@@ -1,3 +1,6 @@
+> **Closed.** The story is settled in `story/FULL-GAME.md` and `story/CHAPTER-ONE.md`, and chapter one is built from it.
+> Don't redesign it from this brief, which is kept as a record.
+
 # Story brief: ChatGPT leads this
 
 The user played the slice. In their words:

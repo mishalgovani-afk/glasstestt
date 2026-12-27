@@ -30,12 +30,12 @@ runtime. `js/gfx/quality.js` measures frame time and scales resolution before an
 ## The slice being built now
 1. **Title screen.** The Tower at acid sunset, melting gold logo, live ticker.
 2. **Opening cinematic, 3:00.** Eight shots, real-time 3D, narrated, skippable.
-3. **First five minutes of play.** Basement B7 to your first promotion.
+3. **Chapter one, Door Nine.** Nine scenes, about twenty minutes: basement B7, the boardroom, and floor ten.
 
-**Chapter one is not the game.** The full game runs a few hours at least, and its end goal is to usurp Gorge as CEO.
-Saint, Shark, Ghost and Scapegoat are chapter one *outcomes*: how you start chapter two, never a game over. No outcome
-fires the player for good. Even the Scapegoat stays in the building, in basement eight. Finishing a chapter saves its
-outcome, stats and flags in the browser (`vod.chapter1`) for the next chapter to read.
+**Chapter one is not the game.** The full game runs a few hours at least (`story/FULL-GAME.md`), and its end goal is to
+usurp Gorge as CEO. Whom you name tonight, Brenda, Kevin or yourself, decides how chapter two starts. It is never a game
+over and no outcome fires the player. Finishing a chapter saves its outcome, stats and flags in the browser
+(`vod.chapter1`) for the next chapter to read.
 
 Not in the slice: everything after chapter one, cloud saves, multiplayer.
 
@@ -59,12 +59,15 @@ Not in the slice: everything after chapter one, cloud saves, multiplayer.
 | **Kevin** | The other intern. Talented, honest, doomed. |
 | **Dolores** | Runs the elevator. Thirty-one years. Quietly the best trader in the building. |
 | **HR-9000** | A smile on a monitor. |
-| **You** | First person. Never seen, frequently blamed. |
+| **Ann** | Off the line. Comes out of Door Nine holding her brother's boots. |
+| **The woman with the folder** | From legal, floor sixty. Never raises her voice. |
+| **The crowd** | Grey people walking out of the door. One instanced mesh. |
+| **You** | Daniel. First person. Never seen, frequently blamed. |
 
 ## Core loop
 `Meeting (pick an option) → the market reacts → trading window → next meeting, one floor closer to the sun`
 
-**Stats:** Cash buys an audit. Clout unlocks the buyout. Soul and Heat decide whether a rescue earns a clean record.
+**Stats:** Cash buys one thing in the last lift down: a voicemail or the printer's memory, never both. Clout, Soul and Heat are saved for later chapters.
 
 **Trading:** prices pause for the first tutorial, then keep moving during meetings. Four tickers. Buy and sell shares, or buy a 15-second CALL or PUT for leverage.
 
@@ -75,23 +78,24 @@ Not in the slice: everything after chapter one, cloud saves, multiplayer.
 | NAPP | Nappr | Sleep as a service. Hype. |
 | DOOM | Doomscroll Media | Rises when things go wrong. |
 
-## Chapter one: they want a body
+## Chapter one: Door Nine
 
-Adult-rated. Gritty, dirty, sad: a bad trip with a payroll. The jokes are gallows jokes. **Nobody helps you for free, and
-decency costs.** Clean corporate language belongs only to HR-9000, which makes it worse.
+**The story is `story/CHAPTER-ONE.md`, as written. If anything here disagrees with it, that file wins.**
 
-Last Tuesday Gorge sacked 9,000 Breathe+ workers and killed their badges mid-shift. The badges open the doors. They are
-still inside, running out of air, tapping on the pipes. 412 are already dead. The board holds an inquiry tonight and wants a body.
+Adult-rated. Gritty, dirty, sad: a bad trip with a payroll. The jokes are gallows jokes. Nobody explains a clue: not the
+safety note, not "You're not him", not page 1 of 2, and not that Kevin has stopped swearing.
 
-- **Brenda** signed the order. She is friendly because she is fattening you up: your contract makes you Head of Safety, backdated.
-- **Dolores** bet against Gorge on Monday, before the sackings. She knew about those, not the doors. Her husband was
-  inside. She helps you because she needs somebody other than Kevin to take the fall, and later because she wants Gorge dead.
-- **Kevin** wants one switch flipped to let his father out. He is never rewarded. Every outcome costs him.
-- **Gorge** started in the same basement and killed the last man in the chair. That is the long game: do it to him.
+You came in to find Eddie. Your first night's work is a form for a door that has been shut since Tuesday, and there are people behind it.
 
-Get the doors open, sell the survivors their own grave, or triple the price and let the tapping stop. Then give the board
-Brenda, Kevin or yourself. Brenda says he told her to. She has a little girl. There is no clean winner.
-Saint, Shark, Ghost and Scapegoat all wake up in chapter two worse off than they look.
+- **Nine scenes:** lift down, Brenda, Kevin at Door Nine, the printer, HR-9000, Gorge's lift with the coffee, the door
+  opening, the boardroom, the last lift. It ends on "You haven't got the desk for that floor."
+- **Seven choices:** how you sign, who asks for the door, what you do with the page, whose name shut it, what you watch,
+  what you buy, whom you name. The boardroom's options depend on what you signed, bought, kept or shredded.
+- **Money:** $70 to start. Air goes *up* on "412 voluntary departures"; air and OmniGorge fall when the living walk out.
+  $125 buys one thing, and only reading the trades (or selling your signature and shredding the page) gets you there.
+  Being broke never blocks the story.
+- **Pace:** no timers on choices, no narrator during play. Boxed text is what you do and see.
+- **Later:** effects marked "Later" in the story file are flags in `vod.chapter1`. Nothing reads them yet.
 
 ## Who builds what
 **Claude:** engine, simulation, UI, audio, puppets, Blender sets, title screen, shots 1, 2, 3, 4 and 6.

@@ -60,7 +60,13 @@ and pays out Clout from the score. With nothing registered the story carries on.
 `runAct(act, { host, state, market, book, rng })` awaits these. UI implements the DOM ones, `main.js` the 3D ones.
 ```js
 host.scene(id)                       // 'elevator-down' | 'basement' | 'printer' | 'hr' | 'elevator-gorge' | 'trading-floor' | 'boardroom'
-host.actor(id | null, { mood })      // 'dolores' | 'brenda' | 'kevin' | 'gorge' | 'hr9000'
+                                     // | 'door-nine' | 'basement-eight' | 'elevator-last'
+host.show({ door, drum, crowd, inside })   // moves the parts of door-nine
+host.wait(s); host.sfx(name); host.music(cue)
+await host.note(text)                // boxed text: what you do and see. Waits for a tap
+await host.card({ kind, title, lines, foot })   // 'phone' | 'paper' | 'hand'
+await host.tap(label)                // one thing to do
+host.actor(id | null, { mood })      // 'dolores' | 'brenda' | 'kevin' | 'gorge' | 'hr9000' | 'ann' | 'folder'
 await host.say({ id, who, text, mood })                       // id doubles as the voice file: assets/vo/<id>.mp3
 await host.choose({ prompt, seconds, options: [{ id, label, hint, locked }] })  // -> option id; on timeout -> 'timeout'
 await host.trade({ seconds, title, goal, focus, tutorial, start })   // opens the phone; resolves when time is up or player leaves
