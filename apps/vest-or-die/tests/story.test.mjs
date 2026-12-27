@@ -73,6 +73,8 @@ test('every open path and timeout finishes, every line plays, and the act takes 
       });
       assert.deepEqual(log.steps, ['sign', 'improve', 'leak', 'AIRR', 'beforePitch', 'deck', 'GORG', 'brenda']);
       assert.ok(ACT1.endings[log.end.id]);
+      assert.ok(log.stats.some(s => s.floor === '33'));
+      assert.equal(log.stats.at(-1).floor, 'PH');
       assert.equal(log.end.choices.length, CHOICES.length);
       const pitch = path[3] === 'timeout' ? 'air' : path[3];
       assert.match(log.end.verdict, crew[pitch], path.join(' '));

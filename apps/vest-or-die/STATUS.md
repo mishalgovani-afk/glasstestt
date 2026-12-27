@@ -33,4 +33,4 @@ See `CODEX-TASKS.md`.
 - 2026-12-27 Codex completed shots 5, 7 and 8, the shared boardroom and Coffee Run before the pitch. Checked 390×844 and 1280×720.
 - 2026-12-27 Claude: merged ChatGPT's #2. All eight shots, all sets and act one play through. Preview packer: `src/preview/pack.mjs`.
 - 2026-12-27 Claude: the user finds the story loose and the pacing frantic. Story handed to ChatGPT, see `STORY-BRIEF.md`. Fixed the PANIC+ sign, the early melt in shot 4 and the sideways ending card.
-- 2026-12-27 Codex rebuilt Act 1 around the lockout. The trade host calls start when the tutorial ends, main pauses market ticks during instruction, audio reports recorded clips, and scene changes finish before dialogue.
+- 2026-12-27 Codex rebuilt Act 1 around the lockout. The trade host calls start when the tutorial ends, main pauses market ticks during instruction, audio reports recorded clips, and scene changes finish before dialogue. Stats pass floor separately from job rank for the closing bell and penthouse.

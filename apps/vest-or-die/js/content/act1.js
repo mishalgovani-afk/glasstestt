@@ -209,12 +209,12 @@ export const ACT1 = {
       timeout: { ...defaultHike, say: ['g16', 'g13'], recap: 'Let Gorge set the price' },
     },
     {
-      id: 'bell', scene: 'trading-floor',
+      id: 'bell', scene: 'trading-floor', floor: '33',
       say: [s => ({ deck: 'shift_payroll', air: 'shift_hike', coop: 'shift_buyout' })[s.flags.pitch], 'shift_cashout'],
       trade: closingBell,
     },
     {
-      id: 'inquiry', scene: 'boardroom', cashOut: true,
+      id: 'inquiry', scene: 'boardroom', floor: 'PH', cashOut: true,
       say: [s => ({ deck: 'shift_back', air: 'shift_dry', coop: 'shift_owners' })[s.flags.pitch],
         s => ({ deck: 'shift_loss', air: 'shift_fine', coop: 'shift_deed' })[s.flags.pitch],
         'f02', s => thief(s) ? 'f03' : partner(s) ? 'f04' : 'shift_alone'],

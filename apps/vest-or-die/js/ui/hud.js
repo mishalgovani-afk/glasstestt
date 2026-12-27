@@ -51,7 +51,7 @@ export function createHud(root) {
   return {
     el, setCash, setNet,
     show(on = true) { el.hidden = !on; },
-    stats({ cash: c, net, clout, soul, heat, rank, delta } = {}) {
+    stats({ cash: c, net, clout, soul, heat, rank, floor: location, delta } = {}) {
       el.hidden = false;
       const d = delta && typeof delta === 'object' ? delta : {};
       if (c != null) {
@@ -69,7 +69,8 @@ export function createHud(root) {
         g.el.classList.toggle('low', k === 'soul' && f < 0.25);
         if (diff) { pop(g.el, `${diff > 0 ? '+' : '−'}${Math.abs(diff)}`, k === 'heat' ? diff < 0 : diff > 0); bump(g.el, diff > 0 ? 'up' : 'dn'); }
       }
-      const name = rank; if (rank != null && !/^(PH|[BG]?\d+)$/i.test(rank)) rank = /intern/i.test(rank) ? 'B7' : '2';
+      const name = rank; if (location) rank = location;
+      else if (rank != null && !/^(PH|[BG]?\d+)$/i.test(rank)) rank = /intern/i.test(rank) ? 'B7' : '2';
       if (rank != null && String(rank) !== floor) {
         const fl = lift.querySelector('.fl'), n = h('span', 'now', esc(rank)), o = fl.firstChild;
         const num = (r) => { const m = /(-?\d+)/.exec(r); return m ? (/^B/i.test(r) ? -m[1] : +m[1]) : 99; };

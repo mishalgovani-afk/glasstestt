@@ -13,7 +13,7 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   const val = (v) => (typeof v === 'function' ? v(s) : v);
   let onStage;                                        // 'who:mood' currently shown
 
-  const showStats = (delta = {}) => host.stats({ cash: book.cash, net: s.net(), clout: state.clout, soul: state.soul, heat: state.heat, rank: state.rank, delta });
+  const showStats = (delta = {}) => host.stats({ cash: book.cash, net: s.net(), clout: state.clout, soul: state.soul, heat: state.heat, rank: state.rank, floor: s.floor, delta });
   const actor = async (who, mood = 'neutral') => {
     const key = who && `${who}:${mood}`;
     if (key === onStage) return;
@@ -83,6 +83,7 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   showStats();
   for (const beat of act.beats.slice(first)) {
     if (beat.scene) { await host.scene(beat.scene); onStage = undefined; }
+    if (beat.floor) { s.floor = beat.floor; showStats(); }
     if (beat.cashOut) { book.closeAll(); showStats(); }
     if (beat.actor !== undefined) { onStage = undefined; await actor(beat.actor); }
     if (beat.minigame) {
