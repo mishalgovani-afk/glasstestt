@@ -16,7 +16,7 @@ import { Market } from './sim/market.js';
 import { Book } from './sim/book.js';
 import { createState } from './sim/state.js';
 import { runAct } from './sim/story.js';
-import { ACT1 } from './content/act1.js';
+import { ACT1, LINES } from './content/act1.js';
 import { slots } from './minigames/index.js';
 
 const params = new URLSearchParams(location.search), $ = (s) => document.querySelector(s);
@@ -96,6 +96,7 @@ async function playGame() {
     },
     ending: (c) => { setCue('ending'); return ui.ending(c); },
   };
+  audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
   view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;
   const next = await runAct(ACT1, { host, state, market, book });
   view = null; return next === 'replay' ? playGame() : showTitle();

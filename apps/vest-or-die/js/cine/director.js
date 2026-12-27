@@ -13,6 +13,7 @@ export function createDirector({ ctx, shots, audio, bar }) {
   const prepare = (n) => {
     if (!shots[n]) return null;
     if (!built.has(n)) built.set(n, (async () => {
+      audio?.preload?.((SCRIPT[shots[n].id] || []).map((l) => l.id));
       await assets.preload(shots[n].assets || []);
       if (over) return null;
       const s = shots[n].build(ctx); s.update(0, 0); await gfx.compile(s.scene, s.camera); return s;

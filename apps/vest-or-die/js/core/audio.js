@@ -117,7 +117,7 @@ const DRAW = {
   applause() { const o = buf(2.6); for (let i = 0; i < 230; i++) { const at = (rnd() + 1) * 1.22; hiss(o, { at, d: 0.03, g: 0.5 * Math.min(1, at * 4 + 0.2, (2.55 - at) * 1.2), cut: 1000 + 900 * (rnd() + 1), q: 1.4 }); } for (const at of [0.4, 1.1]) tone(o, { at, f: (t) => 1300 + 1500 * arc(Math.min(1, t / 0.5)), d: 0.5, g: 0.18, curve: 'flat', a: 0.04 }); return o; },
 };
 const A_NOTE = { slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
-const SFX = { coin: 0.4, stamp: 0.75, click: 0.3, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.3, melt: 0.55, applause: 0.5 };
+const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5 };
 
 /* ------------------------------------------------------------------ notes */
 

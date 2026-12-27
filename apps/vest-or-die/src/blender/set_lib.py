@@ -424,10 +424,16 @@ class Kit:
     # ---- realise
     def build(s):
         nodes = {}
-        for p in s.parts: nodes.setdefault(p['node'], []).append(p)
+        s.groups = ['baked']   # 'baked:doorL' = same atlas, own node after the bake
+        for p in s.parts:
+            nd, _, g = p['node'].partition(':'); p['g'] = 0
+            if g:
+                if g not in s.groups: s.groups.append(g)
+                p['g'] = s.groups.index(g)
+            nodes.setdefault(nd, []).append(p)
         objs = {}
         for name, ps in nodes.items():
-            me = bpy.data.meshes.new(name); V, F, mi, sm, pc, pw, rn, uv = [], [], [], [], [], [], [], []
+            me = bpy.data.meshes.new(name); V, F, mi, sm, pc, pw, rn, uv, gr = [], [], [], [], [], [], [], [], []
             mats = []; o0 = 0
             for p in ps:
                 if p['mat'] not in mats: mats.append(p['mat'])
@@ -435,7 +441,7 @@ class Kit:
                 if s.warp and p['warp']: W = np.array([s.warp(*w) for w in W])
                 V.append(W); pc.append(p['V']); pw.append(p['W']); rn += [p['rnd']] * len(W)
                 F += [tuple(i + o0 for i in f) for f in p['F']]
-                mi += [mats.index(p['mat'])] * len(p['F']); sm += [p['smooth']] * len(p['F'])
+                mi += [mats.index(p['mat'])] * len(p['F']); sm += [p['smooth']] * len(p['F']); gr += [p['g']] * len(p['F'])
                 uv += p['uv'] if p['uv'] else [(0, 0)] * len(W)
                 o0 += len(W)
             V = np.concatenate(V)
@@ -446,6 +452,7 @@ class Kit:
             for nme, arr in (('pc', pc), ('pw', pw)):
                 me.attributes.new(nme, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.concatenate(arr).astype('f').ravel())
             me.attributes.new('rnd', 'FLOAT', 'POINT').data.foreach_set('value', np.array(rn, 'f'))
+            if name == 'baked': me.attributes.new('grp', 'INT', 'FACE').data.foreach_set('value', np.array(gr, 'i'))
             if any(p['uv'] for p in ps):
                 l = me.uv_layers.new(name='UVMap'); idx = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', idx)
                 l.data.foreach_set('uv', np.array(uv, 'f')[idx].ravel())
@@ -694,22 +701,50 @@ def bake(o, name, size, spp, exposure=1., quality=82):
     print('BAKED', name, size, 'q', q, os.path.getsize(f'{OUT}/{name}.webp'), 'fill %.2f' % mask.mean())
 
 
-def export(objs, name, dead=None, keep_normals=()):
+def split(objs, k):
+    """Pull the grouped faces out of 'baked' into their own nodes, with their pivots."""
+    src = objs['baked']
+    for gi in range(len(k.groups) - 1, -1, -1):
+        g = k.groups[gi]; me = src.data if gi == 0 else src.data.copy(); bm = bmesh.new(); bm.from_mesh(me); l = bm.faces.layers.int['grp']
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[l] != gi], context='FACES')
+        if gi:
+            pv = Vector(k.pivots.get(g, (0, 0, 0)))
+            for v in bm.verts: v.co -= pv
+        bm.to_mesh(me); bm.free()
+        if gi: o = bpy.data.objects.new(g, me); o.location = pv; o['baked'] = 1; o['pivot'] = 1; bpy.context.collection.objects.link(o); objs[g] = o
+
+
+def mirror(objs, names, plane_y):
+    """Instances flipped behind a looking glass; they share mesh and texture, so they cost no download."""
+    for n in names:
+        if n not in objs: continue
+        o = objs[n]; c = bpy.data.objects.new('mirror_' + n, o.data); c.scale = (1, -1, 1); c.location = (o.location.x, 2 * plane_y - o.location.y, o.location.z)
+        if o.get('baked'): c['baked'] = 1
+        if 'lamp_color' in o: c['lamp_color'] = o['lamp_color']
+        bpy.context.collection.objects.link(c); objs['mirror_' + n] = c
+
+
+def export(objs, name, dead=None, k=None, post=None):
     if dead is not None and dead.any():
         o = objs['baked']; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
         bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(dead)[0]], context='FACES'); bm.to_mesh(o.data); bm.free()
+    if k: split(objs, k)
+    if post: post(objs)
+    if k:
+        for n in k.pivots:
+            if n in objs: objs[n]['pivot'] = 1
     bpy.ops.object.select_all(action='DESELECT')
     bk = bpy.data.materials.get('baked') or bpy.data.materials.new('baked'); lampm = extra('lamp')
     for n, o in objs.items():
         o.hide_render = False; o.select_set(True)
         if o.type != 'MESH': continue
         me = o.data
-        for a in ('pc', 'pw', 'rnd'):
+        for a in ('pc', 'pw', 'rnd', 'grp'):
             if a in me.attributes: me.attributes.remove(me.attributes[a])
-        if n == 'baked' or o.get('baked'):
+        if n in ('baked', 'mirror_baked') or o.get('baked'):
             me.materials.clear(); me.materials.append(bk)
             me.polygons.foreach_set('material_index', np.zeros(len(me.polygons), 'i'))
-        elif n.startswith('lamp_'):
+        elif n.startswith(('lamp_', 'mirror_lamp')):
             me.materials.clear(); me.materials.append(lampm)
     raw = f'{OUT}/{name}.raw.glb'
     bpy.ops.export_scene.gltf(filepath=raw, export_format='GLB', use_selection=True, export_yup=True, export_animations=False,

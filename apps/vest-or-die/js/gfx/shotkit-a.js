@@ -123,3 +123,14 @@ export function word(x, text, cx, cy, max, size, fill, stroke, lw = 0) {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `900 ${size}px "Arial Black", Impact, sans-serif`; const k = Math.min(1, max / x.measureText(text).width); x.font = `900 ${size * k}px "Arial Black", Impact, sans-serif`;
   if (stroke) { x.lineJoin = 'round'; x.lineWidth = lw || size * 0.16; x.strokeStyle = stroke; x.strokeText(text, cx, cy); } x.fillStyle = fill; x.fillText(text, cx, cy);
 }
+
+/** A copy of a shared material with rows of small lit windows on its upright faces: instant building. */
+export function windowed(src, { cell = [1, 1.3], lit = 0.55, col = '#ffc24a', alt = '#b8ff3a', glow = 2, from = -1e3, to = 1e3, seed = '0.', key = '' } = {}) {
+  const m = src.clone(), base = src.onBeforeCompile; m.userData = {}; const c = new THREE.Color(col), a = new THREE.Color(alt), f = (n) => n.toFixed(3);
+  m.onBeforeCompile = (s, r) => { base.call(src, s, r);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP, wN; varying float wS;').replace('#include <begin_vertex>', `#include <begin_vertex>\nwP = position; wN = normal; wS = ${seed};`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wP, wN; varying float wS;').replace('#include <opaque_fragment>', `{ vec3 an = abs(normalize(wN)); vec2 wu = (an.x > an.z ? wP.zy : wP.xy) / vec2(${f(cell[0])}, ${f(cell[1])}); vec2 wc = floor(wu), wf = fract(wu);
+      float h = fract(sin(dot(wc + wS, vec2(12.9898, 78.233))) * 43758.5), w = step(.24, wf.x) * step(wf.x, .76) * step(.2, wf.y) * step(wf.y, .72) * step(an.y, .45) * step(${f(from)}, wP.y) * step(wP.y, ${f(to)});
+      float fade = 1. - smoothstep(.25, .7, fwidth(wu.y)); outgoingLight = mix(outgoingLight, h < ${f(lit)} ? mix(vec3(${c.r},${c.g},${c.b}), vec3(${a.r},${a.g},${a.b}), step(${f(lit * 0.86)}, h)) * ${f(glow)} : outgoingLight * .22, w * mix(.35, 1., fade)); }\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => `win${src.customProgramCacheKey?.() || src.name}${key}${cell}${lit}${col}${alt}${glow}${from}${to}${seed}`; return m;
+}

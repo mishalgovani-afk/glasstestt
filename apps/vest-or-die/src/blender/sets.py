@@ -22,6 +22,6 @@ else:
     else:
         dead = L.atlas(objs['baked'], mod.EYES, size, mod.ROOM)
         L.bake(objs['baked'], out, size, spp, getattr(mod, 'EXPOSURE', 1.))
-        L.export(objs, out, dead)
+        L.export(objs, out, dead, k, getattr(mod, 'post', None))
         if size >= 2048: L.publish(out)
 print('DONE %.0fs' % (time.time() - t0))

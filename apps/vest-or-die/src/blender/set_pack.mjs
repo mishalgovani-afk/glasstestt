@@ -19,6 +19,10 @@ for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) 
   if (['gold', 'chrome', 'glass', 'plastic', 'rubber', 'lamp', 'cloth'].includes(mat) && !['windows', 'belt'].includes(m.getName())) p.setAttribute('TEXCOORD_0', null);
   tris += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
 }
+// quantizing moves its offset into the node, which would spoil pivots: animated nodes keep the name, the mesh goes in a child
+for (const n of doc.getRoot().listNodes()) if (n.getExtras().pivot && n.getMesh()) {
+  n.addChild(doc.createNode(n.getName() + '_mesh').setMesh(n.getMesh())); n.setMesh(null);
+}
 await doc.transform(weld(), prune({ keepLeaves: true, keepAttributes: true, keepExtras: true }),
   reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeColor: 8 }));
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

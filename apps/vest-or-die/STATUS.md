@@ -5,8 +5,8 @@
 | Engine, renderer, title screen | `js/core/`, `js/gfx/`, `js/stage.js`, `js/title3d.js` | Claude | Works |
 | Market, trading, story | `js/sim/`, `js/content/` | Claude | Done, 19 tests |
 | UI | `js/ui/`, `styles.css` | Claude | Done |
-| Voice, music | `src/voice/`, `js/core/audio.js` | Claude | Works, polishing |
-| Puppets | `assets/char-*` | Claude | Gorge, Kevin done; Brenda, Dolores, HR-9000 coming (a stand-in shows until then) |
+| Voice, music | `src/voice/`, `js/core/audio.js` | Claude | Done, 115 lines recorded |
+| Puppets | `assets/char-*` | Claude | All five in |
 | Blender sets, tower, logo | `assets/set-*`, `tower`, `logo` | Claude | Logo done; basement, elevator, tower, factory coming |
 | Shot 1 | `s01-coin.js` | Claude | Done |
 | Shots 2, 3, 4, 6 | `s02`, `s03`, `s04`, `s06` | Claude | Building |
