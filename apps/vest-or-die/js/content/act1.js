@@ -329,9 +329,9 @@ export const ACT1 = {
       on(null), { cashOut: true }, wait(1),
       note('Eleven fifty. The trading day has closed. Your phone has a special offer. It swears it ends at midnight, when the printer wipes its memory.'),
       { choose: { id: 'bought', prompt: 'One thing, before midnight.', options: [
-        { id: 'eddie', label: 'Eddie’s next words', hint: '$125.', open: (s) => s.book.cash >= 125, lockedHint: (s) => `$125. You have $${Math.floor(s.book.cash)}.`, cash: -125, flags: { bought: 'eddie' }, recap: 'Paid $125 to hear Eddie', play: [
+        { id: 'eddie', label: 'Eddie’s next words', hint: '$125.', open: (s) => Math.round(s.book.cash) >= 125, lockedHint: (s) => `$125. You have $${Math.round(s.book.cash)}.`, cash: -125, flags: { bought: 'eddie' }, recap: 'Paid $125 to hear Eddie', play: [
           phone('EDDIE', 'Voicemail. Tuesday.', '5 min 09 sec left'), off('e_eaten'), wait(1.4), note("It's the kindest voice you've heard all night, and it's asking about your tea.")] },
-        { id: 'printer', label: 'The printer’s memory', hint: '$125. The order to shut the door.', open: (s) => s.book.cash >= 125, lockedHint: (s) => `$125. You have $${Math.floor(s.book.cash)}.`, cash: -125, flags: { bought: 'printer' }, recap: 'Paid $125 for the order', play: [
+        { id: 'printer', label: 'The printer’s memory', hint: '$125. The order to shut the door.', open: (s) => Math.round(s.book.cash) >= 125, lockedHint: (s) => `$125. You have $${Math.round(s.book.cash)}.`, cash: -125, flags: { bought: 'printer' }, recap: 'Paid $125 for the order', play: [
           paper('SHUT DOOR NINE', ['Tuesday, 14.06', "Sent from: Brenda's desk"], 'Page 1 of 2. Page 2 is not kept on this machine.')] },
         { id: 'none', label: 'Neither', hint: 'Keep what you have.', flags: { bought: 'none' }, recap: 'Bought nothing' },
       ] } },
