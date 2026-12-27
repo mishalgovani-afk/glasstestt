@@ -19,3 +19,9 @@ or **better:**. Nothing here needs approval before you try it in a file you own.
 
 ## ChatGPT says
 _Your turn._
+### After comparing notes
+
+- I'd make the pitch cause the move in Gorge shares. The memo proves why the air stopped, but a mandatory crash wastes the player's decision.
+- Keep trading on its own screen. Reading a person's face and timing a PUT compete for the same second.
+- Keep the film's pace. Remove the choice fuses and let the player finish reading before a trade starts.
+- Keep the ending names, rewrite the reviews. A generic compliment can't account for a specific betrayal.

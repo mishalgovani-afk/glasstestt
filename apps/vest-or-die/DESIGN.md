@@ -71,26 +71,33 @@ interest in you).
 | NAPP | Nappr | Sleep as a service. Hype. |
 | DOOM | Doomscroll Media | Rises when things go wrong. |
 
-## The five minutes
-| Time | Beat | Choice | What it changes |
-|---|---|---|---|
-| 0:00 | Elevator down, Dolores | Take the tip, refuse it, ask about her | Tip on NAPP; Dolores as an ally |
-| 0:35 | Brenda's contract | Sign blind, read it, haggle | Clout, Soul, or the **loophole** |
-| 1:05 | **Trade 1** | Learn to buy and sell on Nappr's hype | First money |
-| 1:40 | Kevin's deck | Steal it, improve it, sabotage it | Kevin as victim, ally or enemy |
-| 2:10 | The memo on the printer | Pocket, leak, shred | Whether you know AIRR is about to fall; Heat |
-| 2:35 | **Trade 2** | PUT the crash, if you dared | Big money, big Heat |
-| 3:10 | HR-9000 | Lie, confess, flatter | Heat and Soul |
-| 3:30 | Elevator with Gorge | Pitch, using whatever you collected | Clout; GORG lurches |
-| 4:00 | **Trade 3: flash crash** | Buy the dip or ride it down | Everything |
-| 4:35 | Who takes the blame? | Kevin, Brenda, the algorithm, you | Which ending |
-| 5:00 | Promotion and performance review | | Cliffhanger |
+## The five minutes — Who gets a key?
 
-Four endings in the slice: **Shark, Saint, Ghost, Scapegoat**.
+Get the one paid job upstairs. Dolores runs the lift. Her son Kevin is the other intern.
+The last manager took the fall for Gorge's layoffs, leaving a vacancy and nine thousand locked badges.
+Brenda offers a contract. Sign fast for influence, negotiate a $40 advance toward an audit,
+or read clause 309 and discover that only a manager can accept liability.
+
+Kevin's mum used to work a second shift opening Breathe+ valves. Slide nine puts the dismissed
+crew back on shift before the reserve tanks run dry. Share credit and Kevin will testify,
+steal it for Clout and he'll keep the original, or leave his name alone and let him keep the credit.
+The printer gives you Brenda's signed order to lock out the crew. Publish it and AIRR falls now,
+keep it and trade ahead of the bulletin under HR surveillance, or shred it to sustain the cover story.
+A $125 independent audit can recover the order or get tainted evidence admitted.
+
+Gorge only sees whoever carries his coffee. Keep the latte full to earn Clout.
+Sell him the recall, triple the price, or spend influence on a worker takeover.
+GORG sells off on payroll costs, rises then tanks on empty pipes, or loses a division and its liabilities.
+Dolores explains the move before you trade. Afterward she reports whose badge works.
+
+At the inquiry, name Brenda with admissible proof, frame Kevin, take responsibility, or buy the audit.
+Kevin can defend a partner or expose a thief. A clean rescue can earn Saint, a profitable betrayal
+Shark, a procedural escape Ghost, and an exposed lie or an unprotected confession Scapegoat.
+The review names the outcome for the crew. Decisions wait for a tap. Only the two markets and coffee run use clocks.
 
 ## Who builds what
-**Claude:** engine, simulation, story, UI, audio, puppets, Blender sets, title screen, shots 1, 2, 3, 4 and 6.
-**ChatGPT:** shots 5, 7 and 8 from scratch, the penthouse boardroom (seen in shot 5 *and* the end of the game), the
+**Claude:** engine, simulation, UI, audio, puppets, Blender sets, title screen, shots 1, 2, 3, 4 and 6.
+**ChatGPT:** story, shots 5, 7 and 8 from scratch, the penthouse boardroom (seen in shot 5 *and* the end of the game), the
 minigame, all generated art, every colour grade, then a polish pass on Claude's shots.
 Ideas go both ways in `FRESH-EYES.md`.
 
