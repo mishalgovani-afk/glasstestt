@@ -55,3 +55,42 @@ and pays out Clout from the score. With nothing registered the story carries on.
 - `Market(seed)`: `.step(dt)`, `.price(sym)`, `.shock(sym, pct, seconds)`, `.history(sym)`.
 - `Book(cash)`: `.buy(sym, $)`, `.sell(sym, fraction)`, `.option(sym, 'call'|'put', $)`, `.net(market)`.
 - `story.js` runs the beats in `js/content/act1.js`.
+
+### Story to screen: the `host`
+`runAct(act, { host, state, market, book, rng })` awaits these. UI implements the DOM ones, `main.js` the 3D ones.
+```js
+host.scene(id)                       // 'elevator-down' | 'basement' | 'printer' | 'hr' | 'elevator-gorge' | 'trading-floor' | 'boardroom'
+host.actor(id | null, { mood })      // 'dolores' | 'brenda' | 'kevin' | 'gorge' | 'hr9000'
+await host.say({ id, who, text, mood })                       // id doubles as the voice file: assets/vo/<id>.mp3
+await host.choose({ prompt, seconds, options: [{ id, label, hint, locked }] })  // -> option id; on timeout -> 'timeout'
+await host.trade({ seconds, title, goal, focus, tutorial })   // opens the phone; resolves when time is up or player leaves
+host.news({ sym, text, tone })       // tone: 'good' | 'bad' | 'weird'
+host.stats({ cash, clout, soul, heat, rank, delta })          // delta: what just changed, for the pop animation
+await host.minigame(slot)            // -> 0..1 or null when none registered
+await host.ending({ id, title, verdict, stats, choices })     // -> 'replay' | 'title'
+```
+Moods: `neutral smug angry happy scared sad shock`.
+
+## Audio: `js/core/audio.js` exports `audio`
+```js
+await audio.unlock()          // call in a tap handler
+audio.music(cue)              // 'title' | 'void' | 'ad' | 'factory' | 'boardroom' | 'coaster' | 'descent' | 'office' | 'trade' | 'crash' | 'ending' | null
+audio.intensity(0..1)         // opens the acid filter; follows the market while trading
+audio.sfx(name)               // 'coin' 'stamp' 'click' 'choose' 'buy' 'sell' 'win' 'lose' 'news' 'ding' 'bite' 'scream' 'slam' 'whoosh' 'tick' 'melt' 'applause'
+const v = audio.say(id)       // -> { duration, done: Promise, level(): 0..1 }  missing file -> silent, duration guessed
+audio.stopVoice(); audio.mute(bool); audio.muted
+```
+
+## 3D files: `assets/*.glb` (metres, +Y up, characters face +Z, origin on the floor; quantized + meshopt)
+**Characters** `char-gorge char-brenda char-kevin char-dolores`: nodes `body`, `head` (origin at the neck), and under
+`head`: `eyeL eyeR` (origin at eye centre, iris faces +Z), `lidL lidR` (origin at eye centre; rotate X 0 = open,
+1.2 = shut), optional `hair`, `teeth`, `props`. `handL handR` have their origin at the wrist. The `head` face mesh has
+morph targets `jawOpen smile frown browUp browDown squint`. `COLOR_0` = albedo with ambient occlusion baked in.
+`char-hr9000`: nodes `body`, `head`, `screen` (UV 0..1, drawn at runtime).
+
+**Sets** `set-elevator set-basement set-boardroom set-factory`: node `baked` (UV into `assets/<name>.webp`, unlit: all
+light is in the texture), glossy extras as separate meshes, empties `spot_actor`, `spot_cam`, `spot_look` and
+others by name, planes `art_<slot>` that take a texture from the art manifest, `lamp_*` meshes that glow.
+**Others** `tower` (exterior), `logo` (melting "VEST OR DIE").
+
+Material names map to `mats`: `skin cloth hair eye teeth gold chrome glass plastic rubber lamp screen baked`.

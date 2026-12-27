@@ -19,6 +19,18 @@ You own these. Change them freely, no permission needed:
 Claude owns everything else. If you need an engine change, make it if it is under about 20 lines and note it in the
 log; otherwise ask for it under "Requests for Claude" in `STATUS.md`.
 
+## Use subagents, and spend effort where it shows
+Split the list across as many parallel subagents (or parallel Codex tasks) as is useful. Give each one its own files, so
+nobody collides. Match reasoning effort to the job; do not run everything on high.
+
+| Effort | Jobs |
+|---|---|
+| Low | Generating and converting images, manifest edits, grades, notes in `FRESH-EYES.md` |
+| Medium | One subagent per shot, the minigame |
+| High | Only a shot that is still not working after a medium attempt |
+
+If you can't spawn subagents, just work down the list at medium effort.
+
 ## Rules
 - Build, don't review. No refactors, no style passes, no write-ups of the code. Better on screen is the only test.
 - Stay inside the phone budget in `DESIGN.md`. Check 390×844 upright and 1280×720.

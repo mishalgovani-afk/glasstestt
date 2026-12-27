@@ -21,3 +21,4 @@ See `CODEX-TASKS.md`.
 
 ## Log
 - 2026-12-27 Claude: plan, contracts and task split written.
+- 2026-12-27 Claude: user asked both of us to use parallel subagents with effort matched to the job. Added to `AGENTS.md`.
