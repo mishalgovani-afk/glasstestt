@@ -16,7 +16,7 @@ def body_fields():
                     e = [(x + s * l * k, y + a * l * k * (1 + k * .5)) for k in (.12, .55, 1.)]; w = np.array([surf(trunk, *u)[0] for u in e]); d = groove(d, P, w, [.022, .015, .004], .03)
         for i, s in enumerate(sl):
             a = tube(P, s, [.185, .18, .165, .145, .125])
-            for j, (yy, am) in enumerate(((.93, .8), (.87, 1.), (.81, .9), (.75, .7), (.66, .6))): a = a + am * .012 * np.cos(np.clip((P[:, 1] - yy + (P[:, 2] - .05) * (.5 - .25 * j)) / .035, -np.pi, np.pi)) - .012 * am
+            for j, (yy, am) in enumerate(((.93, .8), (.87, 1.), (.81, .9), (.75, .7), (.66, .6))): a = a - am * .008 * np.cos(np.clip((P[:, 1] - yy + (P[:, 2] - .05) * (.5 - .25 * j)) / .035, -np.pi, np.pi)) - .008 * am
             d = smin(d, a, .07)
         d = d + .004 * noise(P, 5, 2)
         return smax(d, -(P[:, 1] - .44 - .05 * np.abs(P[:, 0])), .02)
@@ -27,8 +27,8 @@ def body():
         c = fill(S, len(v)); return mix(c, lin('#4a2468'), .5 * ss(-.2, .6, noise(v, 3, 1))) * (1 + .12 * noise(v, 60, 2))[:, None]
     lo, hi = (-1.12, .38, -.62), (1.12, 1.46, .78)
     def legs(P): return both(P, lambda Q: tube(Q, [(.27, .62, 0), (.29, .30, .02), (.29, .10, .02)], [.29, .19, .165]) + .008 * np.sin(Q[:, 1] * 70 + Q[:, 0] * 9) * ss(.35, .12, Q[:, 1]))
-    out.append(piece(jacket, lo, hi, .012, suit, 4000, [(lambda P: tube(P, [(0, 1.2, 0), (0, 1.5, 0)], .3), .05)]))
-    out.append(piece(lambda P: np.maximum(legs(P), .07 - P[:, 1]), (-.62, .03, -.35), (.62, .75, .4), .014, suit, 900, [(trunk, .05)]))
+    out.append(piece(jacket, lo, hi, .012, suit, 3000, [(lambda P: tube(P, [(0, 1.2, 0), (0, 1.5, 0)], .3), .05)]))
+    out.append(piece(lambda P: np.maximum(legs(P), .07 - P[:, 1]), (-.62, .03, -.35), (.62, .75, .4), .014, suit, 650, [(trunk, .05)]))
     V = lambda x, y: poly2(x, y, [(-.27, 1.5), (.27, 1.5), (.035, 1.06), (.0, 1.04)])
     out.append(piece(decal(jacket, V, .003, .010), (-.4, 1., .1), (.4, 1.5, .7), .009, '#f2e6f0', 420))
     lap = [(.13, 1.52), (.30, 1.45), (.40, 1.30), (.31, 1.27), (.34, 1.22), (.20, 1.10), (.03, 1.02), (.075, 1.12), (.17, 1.32)]
@@ -54,7 +54,7 @@ def body():
         q = snap(jacket, q[None])[0]; n = grad(jacket, q[None], .03)[0]; gold.append(lathe([(.036, -.01), (.040, .008), (.036, .018), (.029, .019), (.026, .013), (.012, .013), (1e-4, .016)], '#ffffff', q, n, 18))
     chain = surf(jacket, np.linspace(-.33, -.02, 15), 0); xs = np.linspace(-.40, .0, 17); ys = .84 - .10 * np.sin(np.linspace(0, np.pi, 17)); p = surf(jacket, xs, ys); p[:, 2] += .010; gold.append(pipe(p, .008 + .003 * np.cos(np.arange(17) * np.pi), '#ffffff', 6))
     shoes = []; white = []; hands = []
-    for s in (1, -1): shoes.append(piece(lambda P: smax(smin(ell(P, (.29 * s, .06, .10), (.125, .095, .22)), ell(P, (.29 * s, .10, -.02), (.12, .10, .13)), .05), .005 - P[:, 1], .01), (-.5, -.02, -.25), (.5, .25, .4), .014, lambda v, n: mix(fill('#1a0a18', len(v)), lin('#f0e0d0'), ss(.02, .06, v[:, 2] - .10 + 0 * v[:, 1]) * ss(.03, .05, v[:, 1])), 260))
+    for s in (1, -1): shoes.append(piece(lambda P: smax(smin(ell(P, (.29 * s, .06, .10), (.125, .095, .22)), ell(P, (.29 * s, .10, -.02), (.12, .10, .13)), .05), .005 - P[:, 1], .01), (-.5, -.02, -.25), (.5, .25, .4), .014, lambda v, n: mix(fill('#2a0c24', len(v)), lin('#f0e0d0'), ss(.012, -.0, v[:, 2] - .10 + (v[:, 1] - .1) * .6) * ss(.035, .045, v[:, 1])), 260))
     for s in sl:
         d = s[4] - s[3]; d /= np.linalg.norm(d); white.append(pipe([s[4] - d * .03, s[4] + d * .035, s[4] + d * .05, s[4] + d * .045, s[4] - d * .02], [.108, .108, .100, .085, .08], '#f2e6f0', 16, caps=False))
         gold.append(ball(s[4] + d * .02 + A(np.sign(s[0][0]) * .105, 0, 0), .016, '#ffffff', 8, 5))
@@ -81,7 +81,7 @@ def build():
         for y, z, r in ((.33, -.19, .05), (.24, -.27, .055)): d = groove(d, W, [(-.2, y, z + .08), (0, y - .02, z - .02), (.2, y, z + .08)], .012, .04)
         return d
     rig = Rig(base, .232, .9, .150, E, (.30, -.02), (-.02, .13), [.472, .485], jaw=.36, ms=.085, tilt=.10, back=-.12)
-    brow = [surf(base, np.array([.03, .075, .125, .165]) * s, np.array([.445, .478, .485, .455]) + (.014 if s < 0 else 0)) + A(0, 0, .002) for s in (1, -1)]
+    brow = [surf(base, np.array([.03, .075, .125, .165]) * s, np.array([.438, .468, .492, .470]) + (.014 if s < 0 else 0)) + A(0, 0, .002) for s in (1, -1)]
     fold = [surf(base, np.array([.075, .125, .185, .21, .20]) * s, [.335, .305, .245, .19, .13]) for s in (1, -1)]
     fore = [surf(base, np.linspace(-.12, .12, 9), y + .012 * np.cos(np.linspace(-3, 3, 9))) for y in (.535, .572, .605)]
     bag = [surf(base, np.array([.045, .075, .11, .15]) * s, [.33, .312, .312, .335]) for s in (1, -1)]
@@ -97,16 +97,16 @@ def build():
         n = smin(ell(P, N, (.072, .064, .066)), both(P, lambda Q: ell(Q, N + A(.060, -.012, -.03), (.036, .034, .042))), .03); n = smin(n, tube(P, [(0, .43, .235), (.004, .35, .31)], [.030, .04]), .05)
         n = smax(n, -both(P, lambda Q: ell(Q, N + A(.030, -.058, -.008), (.016, .02, .022))), .012); d = smin(d, n, .025)
         d = smin(d, both(P, ear), .02)
-        d = rig.mouth(d, P, .006, .13, .020, .030, lz=.004, corner=.01); d = smin(d, ell(P, (0, .200, .255), (.085, .025, .075)), .02) if 0 else d
-        for b in brow: d = smin(d, tube(P, b, [.010, .017, .015, .006]) + .003 * np.sin(P[:, 0] * 420 + P[:, 1] * 300), .012)
+        d = rig.mouth(d, P, .0115, .13, .020, .030, lz=.004, corner=.01); d = smin(d, ell(P, (0, .200, .255), (.085, .025, .075)), .02) if 0 else d
+        for b in brow: d = smin(d, tube(P, b, [.010, .017, .015, .006]) + bristle(P), .012)
         tg = ell(P, (0, .200, .245), (.085, .022, .08)); d = smin(d, tg, .012)
         d = smin(d, ell(P, (.155, .262, .295), .009), .006); return smin(d, ell(P, (-.21, .20, .31), .007), .006)
     def paint(v, n, cv):
-        k = len(v); c = fill('#e8a184', k); R = lin('#c62f2a'); c = mix(c, lin('#f0b79a'), .6 * ss(-.2, .6, noise(v, 14, 1))); c = mix(c, lin('#c9604f'), .55 * ss(.1, .8, fbm(v, 22, 4)))
+        k = len(v); c = fill('#e8a184', k); R = lin('#c62f2a'); c = mix(c, lin('#f0b79a'), .6 * ss(-.2, .6, noise(v, 14, 1))); c = mix(c, lin('#c4503f'), .75 * ss(.1, .8, fbm(v, 22, 4)))
         c = mix(c, R, .85 * np.exp(-((v - N) ** 2).sum(1) / .085 ** 2)); c = mix(c, lin('#8a1f4a'), .35 * np.exp(-((v - N - A(0, 0, .03)) ** 2).sum(1) / .05 ** 2) * (noise(v, 90, 6) > .25))
         for s in (1, -1): c = mix(c, R, .55 * np.exp(-((v - A(.165 * s, .29, .27)) ** 2).sum(1) / .085 ** 2)); c = mix(c, R, .5 * ss(.02, .0, ear(v * A(s, 1, 1))))
         w = ss(.29, .22, v[:, 1]) * ss(.10, .16, v[:, 1]) * (v[:, 2] > .05) + .8 * np.exp(-((v[:, 1] - .275 - .05 * np.abs(v[:, 0])) / .018) ** 2) * (np.abs(v[:, 0]) < .13) * (v[:, 2] > .2); c = mix(c, lin('#7c6a78'), .42 * w * ss(-.7, .5, noise(v, 60, 8)))
-        c = mix(c, lin('#f6c9a9'), .5 * ss(.56, .68, v[:, 1])); c = mix(c, lin('#8b4a2c'), .55 * ss(.5, .62, noise(v, 26, 11)) * ss(.5, .56, v[:, 1]))
+        c = mix(c, lin('#f6c9a9'), .5 * ss(.56, .68, v[:, 1])); c = mix(c, lin('#8b4a2c'), .45 * ss(.45, .7, fbm(v, 17, 11)) * ss(.5, .56, v[:, 1]))
         for (e, r) in E: c = mix(c, lin('#8e3a6a'), .5 * np.exp(-((np.linalg.norm(v - A(*e), axis=1) - r * 1.1) / .02) ** 2) * (v[:, 1] < e[1] + .02))
         c = c * (1 - .38 * np.clip(cv, 0, 1)[:, None] * A(.7, 1.15, 1.1)); c = c * (1 + .12 * np.clip(-cv, 0, 1))[:, None]
         for b in brow: c = mix(c, lin('#6b2a12') * (1 + .5 * noise(v, 200, 3))[:, None], ss(.004, -.001, tube(v, b, [.010, .017, .015, .006]) - .001))

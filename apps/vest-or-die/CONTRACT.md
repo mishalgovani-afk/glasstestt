@@ -88,9 +88,12 @@ audio.stopVoice(); audio.mute(bool); audio.muted
 morph targets `jawOpen smile frown browUp browDown squint`. `COLOR_0` = albedo with ambient occlusion baked in.
 `char-hr9000`: nodes `body`, `head`, `screen` (UV 0..1, drawn at runtime).
 
-**Sets** `set-elevator set-basement set-boardroom set-factory`: node `baked` (UV into `assets/<name>.webp`, unlit: all
+**Sets** `set-elevator set-basement set-factory`: node `baked` (UV into `assets/<name>.webp`, unlit: all
 light is in the texture), glossy extras as separate meshes, empties `spot_actor`, `spot_cam`, `spot_look` and
 others by name, planes `art_<slot>` that take a texture from the art manifest, `lamp_*` meshes that glow.
+**Sets made in code:** `set-boardroom` comes from `js/sets/boardroom.js`: `build({ THREE, mats, art })` returns a Group
+with the same `spot_*` empties, plus `spot_board_1..6`. Flag geometry and materials `userData.shared = true`. The sky
+outside is drawn by the stage or the shot (`createSky` in `js/gfx/env.js`), so leave the windows open.
 **Others** `tower` (exterior), `logo` (melting "VEST OR DIE").
 
 Material names map to `mats`: `skin cloth hair eye teeth gold chrome glass plastic rubber lamp screen baked`.

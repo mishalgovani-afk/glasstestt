@@ -89,8 +89,9 @@ interest in you).
 Four endings in the slice: **Shark, Saint, Ghost, Scapegoat**.
 
 ## Who builds what
-Claude about 80%: engine, simulation, story, UI, audio, sets, characters, first version of every shot.
-ChatGPT about 20%: owns `js/cine/shots/`, `js/gfx/grades.js`, `art/` and `js/minigames/`, starting from working
-versions. Ideas go both ways in `FRESH-EYES.md`.
+**Claude:** engine, simulation, story, UI, audio, puppets, Blender sets, title screen, shots 1, 2, 3, 4 and 6.
+**ChatGPT:** shots 5, 7 and 8 from scratch, the penthouse boardroom (seen in shot 5 *and* the end of the game), the
+minigame, all generated art, every colour grade, then a polish pass on Claude's shots.
+Ideas go both ways in `FRESH-EYES.md`.
 
 We are building, not reviewing. If it runs and looks better than before, push it.

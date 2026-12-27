@@ -545,7 +545,7 @@ def snap(name, cam, look, shapes=(('p', 430, 932), ('l', 932, 430)), fov=45, spp
 
 
 # ---------------------------------------------------------------- atlas + bake
-def atlas(o, cams, size, room_pts, margin_px=3, hidden=.3):
+def atlas(o, cams, size, room_pts, margin_px=2, hidden=.3):
     """Smart-project, then weight every island by how large it looks from the cameras, then pack."""
     me = o.data
     for l in list(me.uv_layers): me.uv_layers.remove(l)
@@ -593,16 +593,20 @@ def atlas(o, cams, size, room_pts, margin_px=3, hidden=.3):
             else: dead[f] = True; best = .02
         wt[f] = best
     ar = np.array([p.area for p in me.polygons])
+    sel = np.zeros(n, bool); live_n = 0
     for fs in isl.values():
         w = wt[fs]; live = ~dead[fs]
         s = .02 if not live.any() else max(.1, float((w * ar[fs])[live].sum() / max(ar[fs][live].sum(), 1e-9)))
         ls = np.concatenate([fl[f] for f in fs]); c = uv[ls].mean(0)
+        if not live.any(): uv[ls] = 0; continue
+        sel[fs] = True; live_n += 1
         uv[ls] = (uv[ls] - c) * s + c
     me.uv_layers[0].data.foreach_set('uv', uv.ravel())
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+    me.polygons.foreach_set('select', sel); bpy.ops.object.mode_set(mode='EDIT', toggle=False); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', scale=True, margin_method='FRACTION', margin=margin_px / size, shape_method='CONCAVE' if len(isl) < 800 else 'AABB')
     bpy.ops.object.mode_set(mode='OBJECT')
-    print('ATLAS islands', len(isl), 'dead faces', int(dead.sum()), 'of', n)
+    print('ATLAS islands', live_n, 'of', len(isl), 'dead faces', int(dead.sum()), 'of', n)
     return dead
 
 

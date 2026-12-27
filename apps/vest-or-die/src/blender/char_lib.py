@@ -362,7 +362,7 @@ class Rig:
         U, L, ru, rl = a; s.lipU, s.lipL = (U, ru), (L, rl)
         d = smin(d, tube(P, U, ru), k); d = smin(d, tube(P, L, rl), k)
         px = P[:, 0]; u = np.clip(np.abs(px) / s.W, 0, 1); dy = P[:, 1] - s.my_at(px); g = gap * np.sqrt(1 - u ** 2 * .96)
-        slit = np.maximum(np.maximum(np.abs(dy) - g, np.abs(px) - s.W), (s.zm - depth * .8) - P[:, 2])
+        slit = np.maximum(np.maximum(np.abs(dy) - g, np.abs(px) - s.W), np.interp(px, U[:, 0], (U[:, 2] + L[:, 2]) / 2) - max(up, lo) * 1.9 - depth * .8 * np.clip(1 - (u / .8) ** 2, 0, 1) - P[:, 2])
         d = smax(d, -slit, .006)
         r = inner or (s.W * .95, S * .85, depth * .5); s.cav = ((0, s.my - S * .05, s.zm - up * .8 - r[2]), r)
         return smax(d, -ell(P, *s.cav), .006)
@@ -376,7 +376,8 @@ def socket(d, P, e, R, up, dn, wide=1.05, k=.012, mound=1.32, mk=.04, cx=0.):
     d = smin(d, ell(P, A(*e) + A(0, 0, -R * .12), R * mound), mk); q = P - A(*e)
     y0 = (math.sin(up) + math.sin(dn)) / 2 * R * 1.2; b = (math.sin(up) - math.sin(dn)) / 2 * R * 1.2
     a = np.sqrt(((q[:, 0] - cx) / (R * wide)) ** 2 + ((q[:, 1] - y0) / b) ** 2); cut = np.maximum((a - 1) * b * .9, -q[:, 2] - R * .1)
-    d = smax(d, -cut, k); return smax(d, -(np.sqrt((q ** 2).sum(1)) - R * 1.10), .004)
+    d = smax(d, -cut, k); return smax(d, -(np.sqrt((q ** 2).sum(1)) - R * 1.10), .010)
+def bristle(P, seed=3): return .0022 * noise(P * A(1, .35, 1), 210, seed) + .0016 * noise(P * A(1, .5, 1), 95, seed + 1)
 def groove(d, P, pts, r, k): return smax(d, -tube(P, pts, r), k)
 
 # ---------- occlusion ----------

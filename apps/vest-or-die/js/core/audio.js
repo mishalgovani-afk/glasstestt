@@ -30,9 +30,9 @@ function tone(o, { at = 0, f, d = 0.2, g = 1, w = 'sin', a = 0.002, curve = 'exp
 }
 // Filter in place. cut: number or function of t. mode 'lp' | 'hp' | 'bp'
 function filt(o, cut, q = 0.7, mode = 'lp') {
-  let a = 0, b = 0;
+  let a = 0, b = 0, g = 0; const k = 1 / q;
   for (let i = 0; i < o.length; i++) {
-    const g = Math.tan(Math.PI * Math.min(0.45, (typeof cut === 'function' ? cut(i / RATE) : cut) / RATE)), k = 1 / q;
+    if (i % 16 === 0) g = Math.tan(Math.PI * clamp((typeof cut === 'function' ? cut(i / RATE) : cut) / RATE, 0.0005, 0.45));
     const v1 = (a + g * (o[i] - b)) / (1 + g * (g + k)), v2 = b + g * v1;
     const hp = o[i] - k * v1 - v2;
     a = 2 * v1 - a; b = 2 * v2 - b;
@@ -206,7 +206,7 @@ export function createEngine(ctx) {
     // handles the cues use
     c.hit = (nm, at, g = 1, o = {}) => {
       if (g <= 0) return; const n = A_NOTE[nm], rate = (o.n != null ? 2 ** ((o.n + c.bend - n) / 12) : 1) * (o.rate || 1);
-      const s = play(nm, at, { g, rate, to: o.to || c.mid }); if (s && o.wet) { const w = gain(g * o.wet, c.wet); s.connect(w); }
+      const s = play(nm, at, { g, rate, to: o.to || c.mid }); if (s && o.wet) { const w = gain(g * o.wet, c.wet); s.connect(w); s.addEventListener('ended', () => w.disconnect()); }
     };
     c.chord = (nm, at, ns, g, o = {}) => ns.forEach((n) => c.hit(nm, at, g / Math.sqrt(ns.length), { ...o, n }));
     c.acid = (o) => acid(c, o);
@@ -240,7 +240,7 @@ export function createEngine(ctx) {
     },
     sfx(name) { if (SFX[name]) play(name, now(), { g: SFX[name], to: sfxBus, cap: 34, rate: ['tick', 'click', 'coin', 'stamp'].includes(name) ? 1 + Math.random() * 0.06 : 1 }); },
     voice(buffer) { const s = ctx.createBufferSource(); s.buffer = buffer; s.connect(tap); s.start(); return s; },
-    ducking(on) { duck.gain.cancelScheduledValues(now()); duck.gain.setTargetAtTime(on ? 0.34 : 1, now(), on ? 0.05 : 0.28); },
+    ducking(on) { const t = now(), k = on ? 0.05 : 0.28; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(on ? 0.24 : 1, t, k); bite.gain.cancelScheduledValues(t); bite.gain.setTargetAtTime(on ? -5 : 5, t, k); }   // and hollow out the speech band,
   };
 }
 
@@ -447,7 +447,7 @@ export const audio = {
       document.addEventListener('visibilitychange', () => { if (document.hidden) { run(false); ctx.suspend().catch(() => {}); } else { wake(); run(true); } });
       window.addEventListener('pagehide', () => { ctx.suspend().catch(() => {}); }); window.addEventListener('pageshow', wake);
       if (wanted) quiet(() => eng.music(wanted)); run(true);
-      ['click', 'choose', 'stamp', 'tick', 'news', 'buy', 'sell'].forEach((n, i) => setTimeout(() => quiet(() => eng.sound(n)), 300 + i * 60));   // the ones that must be instant
+      [...new Set(['click', 'choose', 'stamp', 'tick', 'coin', ...Object.keys(DRAW)])].forEach((n, i) => setTimeout(() => quiet(() => eng.sound(n)), 200 + i * 45));   // draw everything early, in crumbs, so no frame pays for it later
     }
     if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
     pump(); return ctx.state === 'running';

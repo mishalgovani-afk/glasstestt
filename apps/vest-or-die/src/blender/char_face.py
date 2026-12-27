@@ -19,6 +19,7 @@ def build_head(name, pivot, full, rig, paint, lo, hi, h, ntris, eyes, lids, hair
     hs = [x for x in [hair] if x]; ps = list((props or {}).values()); P = A(*pivot)
     solid = [x for k, x in (props or {}).items() if k != 'glass']
     occlude([m] + hs, E + L + solid + [b.moved(-P) for b in body], ao, floor)
+    ins = rig.inside(m.v)[:, None]; m.c = np.maximum(m.c, ins * lin('#6a1222') * (.55 + .45 * np.clip(m.n[:, 2:3], 0, 1))).astype(F)
     if teeth: occlude([teeth], [m], ao * .4, .5)
     k = [Node(f'eye{s}', e, {'eye': x}) for s, x, (e, _) in zip('LR', eyes, rig.eyes)] + [Node(f'lid{s}', e, {'skin': x}) for s, x, (e, _) in zip('LR', lids, rig.eyes)]
     if hair: k.append(Node('hair', meshes={'hair': hair}))

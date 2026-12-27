@@ -156,7 +156,7 @@ def build(sc):
         for j in range(ny):
             for i in range(nx): k.box((.11, .006, .035), (i * cw + cw / 2, -dp - .004, (j + 1) * ch - .03), flat('#f4ecd4', .2), bevel=0)
         k.X = X
-    cubbies(k.T((-W + .06, 5.75, .75), (0, 0, math.pi / 2)) @ k.T((0, 0, 0), (0, 0, math.pi)) @ k.T((0, 0, 0)), 6, 6, 5)
+    cubbies(k.T((-W + .1, 3.9, .7), (0, 0, math.pi / 2)), 6, 6, 5)
     cubbies(k.T((-2.0, D1 - .03, .02)), 5, 7, 9, cw=.32, ch=.235)
     # paper towers
     st = [(-1.25, 1.35, 1.9, .34, .27, (.3, -.05)), (-2.62, 1.75, 1.35, .33, .26, (.05, .1)), (-1.05, 2.1, 1.5, .34, .26, (-.1, 0)), (-1.45, 2.9, 2.3, .36, .28, (.42, -.1)),
@@ -221,8 +221,8 @@ def build(sc):
     for j, (yy, zz) in enumerate(pth):
         for x in (-.3, -.06, .18): V.append((x + .05 * math.sin(j * .7), yy, zz + .012 * math.sin(x * 9 + j)))
     for j in range(len(pth) - 1):
-        for i in range(2): q = j * 3 + i; F.append((q, q + 1, q + 4, q + 3))
-    n = len(V); V += [(a, b + .001, c - .002) for a, b, c in V]; F += [tuple(reversed([i + n for i in f])) for f in F]
+        for i in range(2): q = j * 3 + i; F.append((q, q + 3, q + 4, q + 1))
+    n = len(V); V += [(a, b + .003, c - .003) for a, b, c in V]; F += [tuple(reversed([i + n for i in f])) for f in F]
     k.add(V, F, printed()); k.X = X
     k.spot('printer', (-1.42, .2, .74))
     # pneumatic mail tubes
@@ -256,7 +256,7 @@ def build(sc):
             w = .036 * math.sin(math.pi * u ** .6) * (1 + .12 * math.sin(j * 2.3)) + .002
             V += [(q - sd * w + Vector((0, 0, .008 * math.sin(j * 1.9))))[:], (q - Vector((0, 0, .014)))[:], (q + sd * w)[:]]
         for j in range(N_ - 1):
-            for e in range(2): z = j * 3 + e; F.append((z, z + 1, z + 4, z + 3))
+            for e in range(2): z = j * 3 + e; F.append((z, z + 3, z + 4, z + 1))
         n = len(V); V += [(a_, b_, c_ - .002) for a_, b_, c_ in V]; F += [tuple(reversed([q + n for q in f])) for f in F]
         k.add(V, F, flat(r.choice(['#8aa020', '#c8a020', '#a86a18', '#6a8a28']), .5, '#4a2208', 12.))
     k.X = X
@@ -268,7 +268,7 @@ def build(sc):
         M = k.T(c, rot); X = k.X; k.X = X @ M
         for sx in (-1, 1): k.box((.06, .05, h + .12), (sx * (w / 2 + .03), 0, 0), fr, bevel=.015, base=False)
         for sz in (-1, 1): k.box((w + .12, .05, .06), (0, 0, sz * (h / 2 + .03)), fr, bevel=.015, base=False)
-        k.box((w, .02, h), (0, .012, 0), flat('#e8dcc0'), bevel=0, base=False)
+        k.box((w, .012, h), (0, .03, 0), flat('#e8dcc0'), bevel=0, base=False)
         k.art(f'poster-{i}', (0, -.004, 0), w, h); k.X = X
     poster(1, (-.24, D1 - .2, 1.72), (.06, -.05, 0), .66, .88)
     poster(2, (-W + .12, 2.75, 1.7), (0, .04, math.pi / 2)); poster(3, (W - .1, 2.1, 1.72), (0, -.05, -math.pi / 2), .72, .96); poster(4, (W - .1, .15, 1.68), (0, .06, -math.pi / 2), .66, .88)

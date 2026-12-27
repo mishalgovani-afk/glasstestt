@@ -96,6 +96,7 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         });
         pxB.textContent = `$${px(price)}`;
         const ch = m.change ? m.change(sym, 10) : 0; pxI.textContent = `${ch < 0 ? '−' : '+'}${Math.abs(ch).toFixed(1)}% in 10 s`; pxI.className = ch < 0 ? 'dn' : '';
+        hud.setNet(book.net(m), cash);
         const set = (o, s) => { if (o.last !== s) o.sm.textContent = o.last = s; };
         set(buy, cash >= 1 ? `${money(spend())} of ${sym}` : 'No cash left');
         set(sell, pos ? `get ${money(pos.qty * price * frac)}` : 'you own none');

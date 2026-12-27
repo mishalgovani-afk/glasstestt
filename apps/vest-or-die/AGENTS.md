@@ -8,13 +8,14 @@ The user said "go". That is the whole brief. Everything you need is here; don't 
    See any shot at any moment: `?shot=s05-boardroom&t=12&freeze`.
 3. Take the first open task. Build it. Commit. Take the next.
 
-## Your job, about 20% of the game
-You own these. Change them freely, no permission needed:
-- `js/cine/shots/`: all eight shots. Claude built a working version of each; make them yours.
-- `js/gfx/grades.js`: colour.
-- `art/`: generated images and `art/manifest.json`.
-- `js/minigames/`: original code, your ideas.
+## Your job
+You are building real pieces of this game from nothing, not only polishing. Yours alone, no permission needed:
+- `js/cine/shots/s05-boardroom.js`, `s07-descent.js`, `s08-you.js`: empty placeholders today. **Nobody else is making them.**
+- `js/sets/boardroom.js`: the penthouse, in code. A rough stand-in is there now.
+- `js/minigames/`: an original minigame.
+- `js/gfx/grades.js`: colour for the whole film. `art/`: generated images and the manifest.
 - `FRESH-EYES.md`: say what's boring, ugly or unfunny, and what you'd do instead. Be blunt.
+- Claude is finishing shots 2, 3, 4 and 6 right now. Leave those until `STATUS.md` says Done, then improve them freely.
 
 Claude owns everything else. If you need an engine change, make it if it is under about 20 lines and note it in the
 log; otherwise ask for it under "Requests for Claude" in `STATUS.md`.
@@ -26,7 +27,7 @@ nobody collides. Match reasoning effort to the job; do not run everything on hig
 | Effort | Jobs |
 |---|---|
 | Low | Generating and converting images, manifest edits, grades, notes in `FRESH-EYES.md` |
-| Medium | One subagent per shot, the minigame |
+| Medium | One subagent each: shot 5 + boardroom, shot 7, shot 8, minigame |
 | High | Only a shot that is still not working after a medium attempt |
 
 If you can't spawn subagents, just work down the list at medium effort.

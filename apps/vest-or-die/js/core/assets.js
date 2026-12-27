@@ -4,6 +4,10 @@ import { GLTFLoader } from '../../vendor/three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneScene } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import { paintSlot } from '../gfx/painters.js';
+import boardroom from '../sets/boardroom.js';
+
+// Sets made in code instead of Blender: name -> build(ctx)
+const CODE_SETS = { 'set-boardroom': boardroom };
 
 const at = (p) => new URL(`../../${p}`, import.meta.url).href;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -31,6 +35,7 @@ export function createAssets(mats) {
   };
 
   async function prepare(name) {
+    if (CODE_SETS[name]) return CODE_SETS[name]({ THREE, mats, art });
     const gltf = await loader.loadAsync(at(`assets/${name}.glb`));
     const bakedMap = name.startsWith('set-') || name === 'tower' ? await texture(`assets/${name}.webp`).catch(() => null) : null;
     gltf.scene.traverse((o) => {

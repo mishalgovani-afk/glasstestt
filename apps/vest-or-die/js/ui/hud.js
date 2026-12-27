@@ -6,7 +6,7 @@ const reelHTML = `<i>${[...'0123456789'].map((d) => `<b>${d}</b>`).join('')}</i>
 export function createHud(root) {
   const el = h('div', 'hud'); el.hidden = true;
   const cash = h('div', 'cash'), reels = h('span', 'reels'), cashSR = h('span', 'sr');
-  cash.append(cashSR, reels); blob(cash, { r: 14, wob: 1.8 });
+  const worth = h('span', 'worth'); cash.append(cashSR, reels, worth); blob(cash, { r: 14, wob: 1.8 });
   const cells = {}, cur = {};
   const gs = h('div', 'gauges');
   for (const k of ['clout', 'soul', 'heat']) {
@@ -37,21 +37,28 @@ export function createHud(root) {
     if (shown !== null && !quiet && old.length) bump(cash, n > shown ? 'up' : 'dn');
     shown = n;
   }
+  // cash alone looks like a loss right after buying, so say what it all adds up to
+  let wLast = '';
+  function setNet(net, c = shown) {
+    const s = net != null && Math.abs(net - c) >= 1 ? `worth ${money(net)}` : '';
+    if (s !== wLast) { worth.textContent = wLast = s; cash.classList.toggle('has-worth', !!s); }
+  }
   function bump(t, c) { t.classList.remove('up', 'dn'); if (calm()) return; void t.offsetWidth; t.classList.add(c); }
   function pop(t, text, good) {
     const p = h('span', `delta ${good ? 'good' : 'bad'}`, esc(text)); t.append(p);
     setTimeout(() => p.remove(), 1700);
   }
   return {
-    el, setCash,
+    el, setCash, setNet,
     show(on = true) { el.hidden = !on; },
-    stats({ cash: c, clout, soul, heat, rank, delta } = {}) {
+    stats({ cash: c, net, clout, soul, heat, rank, delta } = {}) {
       el.hidden = false;
       const d = delta && typeof delta === 'object' ? delta : {};
       if (c != null) {
         const diff = d.cash ?? (shown === null ? 0 : c - shown);
         setCash(c); if (Math.abs(diff) >= 1) pop(cash, money(diff, true), diff > 0);
       }
+      setNet(net);
       for (const [k, v] of Object.entries({ clout, soul, heat })) {
         if (v == null) continue;
         const g = cells[k], prev = cur[k], diff = Math.round(d[k] ?? (prev == null ? 0 : v - prev)); cur[k] = v;

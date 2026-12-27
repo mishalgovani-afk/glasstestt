@@ -19,8 +19,8 @@ def body():
         for s in sl: c = mix(c, lin('#a8902a'), .75 * ss(.10, .04, np.linalg.norm(v - (s[0] + A(-.01 * np.sign(s[0][0]), -.09, .02)), axis=1)))
         return c
     neck = lambda P: tube(P, [(0, 1.1, -.01), (0, 1.35, -.01)], .05)
-    c.append(piece(shirt, lo, hi, .0065, sc, 2300, [(neck, .008)]))
-    c.append(piece(lambda P: np.maximum(pants(P), .09 - P[:, 1]), (-.25, .07, -.2), (.25, .83, .2), .009, '#6a4a8a', 1000, [(shirt, .02)]))
+    c.append(piece(shirt, lo, hi, .0065, sc, 2100, [(neck, .008)]))
+    c.append(piece(lambda P: np.maximum(pants(P), .09 - P[:, 1]), (-.25, .07, -.2), (.25, .83, .2), .009, '#6a4a8a', 700, [(shirt, .02)]))
     # collar, two sizes too big
     def collar(P):
         q = P - A(0, 1.165, .005); r = np.sqrt(q[:, 0] ** 2 + (q[:, 2] * 1.05) ** 2); d = np.abs(r - .074 - q[:, 1] * -.30) - .006; d = np.maximum(d, np.abs(q[:, 1] + .02 * ss(.0, .08, q[:, 2])) - .034); return np.maximum(d, -(np.abs(q[:, 0]) - .25 * (-q[:, 1] + .035)) * (q[:, 2] > 0) - 9 * (q[:, 2] <= 0))
@@ -49,7 +49,7 @@ def build():
         d = smin(ell(P, (.004, .385, -.015), (.222, .205, .205)), ell(P, (0, .20, .035), (.125, .13, .122)), .14)
         d = smin(d, ell(P, (.003, .085, .072), (.062, .05, .062)), .07); d = smin(d, both(P, lambda Q: ell(Q, (.072, .175, .115), (.05, .04, .045))), .04)
         return smin(d, tube(P, [(0, -.13, -.025), (0, .02, -.02), (0, .13, -.01)], [.052, .043, .05]), .045)
-    rig = Rig(base, .128, 1.6, .060, E, (.17, -.0), (.0, .075), [.392, .388], jaw=.40, ms=.045, tilt=.05, back=-.03)
+    rig = Rig(base, .122, 3.2, .066, E, (.17, -.0), (.0, .075), [.392, .388], jaw=.40, ms=.045, tilt=.05, back=-.03)
     brow = [surf(base, np.array([.028, .065, .105, .145]) * s, np.array([.408, .402, .388, .362]) + (.012 if s > 0 else 0)) for s in (1, -1)]
     N = A(.004, .196, .200)
     def ear(Q):
@@ -57,13 +57,11 @@ def build():
     def full(P):
         d = base(P)
         for e, R in E: d = socket(d, P, e, R, .98, -.52, 1.04, .008, 1.25, .035)
-        for s in (1, -1): d = groove(d, P, surf(base, np.array([.05, .085, .125]) * s, [.172, .165, .180]) if 0 else bags[s], [.002, .005, .002], .012)
         n = smin(ell(P, N, (.030, .029, .038)), both(P, lambda Q: ell(Q, N + A(.022, -.010, -.022), (.016, .014, .02))), .014); n = smin(n, tube(P, [(0, .27, .150), (.002, .22, .175)], [.014, .02]), .03)
         n = smax(n, -both(P, lambda Q: ell(Q, N + A(.012, -.028, -.006), (.007, .009, .010))), .006); d = smin(d, n, .018); d = smin(d, both(P, ear), .018); d = smin(d, ell(P, (0, -.035, .022), (.014, .02, .014)), .02)
-        d = rig.mouth(d, P, .004, .075, .0085, .0115, lz=.001, corner=.01)
-        for b in brow: d = smin(d, tube(P, b, [.006, .011, .010, .004]) + .002 * np.sin(P[:, 0] * 700 + P[:, 1] * 300), .008)
+        d = rig.mouth(d, P, .0055, .075, .0085, .0115, lz=.001, corner=.01)
+        for b in brow: d = smin(d, tube(P, b, [.006, .011, .010, .004]) + bristle(P) * .7, .008)
         return smin(d, ell(P, (0, .100, .110), (.034, .012, .04)), .008)
-    bags = {s: surf(base, np.array([.045, .085, .13]) * s, [.196, .182, .196]) for s in (1, -1)}
     def paint(v, n, cv):
         k = len(v); c = fill('#f7c3a6', k); R = lin('#e2543f'); c = mix(c, lin('#ffd9bf'), .6 * ss(-.2, .6, noise(v, 18, 1))); c = mix(c, lin('#e58a70'), .35 * ss(.1, .8, fbm(v, 30, 4)))
         c = mix(c, R, .75 * np.exp(-((v - N - A(0, 0, .02)) ** 2).sum(1) / .034 ** 2))
@@ -86,9 +84,9 @@ def build():
         return smax(d, line - P[:, 1], .02)
     hc = lambda v, n: mix(fill('#b8541a', len(v)), lin('#ff9a3a'), ss(-.3, .5, np.sin(np.arctan2(v[:, 0], v[:, 2] + .02) * 34 + 4 * noise(v, 8, 2)) * .5 + .4 * noise(v, 50, 1)))
     hs.append(piece(cap, (-.27, .16, -.27), (.27, .63, .24), .0075, hc, 900, [(sk0, .004)]))
-    for i in range(9):
+    for i in range(7):
         a = rng.uniform(-1, 1); r0 = A(.02 + .045 * a, .580 - .02 * abs(a), .0 + rng.uniform(-.04, .04)); l = rng.uniform(.07, .15); s = rng.uniform(-.6, 1.)
-        p = bez(r0, r0 + A(.03 * a, l * .8, .0), r0 + A(.06 * a + .05 * s, l * 1.05, .04), r0 + A(.08 * a + .10 * s, l * .75, .08), n=8); hs.append(pipe(p, np.linspace(.014, .0015, 8), ['#d0661c', '#f08a2c', '#a84812'][i % 3], 6))
+        p = bez(r0, r0 + A(.03 * a, l * .8, .0), r0 + A(.06 * a + .05 * s, l * 1.05, .04), r0 + A(.08 * a + .10 * s, l * .75, .08), n=8); hs.append(pipe(p, np.linspace(.017, .0015, 8), ['#e8802a', '#ff9a3a', '#cc6418'][i % 3], 6))
     head = build_head('kevin', PV, full, rig, paint, (-.34, -.16, -.26), (.34, .62, .30), .0046, 9000, eyes, lids, join(hs), None, U, L, None, [cloth], .20)
     occlude([cloth, pl, sk], [head.meshes['skin'].moved(PV)], .22, .28)
     return Node('char-kevin', kids=[Node('body', meshes={'cloth': cloth, 'plastic': pl, 'skin': sk}, kids=hands), head])
