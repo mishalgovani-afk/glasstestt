@@ -72,7 +72,7 @@ export function createHud(root) {
       const name = rank; if (location) rank = location;
       else if (rank != null && !/^(PH|[BG]?\d+)$/i.test(rank)) rank = /intern/i.test(rank) ? 'B7' : '2';
       if (rank != null && String(rank) !== floor) {
-        const fl = lift.querySelector('.fl'), n = h('span', 'now', esc(rank)), o = fl.firstChild;
+        const fl = lift.querySelector('.fl'), n = h('span', 'now', esc(rank)), o = fl.lastElementChild;
         const num = (r) => { const m = /(-?\d+)/.exec(r); return m ? (/^B/i.test(r) ? -m[1] : +m[1]) : 99; };
         const upw = floor === null || num(String(rank)) >= num(floor);
         lift.classList.toggle('downw', !upw);
