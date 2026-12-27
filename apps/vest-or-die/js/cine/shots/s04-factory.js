@@ -59,7 +59,7 @@ export default {
         // ---- the interns
         const first = Math.floor(A) - 6; // furthest down the line that can still be on screen
         for (let i = 0; i < COUNT; i++) {
-          const slot = first + ((i - first) % COUNT + COUNT) % COUNT; let z = (A - slot) * STEP, y0 = TOP, rx = 0, hide = (slot === kSlot && !(t >= 12 && t < 13.88)) || (slot < kSlot && ((t > 7.76 && t < 12) || (t >= 13.88 && t < 17.7))) || (t > 5.9 && t <= 7.76 && z > 0.5); const fall = t - crossed(slot);
+          const slot = first + ((i - first) % COUNT + COUNT) % COUNT; let z = (A - slot) * STEP, y0 = TOP, rx = 0, hide = (slot === kSlot && !(t >= 12 && t < 13.88)) || (slot < kSlot && ((t > 7.76 && t < 12) || (t >= 13.88 && t < 17.7))) || (t > 5.9 && t <= 7.76 && z > 0.5) || (slot < kSlot && t > 22.6); const fall = t - crossed(slot);
           if (fall > 0) { z = EDGE + Math.min(fall, 0.6) * 2.7; y0 = TOP + 0.9 * fall - 5.2 * fall * fall; rx = fall * 4.6; if (fall > 1.1) hide = true; }
           const moving = Math.sin(seg(f, 0.3, 0.84) * Math.PI) * (halted ? 0 : 1), hitD = t - slot * BEAT, stare = halted ? 0 : Math.sin(slot * 3.1), wob = Math.sin(t * 6.5 + slot * 2) * 0.03;
           const nearPress = z > -1.5 && z < -0.05, m = eggs.set(i, 0, y0, z, stare * 0.12, { scale: hide ? 0.0001 : H, squash: (hitD > 0 && hitD < 1.4 ? squash(hitD) : 0) + moving * 0.03 + Math.abs(Math.sin(t * 6.545)) * 0.02, rx: rx - moving * 0.1, rz: wob, gx: nearPress ? 0 : stare * 0.8, gy: nearPress ? 0.95 : fall > 0 ? 0.9 : hitD > 0 ? -0.35 : 0.05 });

@@ -19,23 +19,22 @@ Read this, then `STATUS.md`. `DESIGN.md` is the plan and `CONTRACT.md` the inter
 - Private preview the user plays on: https://claude.ai/artifact/WwjbkwAnA4aifwbXX97A3B
 
 ## Tested
-- 22 of 22 tests. The film ran from the title into the game with no errors. Two bots finished the game (Shark, Ghost).
-- After that, the elevator and Tower were swapped for sharper bakes. Those were checked in still frames only.
+- 22 of 22 tests. The film ran from the title into the game with no errors. Four bots finished the game (Shark, Ghost, Saint, Scapegoat).
 
 ## Not tested
 - Any real phone: frame rate, heat, Safari, iOS sound. Sound was measured, never listened to.
-- The Saint and Scapegoat endings on screen (the story tests do reach them).
 
-## Known flaws
-- Shot 6: the PANIC+ sign clips slightly at the left edge upright.
-- Shot 4: shot 5's melt transition warps its last 0.7 s, over Kevin's stare to camera.
-- Short landscape: the choices list on the ending card needs scrolling.
-- A slow device can pause between shots while the next one compiles. Seen only on a heavily loaded test machine.
+## User feedback after playing
+The story doesn't tie together, options and consequences are loose, the pacing is too frantic, and it's unclear why things
+happen. **ChatGPT leads that fix** (`STORY-BRIEF.md`). The user wants it to find problems itself first; Claude's own feedback is
+in `CLAUDE-NOTES.md`.
 
-## Open work
-- ChatGPT: tasks 6 to 10 in `CODEX-TASKS.md` (posters and sky, colour pass, fresh eyes, one improvement per Claude shot,
-  wild card).
-- Claude: whatever the user reports after playing; merge ChatGPT's next pull request into the project branch and test it.
+## Next for Claude
+1. Stay out of the story files until ChatGPT's pull request arrives (base: the project branch).
+2. Merge it, run the tests, run the bots and play it.
+3. Record the new lines ChatGPT listed in `STATUS.md` with `src/voice/make.py`, which only makes lines that changed.
+4. Refresh the private preview with `src/preview/pack.mjs`, same link.
+5. Ask the user about merging to `main`. ChatGPT's tasks 6 to 10 (art, colour, polish) are still open.
 
 ## Tools
 Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` need Playwright.
@@ -45,6 +44,7 @@ Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` 
 | `node src/dev/shoot.cjs 390x844 out.png "shot=s05-boardroom&t=12&freeze&q=mid"` | One frame. Add more `file "query"` pairs |
 | `node src/dev/stage.cjs 390x844 out.png basement brenda happy` | A game scene with an actor and mood |
 | `node src/dev/bot.cjs name 1` | Plays act one, always picking option 1 (`r` = random). About 2 minutes |
+| `node src/dev/read.mjs refuse sign improve shred flatter laugh algorithm` | Prints that playthrough as a script, instantly |
 | `node src/dev/film.cjs` | Title, whole film, into the game. About 3.5 minutes |
 | `NODE_PATH=<node_modules with esbuild> node src/preview/pack.mjs <outdir>` | The 4 files of the private preview |
 

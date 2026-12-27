@@ -151,7 +151,7 @@ export default {
 
         // HR-9000 descends at a professional speed
         hr.root.visible = t > HR_IN - 0.4 && t < 17.75; upsell.visible = t > MUTE && t < 17.75; if (hr.root.visible) { const k = E.back(E.seg(t, HR_IN - 0.35, HR_IN + 0.45)); O.position.set(P ? 1.32 : 1.95, mix(9, 0.5, k) + Math.sin(t * 1.6) * 0.07 + (P ? 0.1 : 0), P ? 1.15 : 0.95); O.rotation.set(0, P ? -0.3 : -0.42, Math.sin(t * 1.2) * 0.04); O.scale.setScalar(1.12); O.updateMatrix(); hr.root.matrix.multiplyMatrices(poseUp(1), O.matrix); hr.root.matrixWorldNeedsUpdate = true; hr.mood('happy'); hr.talk(voiceHR); hr.lookAt(camera.position); kevin.lookAt(t < 16.4 ? pa.setFromMatrixPosition(hr.root.matrix) : camera.position);
-          if (upsell.visible) { const u = Math.max(0.01, E.back(E.seg(t, MUTE, MUTE + 0.3))); upsell.position.set(P ? 0.3 : -0.75, P ? 3.4 : 2.75, P ? 1.1 : 1.3).applyMatrix4(poseUp(1)); upsell.quaternion.copy(camera.quaternion); upsell.rotateZ(0.06 + Math.sin(t * 3) * 0.02); upsell.scale.setScalar(u * (P ? 0.84 : 0.78)); } } else kevin.lookAt(t > 4 && t < 7 ? null : camera.position);
+          if (upsell.visible) { const u = Math.max(0.01, E.back(E.seg(t, MUTE, MUTE + 0.3))); upsell.position.set(P ? 0.42 : -0.75, P ? 3.02 : 2.75, P ? 1.1 : 1.3).applyMatrix4(poseUp(1)); upsell.quaternion.copy(camera.quaternion); upsell.rotateZ(0.06 + Math.sin(t * 3) * 0.02); upsell.scale.setScalar(u * (P ? 0.72 : 0.78)); } } else kevin.lookAt(t > 4 && t < 7 ? null : camera.position);
         if (t > 2.4 && t < 9) gorge.lookAt(camera.position); else gorge.lookAt(null); gorge.update(dt); kevin.update(dt); if (hr.root.visible) hr.update(dt);
 
         // The chart notices

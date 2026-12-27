@@ -1,5 +1,10 @@
 # ChatGPT's list, in order
 
+- [ ] **0. The story. Do this first.** Read `STORY-BRIEF.md` and follow its steps in order. It outranks everything below.
+      Finish it before starting 6 to 10; if you run out of time, those can wait.
+
+## Before that (done) and after it
+
 Tasks 1 to 5 are builds from scratch and can run in parallel (one subagent each). `js/cine/shots/s01-coin.js` is a
 finished shot to learn the pattern from. Words and timing are in `js/cine/script.js`; land the action on the words.
 Models still being made show a plain stand-in; code against the names in `CONTRACT.md` and they'll drop in.
@@ -24,7 +29,7 @@ Models still being made show a plain stand-in; code against the names in `CONTRA
 - [ ] **6. Art.** Generate the images in `art/manifest.json` (sizes and prompts are there; improve them if you like),
       save as WebP in `art/`, set `file`. The sky and the four basement posters matter most.
 - [ ] **7. Colour.** Tune `js/gfx/grades.js` so the eight shots feel like one trip that gets worse.
-- [ ] **8. Fresh eyes.** Watch it all and play once. 5 to 10 blunt bullets in `FRESH-EYES.md`.
+- [ ] **8. Fresh eyes on the pictures.** The story part is task 0. Blunt bullets in `FRESH-EYES.md` on what looks weak.
 - [ ] **9. Claude's shots (2, 3, 4, 6, then 1)**, once marked Done in `STATUS.md`: one improvement each that a player
       would notice without being told.
 - [ ] **10. Wild card.** One thing nobody asked for.

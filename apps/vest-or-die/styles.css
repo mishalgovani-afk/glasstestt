@@ -173,6 +173,8 @@ button.down > .in, button.down > .blob > :is(.bd, .hi) { transform: translateY(4
   .cta { bottom: calc(50px + var(--sb)); } .clockin { height: 76px; width: 300px; } .clockin > .in { font-size: 33px; } .ui .punch { height: 46px; } .ui .fine { margin-top: 9px; max-width: none; } .tape { padding: 5px 0 calc(5px + var(--sb)); }
   .ui .balloon { min-height: 90px; padding: 20px 22px; font-size: 19px; }
   .sheet { max-width: 760px; padding: 10px 20px 14px; } .ui .ending dl { grid-template-columns: repeat(4, 1fr); margin-top: 8px; } .ui .ending .acts { margin-top: 8px; } .newsbox { top: calc(var(--st) + 15px); } .news { padding: 10px 12px 8px; font-size: 16px; } .ui .rubber { margin: 14px auto 18px; font-size: 30px; } .ui .btn { height: 46px; }
+  .ending { padding: calc(8px + var(--st)) calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl)); } .ui .ending .sheet { max-width: 800px; } .ending .body { columns: 2; column-gap: 28px; } .ending header { column-span: all; }
+  .ui .ending .rubber { margin: 12px auto 12px; font-size: 26px; } .ending .verdict { font-size: 16px; } .ui .ending .cliff { font-size: 15px; margin-top: 8px; } .ui .ending dl { grid-template-columns: 1fr 1fr; } .ending dl div { padding: 3px 0; } .ui .ending h3 { margin: 10px 0 4px; break-after: avoid; } .ui .ending li { font-size: 14.5px; padding: 1px 0 1px 20px; break-inside: avoid; } .ending li::before { top: 7px; }
   .cine .top { height: calc(6% + var(--st)); } .c1 { font-size: 18px; }
 }
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) { .act { height: 50px; } .tab { height: 54px; } .phone { gap: 6px; } .ctl { gap: 7px; } .phone .acts { gap: 8px; } }

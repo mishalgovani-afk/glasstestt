@@ -24,7 +24,7 @@ export function createDialogue(root, audio, keys) {
     const b = boil(blob(bal, { r: 24, wob: 2.4, tail: solo ? null : { side: 'top', at: 0.64, len: 30, lean: 20, width: 36 } }));
     blob(tag, { r: 9, wob: 1.2 });
     live.textContent = `${name}: ${text}`;
-    const spans = [...p.children], v = audio.say(id), guess = words.length * 0.3 + 0.7;
+    const spans = [...p.children], v = audio.say(id, text), guess = words.length * 0.3 + 0.7;
     const dur = Math.max(0.5, v?.duration || guess), chars = words.map((x) => x.length + 1), total = chars.reduce((a, c) => a + c, 0);
     if (v) try { onVoice?.(v); } catch { /* the line still plays */ }
     let acc = 0; const at = chars.map((c) => { const t = (acc / total) * dur * 0.94; acc += c; return t; });

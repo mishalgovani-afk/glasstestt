@@ -54,7 +54,7 @@ export function createDirector({ ctx, shots, audio, bar }) {
       const inn = Math.max(0, 1 - lt / 0.45), left = S.dur - lt, next = shots[i + 1]?.enter;
       if (S.enter === 'flash') f.flash = Math.max(f.flash, inn * inn);
       if (S.enter === 'melt') f.warp += inn * 5;
-      if (next === 'melt' && left < 0.7) f.warp += (1 - left / 0.7) * 5;
+      if (next === 'melt' && left < 0.3) f.warp += (1 - left / 0.3) * 5;
       if (next === 'flash' && left < 0.12) f.flash = Math.max(f.flash, 1 - left / 0.12);
       if (i === 0) f.fade = Math.max(f.fade, 1 - lt / 1.5);
       bar?.progress((before + lt) / total);
