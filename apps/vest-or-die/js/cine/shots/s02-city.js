@@ -9,13 +9,13 @@ const WIDE = [
   [0, 0, 74, 182, 0, 60, 60, 84, 0.25], [1.3, 3, 56, 160, 0, 48, 40, 66, 0.1], [2.8, 12, 33, 136, 4, 38, 40, 54, -0.16], [4.4, 14, 25, 116, -2, 31, 40, 52, -0.2], [5.9, 4, 28, 98, 0, 50, 0, 40, 0.05], [7.4, -5, 29, 84, 0, 50, 0, 38, 0.02],
   [8.7, -8, 24, 69, 2, 24, 20, 56, 0.2], [10.2, 2, 21, 52, -9, 22, 20, 50, 0.04], [11.3, 5, 17, 36, -16, 14, -20, 60, -0.18],
   [12.1, -33, 6, 0, -30, 15, -30, 52, -0.1], [12.75, -29, 6, 1, -29, 14.5, -30, 50, -0.05], [12.98, -13, 7, 0, -11, 13, -30, 56, 0.08], [13.45, -10, 6.5, 1, -9.5, 13, -30, 51, 0.03], [13.7, 7, 7, 0, 9, 13, -30, 56, -0.08], [14.2, 10, 6, 1, 10, 13, -30, 51, -0.04], [14.45, 26, 7, 1, 28, 13, -30, 56, 0.08], [15.1, 29, 6, 3, 29, 13.5, -30, 51, 0.03], [15.6, 24, 11, 14, 16, 14, -30, 60, 0.05],
-  [17.0, 8, 36, 66, 0, 40, -30, 60, -0.04], [18.3, -6, 42, 76, 0, 43, -32, 54, 0.02], [19.4, -8, 40, 76, 0, 47, -40, 54, 0.0], [20.9, 0, 28, 66, 0, 82, -90, 56, -0.02], [22, 2, 24, 56, 0, 98, -95, 50, 0],
+  [17.0, 8, 36, 66, 0, 40, -30, 60, -0.04], [18.3, -6, 42, 76, 0, 43, -32, 54, 0.02], [19.4, -8, 40, 76, 0, 47, -40, 54, 0.0], [20.9, 0, 30, 72, 0, 70, -90, 58, -0.02], [22, 2, 26, 64, 0, 82, -95, 52, 0],
 ];
 const TALL = [
   [0, 0, 74, 182, 0, 60, 60, 92, 0.25], [1.3, 3, 56, 160, 0, 48, 40, 80, 0.1], [2.8, 12, 33, 136, 4, 36, 40, 70, -0.14], [4.4, 14, 26, 118, 0, 31, 40, 70, -0.16], [5.9, 4, 27, 98, 0, 42, 0, 62, 0.04], [7.4, -5, 28, 84, 0, 42, 0, 60, 0.02],
-  [8.7, -6, 24, 70, 3, 23, 20, 72, 0.16], [10.2, -1, 21, 56, -8, 19, 20, 72, 0.03], [11.3, 3, 17, 38, -16, 12, -20, 74, -0.16],
+  [8.7, -6, 24, 70, 3, 23, 20, 72, 0.16], [10.3, 2, 21, 57, -11, 19, 20, 74, 0.03], [11.3, 3, 17, 38, -18, 12, -20, 74, -0.16],
   [12.1, -32, 5, 6, -30, 11, -30, 62, -0.08], [12.75, -29.5, 5, 7, -29.5, 11, -30, 60, -0.04], [12.98, -12, 6, 5, -11, 10, -30, 66, 0.07], [13.45, -10, 5.5, 6, -9.8, 10, -30, 61, 0.03], [13.7, 8, 6, 5, 9, 10, -30, 66, -0.07], [14.2, 10, 5, 6, 10, 10, -30, 61, -0.03], [14.45, 28, 6, 6, 29, 10, -30, 66, 0.07], [15.1, 30, 5, 8, 30, 10.5, -30, 61, 0.03], [15.6, 22, 12, 24, 14, 13, -30, 70, 0.05],
-  [17.0, 6, 36, 92, 3, 28, -30, 74, -0.04], [18.3, -4, 40, 104, 3, 32, -30, 68, 0.02], [19.4, -5, 40, 102, 3, 38, -40, 68, 0.0], [20.9, 0, 30, 92, 0, 66, -90, 64, -0.02], [22, 1, 28, 82, 0, 78, -95, 58, 0],
+  [17.0, 6, 36, 92, 3, 28, -30, 74, -0.04], [18.3, -4, 40, 104, 3, 32, -30, 68, 0.02], [19.4, -5, 40, 102, 3, 38, -40, 68, 0.0], [20.9, 0, 32, 96, 0, 58, -90, 64, -0.02], [22, 1, 30, 88, 0, 66, -95, 59, 0],
 ];
 
 export default {
@@ -36,7 +36,7 @@ export default {
       if (Math.abs(P.x) < 24 && P.z < 120 && P.z > -60) K.y = Math.min(K.y, 9 + rnd(i) * 6);
       if (Math.abs(P.x) < 54 && P.z < 46 && P.z > -62) K.y = P.z > -46 ? 0.3 : 2 + rnd(i, 2) * 4;
       M.compose(P, Q, K); city.setMatrixAt(i, M); }
-    const sprawl = skyline({ count: low ? 200 : 330, inner: 1, radius: 86, seed: 29, scale: 0.42, fog: '#e8482c' }); Object.assign(sprawl.material.uniforms, { near: { value: 50 }, far: { value: 330 }, sun: city.material.uniforms.sun }); scene.add(sprawl);
+    const sprawl = skyline({ count: low ? 180 : 290, inner: 1, radius: 86, seed: 29, scale: 0.42, fog: '#e8482c' }); Object.assign(sprawl.material.uniforms, { near: { value: 50 }, far: { value: 330 }, sun: city.material.uniforms.sun }); scene.add(sprawl);
     for (let i = 0; i < sprawl.count; i++) { sprawl.getMatrixAt(i, M); M.decompose(P, Q, K); P.z = P.z * 1.15 + 52; P.x *= 0.8; K.y = Math.min(K.y, 10); if (P.z < 34 && P.z > -26) K.y = P.z < 12 ? 0.01 : 1.6; if (P.z <= -26 && P.z > -50) K.y = 0.01; M.compose(P, Q, K); sprawl.setMatrixAt(i, M); }
     const ground = mesh(new THREE.PlaneGeometry(1000, 1000).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 } }, vertexShader: 'varying vec3 p; varying float d; void main(){ vec4 w = modelMatrix * vec4(position,1.); p = w.xyz; vec4 m = viewMatrix * w; d = -m.z; gl_Position = projectionMatrix * m; }',
       fragmentShader: `varying vec3 p; varying float d; uniform float t; float h(vec2 q){ return fract(sin(dot(q, vec2(12.9,78.2))) * 43758.5); }
@@ -129,10 +129,10 @@ export default {
     const dust = smog(Array.from({ length: 12 }, (_, i) => [(rnd(i, 21) - 0.5) * 70, 0, -22 + rnd(i, 22) * 16, 22 + rnd(i, 23) * 14, 0.8]), { top: '#ffd9a0', low: '#d13a5a' }); scene.add(dust);
 
     // ---- The owner
-    const tower = ctx.assets.glb('tower'), hq = new THREE.Group(); hq.position.set(0, -2, -88); hq.scale.setScalar(1.3); scene.add(hq); const bx = new THREE.Box3().setFromObject(tower);
+    const tower = ctx.assets.glb('tower'), hq = new THREE.Group(); hq.position.set(0, -2, -92); scene.add(hq); const bx = new THREE.Box3().setFromObject(tower);
     if (tower.userData.standIn || bx.isEmpty()) { const n = 24, im = new THREE.InstancedMesh(bar, bars.material, n); im.frustumCulled = false; for (let i = 0; i < n; i++) { const g = 4.6 - i * 0.14; O.position.set(Math.sin(i * 0.5) * 1.2, i * 6.6, 0); O.rotation.set(0, i * 0.11, 0); O.scale.set(g, 2.15, g * 1.5); O.updateMatrix(); im.setMatrixAt(i, O.matrix); } hq.add(im); }
     else { const s = 165 / (bx.max.y - bx.min.y); tower.scale.setScalar(s); tower.position.set(0, -bx.min.y * s, 0); tower.traverse((m) => { if (m.isMesh && m.name === 'windows') { m.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.6), fog: false }); } }); hq.add(tower); }
-    const hqSign = sign(46, 9, (x, w, h) => { x.fillStyle = 'rgba(26,11,46,.9)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 30); x.fill(); word(x, 'OMNIGORGE', w / 2, h * 0.54, w * 0.88, h * 0.76, '#ffd23a'); }, { px: 16, transparent: true, glow: 2.2 }); hqSign.material.fog = false; hqSign.position.set(0, 118, 24); hq.add(hqSign);
+    const hqSign = sign(46, 9, (x, w, h) => { x.fillStyle = 'rgba(26,11,46,.9)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 30); x.fill(); word(x, 'OMNIGORGE', w / 2, h * 0.54, w * 0.88, h * 0.76, '#ffd23a'); }, { px: 16, transparent: true, glow: 2.2 }); hqSign.material.fog = false; hqSign.position.set(0, 118, 24); if (tower.userData.standIn) hq.add(hqSign);
 
     // ---- Coins: a curtain we tear through, then a drizzle that never quite stops
     const near = coinRain(mats.gold, { count: low ? 90 : 190, box: [26, 30, 34], speed: 13, size: 2.1 }), far = coinRain(mats.gold, { count: low ? 60 : 130, box: [120, 90, 90], speed: 16, size: 1.5 }); scene.add(near, far);
@@ -164,7 +164,7 @@ export default {
           const chew = t > bite ? Math.abs(Math.sin((t - bite) * 9)) * 0.22 * Math.exp(-(t - bite) * 0.6) : 0, op = t < bite ? 0.42 + 0.28 * E.io(E.seg(t, 9.2, 10.1)) : 0; const shut = t > bite - 0.09 ? 1 - E.seg(t, bite - 0.09, bite) : 1; const a2 = op * shut + chew; jaws[0].rotation.x = -a2; jaws[1].rotation.x = a2 * 0.8; jaws[0].position.y = 1.3; jaws[1].position.y = -1.3; const b = t > bite ? Math.exp(-(t - bite) * 5) * 0.16 : 0; maw.scale.set(1 + b, 1 - b, 1 + b); }
 
         zzz.visible = doomA.visible = stands.visible = t < 12;
-        hq.visible = t > 15.4; hq.position.y = -2 - 230 * (1 - E.out(E.seg(t, 15.5, 18.2)));
+        hq.visible = t > 15.4; hq.position.y = -2 - 180 * (1 - E.out(E.seg(t, 15.5, 18.2)));
         // The hand: up it comes, then it drums its fingers, because it is waiting for you
         const up = E.back(E.seg(t, 15.5, 17.3)), y = 60 * up; hand.position.y = y - 15 * E.io(E.seg(t, 19.5, 21.6)); hand.rotation.z = drift(t * 0.6, 4) * 0.012 * up + quake * Math.sin(t * 38) * 0.004; giant.visible = t > 15.3; for (const r of rings) r.visible = t > 15.3;
         for (let i = 0; i < 4; i++) { let p = 0; for (let n = 0; n < 4; n++) { const q = t - (17.75 + n * 0.98 + (3 - i) * 0.13); if (q > 0 && q < 0.42) p = Math.sin((q / 0.42) * Math.PI); } const pr = p * 6.5; press.value.setComponent(i, pr); const s = seats[i], hop = 1 + 0.06 * Math.max(0, Math.sin((t - 12.15 - i * 0.74) * 9)) * Math.exp(-Math.abs(t - 12.3 - i * 0.74) * 3); s.position.set(FX[i], pr, -pr * 0.35); s.rotation.set(0, quake * 0.03 * Math.sin(t * 31 + i), (quake * Math.sin(t * 23 + i * 2) * 0.03)); s.scale.set(2 - hop, hop, 2 - hop); }
@@ -173,7 +173,7 @@ export default {
         const q = t - 15.55; boards.visible = q > 0 && q < 4; if (boards.visible) for (let i = 0; i < boards.count; i++) { const a = rnd(i, 1) * 6.283, v = 6 + rnd(i, 2) * 26, d = 6 + rnd(i, 3) * 26, u = 22 + rnd(i, 4) * 36, k = Math.max(0, q - rnd(i, 6) * 0.7); O.position.set(Math.cos(a) * (d + v * k), Math.max(-6, -3 + u * k - 21 * k * k), PALM + Math.sin(a) * (d * 0.6 + v * k)); O.rotation.set(k * 4 + i, k * 3 * rnd(i, 7), i); O.scale.setScalar(0.8 + rnd(i, 5) * 2.6); O.updateMatrix(); boards.setMatrixAt(i, O.matrix); } boards.instanceMatrix.needsUpdate = boards.visible;
         dust.visible = t > 15.3; dust.userData.update(t); dust.position.y = 0 + 4 * E.out(E.seg(t, 15.4, 17)); dust.scale.setScalar(1 + 0.4 * E.out(E.seg(t, 15.4, 18)));
 
-        near.visible = t < 3.4; if (near.visible) { near.position.set(o[0], o[1] + 30 * E.in(E.seg(t, 0.9, 2.6)), o[2] - 13); near.userData.update(t); } far.visible = t < 6 || t > 16.8; if (far.visible) { far.position.set(o[0] * 0.5, t < 6 ? o[1] + 30 * E.seg(t, 2, 6) : 60, t < 6 ? o[2] - 60 : -20); far.userData.update(t); }
+        near.visible = t < 3.4; if (near.visible) { near.position.set(o[0], o[1] + 30 * E.in(E.seg(t, 0.9, 2.6)), o[2] - 13); near.userData.update(t); } far.visible = t < 6 || t > 16.8; if (far.visible) { far.count = t < 6 ? far.instanceMatrix.count : 46; far.position.set(o[0] * 0.5, t < 6 ? o[1] + 30 * E.seg(t, 2, 6) : 60, t < 6 ? o[2] - 60 : -20); far.userData.update(t); }
         gfx.fx.exposure = 1 + 0.9 * (1 - E.out(E.seg(t, 0, 1.2))); gfx.fx.warp = 0.7 * (1 - E.seg(t, 0, 1)) + 0.5 * quake * up + 1.6 * E.in(E.seg(t, 20.8, 22)); gfx.fx.ca = (slap + slap2) * 0.006 + quake * 0.003; gfx.fx.flash = Math.max(t > 6.55 && t < 6.62 ? 0.35 : 0, t > 7.35 && t < 7.41 ? 0.3 : 0);
         const B = ctx.beat, sfx = (n) => () => ctx.audio.sfx(n); B('burst', t, 0.05, sfx('coin')); B('fly', t, 1.4, sfx('whoosh')); B('tag', t, 6.55, sfx('slam')); B('hike', t, 7.35, sfx('stamp')); B('bite', t, bite, sfx('bite')); B('whip', t, 11.5, sfx('whoosh')); for (let i = 0; i < 4; i++) B(`co${i}`, t, 12.2 + i * 0.74, sfx('ding')); B('rise', t, 15.5, sfx('slam')); for (let n = 0; n < 3; n++) B(`drum${n}`, t, 18 + n * 0.98, sfx('tick'));
       },
