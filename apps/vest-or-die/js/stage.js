@@ -20,17 +20,27 @@ const SCENES = {
   boardroom: { set: 'set-boardroom', rig: 'sick-board', grade: 'sick-board', env: 'gold', sky: 'bile', gain: 1.5, dread: 1, tint: '#8f9050', haze: '#1c0a2c', dirt: 1, pool: 0.07, who: [-0.62, -0.5] },
 };
 export const GAME_ASSETS = ['set-elevator', 'set-basement', 'set-door', 'char-dolores', 'char-brenda', 'char-kevin', 'char-gorge', 'char-hr9000', 'char-ann', 'char-folder'];
+const axes = ['x', 'y', 'z'];
 const damp = THREE.MathUtils.damp, tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3();
 
+// Window listeners must not retain a completed chapter's rooms on replay.
+const input = { x: 0, y: 0 };
+let listening = false;
+function listen() {
+  if (listening) return;
+  listening = true;
+  addEventListener('pointermove', (e) => { input.x = (e.clientX / innerWidth - 0.5) * 2; input.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
+  addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; input.x = Math.max(-1, Math.min(1, e.gamma / 28)); input.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 34)); }, { passive: true });
+}
+
 export function createStage(ctx) {
+  listen(); input.x = input.y = 0;
   const { gfx, assets, cast, audio } = ctx, rooms = new Map(), actors = new Map();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 400);
-  const eye = new THREE.Vector3(0, 1.55, 2), aim = new THREE.Vector3(0, 1.5, 0), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+  const eye = new THREE.Vector3(0, 1.55, 2), aim = new THREE.Vector3(0, 1.5, 0), ptr = { sx: 0, sy: 0 };
+  let focus = null;
   let room = null, def = SCENES.basement, who = null, t = 0, phone = 0, phoneT = 0, heat = 0, heatT = 0, warp = 0, fade = 1, fadeT = 0, kick = 0, voice = null;
   let spike = 0, loss = 0, dread = 0, lean = 0, seen = 0, seenT = 14, side = 1, inside = 0, insideT = 0; // spike: bad news, fading over a few seconds
-
-  addEventListener('pointermove', (e) => { ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
-  addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; ptr.x = Math.max(-1, Math.min(1, e.gamma / 28)); ptr.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 34)); }, { passive: true });
 
   function build(d) {
     const key = `${d.set}|${d.rig}|${d.coat || ''}`; if (rooms.has(key)) return rooms.get(key);
@@ -66,7 +76,10 @@ export function createStage(ctx) {
       next.ready ??= gfx.compile(next.scene, camera);
       await next.ready;
       if (changing) { await fadeOut; audio.sfx('whoosh'); }
-      def = d; room = next; gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool; { const c = d.focus && room.spot(d.focus); room.rot.gC.value.copy(c || room.actorAt).y += c ? 0.9 : 1.5; } inside = insideT = 0; seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
+      def = d; room = next; gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool;
+      focus = d.focus && room.spot(d.focus);
+      room.rot.gC.value.copy(focus || room.actorAt).y += focus ? 0.9 : 1.5;
+      inside = insideT = 0; seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
       eye.copy(room.cam); aim.copy(room.look); fadeT = 0; warp = Math.max(warp, 0.8);
     },
     /** Door Nine: { door: 0..1, drum: 1, crowd: 0..1, inside: 0 | 1 }. */
@@ -92,7 +105,7 @@ export function createStage(ctx) {
     greed(x) { heatT = Math.max(0, Math.min(1, x)); loss = Math.max(0, Math.min(1, -x * 2)); },
     frame(dt, raw) {
       if (!room) return false; t += dt;
-      ptr.sx = damp(ptr.sx, ptr.x, 3, dt); ptr.sy = damp(ptr.sy, ptr.y, 3, dt);
+      ptr.sx = damp(ptr.sx, input.x, 3, dt); ptr.sy = damp(ptr.sy, input.y, 3, dt);
       phone = damp(phone, phoneT, 5, dt); heat = damp(heat, heatT, 2.5, dt); warp = damp(warp, 0, 2.6, dt); fade = damp(fade, fadeT, 14, dt); kick = damp(kick, 0, 7, dt);
       const P = gfx.portrait(), still = calm(), A = still ? 0.2 : 1; // reduced motion: keep the filth, lose the movement
       spike = damp(spike, 0, 0.9, dt); dread = damp(dread, Math.min(1.35, def.dread + spike * 0.45 + loss * 0.35), 2.5, dt);
@@ -107,19 +120,19 @@ export function createStage(ctx) {
       // Frame the head: on upright phones the actor sits in the upper half, clear of the UI
       const headY = who?.head ? who.head.getWorldPosition(tmp2).y : room.look.y;
       const wantAim = tmp.copy(room.look), low = !P && innerHeight < 520, dist = (P ? 2.15 : 2.0) - def.dread * 0.12 - lean * (0.5 + def.dread * 0.6), half = dist * Math.tan(((P ? 47 : 38) * Math.PI) / 360);
-      const foc = def.focus && !who && room.spot(def.focus);
+      const foc = !who && focus;
       // Top of the hair sits just under the stats bar; everything below the chest belongs to the UI
       if (who) wantAim.set(room.actorAt.x, headY + who.tall - half * (P ? 0.74 : low ? 1.02 : 0.7), room.actorAt.z);
       if (!who && def.low) { wantAim.y = def.low; wantAim.x += 0.16; }
       if (foc) wantAim.copy(foc).y = P ? 0.75 : 1.05;
       const aimY = wantAim.y; wantAim.y -= phone * (P ? 0.3 : 0.08); wantAim.x += (def.side || 0) * 0.3 + (P ? 0 : phone * 0.45);
-      for (const a of ['x', 'y', 'z']) aim[a] = damp(aim[a], wantAim[a], 4, dt);
+      for (const a of axes) aim[a] = damp(aim[a], wantAim[a], 4, dt);
       tmp.copy(room.cam); if (who) { tmp.y = THREE.MathUtils.lerp(aimY, headY, 0.45); tmp.z = room.actorAt.z + dist; } tmp.z += phone * 0.12; tmp.x += (def.side || 0);
       if (foc) { tmp.set(foc.x * 0.5, 1.6, foc.z + (P ? 3.1 : 2.7)); }
       if (room.live) { inside = damp(inside, insideT, 1.1, dt); if (inside > 0.001) { tmp.lerp(tmp3.set(0, 1.75, -3.9), inside); aim.lerp(tmp3.set(0, 0.25, -7), inside); } room.rot.gC.value.z = room.actorAt.z - 5 * inside; room.live.update(dt, t, !!who); }
       const sh = still ? 0 : (def.shake || 0) * 0.004 + (def.alarm ? 0.004 : 0) + kick * 0.03, sw = dread * A;
       tmp.x += ptr.sx * 0.11 + Math.sin(t * 0.53) * 0.018 * A + Math.sin(t * 0.31 + 1) * 0.07 * sw + Math.sin(t * 31) * sh; tmp.y += -ptr.sy * 0.06 + Math.sin(t * 0.71) * 0.012 * A + Math.sin(t * 0.43) * 0.03 * sw + Math.sin(t * 37) * sh;
-      for (const a of ['x', 'y', 'z']) eye[a] = damp(eye[a], tmp[a], 6, dt);
+      for (const a of axes) eye[a] = damp(eye[a], tmp[a], 6, dt);
       camera.position.copy(eye); camera.lookAt(aim); camera.rotateZ(Math.sin(t * 0.4) * 0.006 * A + Math.sin(t * 0.27) * 0.035 * sw + spike * 0.03 * A * Math.sin(t * 1.1) + ptr.sx * -0.012 + heat * Math.sin(t * 1.3) * 0.02 * A);
       const fov = (P ? 47 : 38) - phone * 3 - heat * 2; if (Math.abs(camera.fov - fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
       // Lamps die one at a time, then all at once for too long. The face keeps enough light to read.
