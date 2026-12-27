@@ -37,7 +37,8 @@ export function createStage(ctx) {
     const r = { key, scene, model, rig, lamps, baked, sky, shadow, spot, actorAt, cam: spot('spot_cam', [0, 1.55, 1.7]), look: spot('spot_look', [0, 1.45, 0]) };
     rooms.set(key, r); return r;
   }
-  const actor = (name) => { if (!actors.has(name)) { const a = cast.make(name); a.enter = 0; actors.set(name, a); } return actors.get(name); };
+  const actor = (name) => { if (!actors.has(name)) { const a = cast.make(name); a.enter = 0; a.root.updateMatrixWorld(true); // how far hair, hats and aerials rise above the neck
+    a.tall = Math.min(0.85, new THREE.Box3().setFromObject(a.head).max.y - a.head.getWorldPosition(tmp).y); actors.set(name, a); } return actors.get(name); };
 
   return {
     camera,
@@ -73,12 +74,15 @@ export function createStage(ctx) {
       }
       // Frame the head: on upright phones the actor sits in the upper half, clear of the UI
       const headY = who?.head ? who.head.getWorldPosition(tmp2).y : room.look.y;
-      const wantAim = tmp.copy(room.look); if (who) { wantAim.x = room.actorAt.x; wantAim.z = room.actorAt.z; wantAim.y = headY + (P ? -0.22 : 0.02); }
-      if (def.focus && !who) { const f = room.spot(def.focus); if (f) wantAim.copy(f); }
-      wantAim.y -= phone * (P ? 0.42 : 0.08); wantAim.x += (def.side || 0) * 0.3 + (P ? 0 : phone * 0.45);
+      const wantAim = tmp.copy(room.look), dist = P ? 2.15 : 2.0, half = dist * Math.tan(((P ? 47 : 38) * Math.PI) / 360);
+      const foc = def.focus && !who && room.spot(def.focus);
+      // Top of the hair sits just under the stats bar; everything below the chest belongs to the UI
+      if (who) wantAim.set(room.actorAt.x, headY + who.tall - half * (P ? 0.74 : 0.7), room.actorAt.z);
+      if (foc) wantAim.copy(foc).y = P ? 0.75 : 1.05;
+      const aimY = wantAim.y; wantAim.y -= phone * (P ? 0.3 : 0.08); wantAim.x += (def.side || 0) * 0.3 + (P ? 0 : phone * 0.45);
       for (const a of ['x', 'y', 'z']) aim[a] = damp(aim[a], wantAim[a], 4, dt);
-      tmp.copy(room.cam); if (who) { tmp.y = headY + 0.03; } const back = P ? 0.18 : 0; tmp.z += back + phone * 0.15; tmp.x += (def.side || 0);
-      if (def.focus && !who) { const f = room.spot(def.focus); if (f) tmp.lerp(f, 0.3).setY(1.7); }
+      tmp.copy(room.cam); if (who) { tmp.y = THREE.MathUtils.lerp(aimY, headY, 0.45); tmp.z = room.actorAt.z + dist; } tmp.z += phone * 0.12; tmp.x += (def.side || 0);
+      if (foc) { tmp.set(foc.x * 0.5, 1.6, foc.z + (P ? 3.1 : 2.7)); }
       const sh = (def.shake || 0) * 0.004 + (def.alarm ? 0.004 : 0) + kick * 0.03;
       tmp.x += ptr.sx * 0.11 + Math.sin(t * 0.53) * 0.018 + Math.sin(t * 31) * sh; tmp.y += -ptr.sy * 0.06 + Math.sin(t * 0.71) * 0.012 + Math.sin(t * 37) * sh;
       for (const a of ['x', 'y', 'z']) eye[a] = damp(eye[a], tmp[a], 6, dt);
