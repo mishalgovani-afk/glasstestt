@@ -40,7 +40,7 @@ const RUNS = {
       if (what === 'buy') { const i = await p.evaluate((x) => [...document.querySelectorAll('.goods .good')].findIndex((e) => __vod.kit.items[x].name === e.getAttribute('aria-label').replace(/, \$.*/, '')), id); if (i < 0) { bad('NOT FOR SALE', id); continue; } await hit(`.goods .good:nth-child(${i + 1})`); await wait(350); await shot(`${mode}-tag-${id}`); if (!(await hit('.do.go'))) log('cannot buy', id, await p.evaluate(() => document.querySelector('.tagp').innerText)); }
       else { const where = await find(id); if (where === null) { log('has no', id); continue; }
         if (what === 'move' || what === 'kevin') { const a = await at(`[data-at="${where}"]`), z = await at(`[data-at="${to || 'kevin'}"]`); await swipe(a.x, a.y, z.x, z.y, 8); if ((await find(id)) === where) bad('DRAG DID NOT TAKE', id, to); }
-        else { await hit(`[data-at="${where}"]`); await wait(300); await hit('.do', what === 'drop' ? 'Drop' : '$'); if (what === 'drop') { await wait(300); await hit('.do', 'Gone for good'); } if ((await find(id)) === where) bad('DID NOT', what, id); } }
+        else { if (!(await p.locator(`.cell.sel[data-at="${where}"]`).count())) await hit(`[data-at="${where}"]`); await wait(300); await hit('.do', what === 'drop' ? 'Drop' : '$'); if (what === 'drop') { await wait(300); await hit('.do', 'Gone for good'); } if ((await find(id)) === where) bad('DID NOT', what, id); } }
       await wait(350); await shot(`${mode}-${what}-${id}`);
     }
     log('bag', mode, JSON.stringify(await p.evaluate(() => __vod.state.bag))); await hit('.bagdone'); await wait(400);
