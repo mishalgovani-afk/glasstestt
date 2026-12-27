@@ -35,7 +35,7 @@ writes the closing message and reports to the session that asked for the chapter
 - `js/content/act1.js` lines and beats; `js/sim/story.js` runs them on a `host` (`js/main.js`). A host method that is missing falls back to a no-op in `NO_STAGE`, so a feature with no screen yet is skipped.
 - `js/sim/kit.js` is every action on the bag (`limit`, `clout`, `due`, `buy`, `sell`, `spend`...), `js/sim/bag.js` the places, `js/content/items.js` things and shops.
 - `js/ui/bag.js` is the bag, both shops, the scrap table (`mode: 'scrap'`) and the search. `ui.bag.allow(false)` hides it during work and trades. If the bag changes while a choice is up, the choice comes back as `'again'` and is asked afresh.
-- `js/minigames/` games are called `game(root, { audio, say, kit, ...opts })` and return a result; register them in `index.js` `slots`. `sort.js` is the model to follow.
+- `js/minigames/` games are called as `play({ root, audio, rng, state, kit, say, ...opts })` and return a result; register them in `index.js` `slots`. `sort.js` is the model to follow.
 - Beats: lift, brenda, sort1, kevin, hatch, sort2, recall, door, coffee, gorge, coat, tin, sort3, count, last. `?play&q=low&mute&seed=9&from=<beat>` starts at one. `window.__vod` has `kit`, `state`, `book`.
 - CSS class names are shared by the whole UI. `.done`, `.good`, `.fine`, `.slide` are taken; check before adding one.
 
@@ -65,7 +65,7 @@ Playwright scripts need `NODE_PATH=/opt/node22/lib/node_modules` and `python3 -m
 | Command | What it does |
 |---|---|
 | `node src/dev/bagshot.cjs 1..5` | First bag, hatch, coat, search, full bag: real taps and drags, with pictures `b-*.png` |
-| `node src/dev/sortshot.cjs sort1 prefix [skill] [setup js] [think ms]` | Plays a sorting round with real swipes |
+| `node src/dev/sortshot.cjs sort1 <path prefix> [skill] [setup js] [think ms]` | Plays a sorting round with real swipes |
 | `node src/dev/read.mjs choice=option ...` | Prints a playthrough as a script, instantly |
 | `node src/dev/model.mjs` | Who wins the desk, by skill |
 | `python3 src/dev/sheet.py out.png a.png b.png ...` | Pictures side by side |
