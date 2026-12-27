@@ -26,5 +26,6 @@ export const GRADES = {
   'sick-hr': g({ exposure: 0.9, sat: 0.95, contrast: 1.14, shadow: [0.06, 0.0, 0.11], high: [-0.04, 0.05, -0.02], bloom: 0.6, grain: 0.075, vignette: 0.68, ca: 0.0025 }),
   'sick-gorge': g({ exposure: 0.9, sat: 1.02, contrast: 1.18, shadow: [0.11, 0.0, 0.11], high: [0.04, 0.02, -0.08], bloom: 0.5, grain: 0.08, vignette: 0.72, ca: 0.0028 }),
   'sick-crash': g({ exposure: 0.92, sat: 1.05, contrast: 1.2, shadow: [0.13, 0.0, 0.12], high: [0.03, 0.03, -0.08], bloom: 0.55, grain: 0.085, vignette: 0.74, ca: 0.0035 }),
+  'sick-door': g({ exposure: 1.02, sat: 1.04, contrast: 1.14, shadow: [0.12, 0.0, 0.08], high: [0.06, 0.0, -0.07], bloom: 0.55, grain: 0.075, vignette: 0.62, ca: 0.002 }),
   'sick-board': g({ exposure: 0.92, sat: 1.0, contrast: 1.22, shadow: [0.055, 0.0, 0.11], high: [0.0, 0.05, -0.1], bloom: 0.5, grain: 0.095, vignette: 0.8, ca: 0.004 }),
 };

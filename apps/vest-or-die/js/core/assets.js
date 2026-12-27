@@ -5,9 +5,10 @@ import { MeshoptDecoder } from '../../vendor/three/addons/libs/meshopt_decoder.m
 import { clone as cloneScene } from '../../vendor/three/addons/utils/SkeletonUtils.js';
 import { paintSlot } from '../gfx/painters.js';
 import boardroom from '../sets/boardroom.js';
+import doornine from '../sets/doornine.js';
 
 // Sets made in code instead of Blender: name -> build(ctx)
-const CODE_SETS = { 'set-boardroom': boardroom };
+const CODE_SETS = { 'set-boardroom': boardroom, 'set-door': doornine };
 
 const at = (p) => new URL(`../../${p}`, import.meta.url).href;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

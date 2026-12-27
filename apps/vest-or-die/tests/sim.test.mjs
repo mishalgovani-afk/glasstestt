@@ -71,7 +71,7 @@ test('options: payoff, cap, worthless expiry, never below the stake', () => {
   m.shock('AIRR', -50, 3);
   m.step(OPTION_SECONDS - 0.4); assert.equal(b.options.length, 2);
   m.step(0.6); assert.equal(b.options.length, 0);
-  assert.equal(b.cash, 800 + 1000);
+  assert.equal(b.cash, 800 + 100 * MAX_MULTIPLE);
   assert.equal(b.log.filter((e) => e.type === 'settle').length, 2);
 });
 

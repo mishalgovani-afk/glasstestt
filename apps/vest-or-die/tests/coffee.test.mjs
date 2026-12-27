@@ -4,8 +4,8 @@ import { slots } from '../js/minigames/index.js';
 import { balance } from '../js/minigames/coffee.js';
 import { ACT1 } from './helpers.mjs';
 
-test('pitch launches a 20-second coffee run', () => {
-  const game = slots[ACT1.beats.find(b => b.id === 'pitch').minigame];
+test('the ride with Gorge starts with a 20-second coffee run', () => {
+  const game = slots[ACT1.beats.find(b => b.id === 'gorge').play[0].minigame];
   assert.equal(game.id, 'coffee-run');
   assert.equal(game.seconds, 20);
 });

@@ -3,9 +3,11 @@ import { icons } from './icons.js';
 
 export const cast = {
   gorge: ['Sir Maximilian', 'tang'], brenda: ['Brenda', 'mag'], kevin: ['Kevin', 'lime'], dolores: ['Dolores', 'uv'],
-  hr9000: ['HR-9000', 'sky'], narrator: ['Narrator', 'ink'], ad: ['Sponsored', 'lime'], you: ['You', 'cream'],
+  hr9000: ['HR-9000', 'sky'], ann: ['Ann', 'tang'], folder: ['The woman with the folder', 'cream'], eddie: ['Eddie', 'cream'], phone: ['Your phone', 'lime'], voice: ['?', 'uv'], narrator: ['Narrator', 'ink'], ad: ['Sponsored', 'lime'], you: ['You', 'cream'],
 };
 export const who = (id) => cast[id] || [id ? id[0].toUpperCase() + id.slice(1) : '', 'cream'];
+
+const SIGNATURE = '<svg class="sig" viewBox="0 0 220 60" aria-label="One letter and a long line"><path d="M40 14C16 10 14 28 34 29 10 32 14 52 44 45 84 36 120 41 208 35"/></svg>';
 
 export function createDialogue(root, audio, keys) {
   let job = null, pick = null;
@@ -13,18 +15,18 @@ export function createDialogue(root, audio, keys) {
 
   async function say({ id, who: w, text, mood, onVoice }) {
     if (job) job.finish();
-    const [name, col] = who(w), solo = w === 'narrator' || w === 'you' || !w;
-    const layer = h('div', 'saylayer'), bal = h('button', `balloon m-${mood || 'neutral'} ${solo ? 'solo' : ''}`);
+    const [name, col] = who(w), solo = w === 'narrator' || w === 'you' || !w, far = w === 'eddie' || w === 'phone' || w === 'voice';
+    const layer = h('div', 'saylayer'), bal = h('button', `balloon m-${mood || 'neutral'} ${solo ? 'solo' : ''} ${w ? '' : 'note'} ${far ? 'far' : ''}`);
     const words = String(text).split(/\s+/);
     const p = h('span', 'txt', words.map((x) => `<span>${esc(x)}</span>`).join(' '));
     const tag = h('span', `name c-${col}`, esc(name)), more = h('span', 'more', icons.tap);
     bal.append(p, more); if (name) bal.append(tag);
     bal.setAttribute('aria-label', `${name}: ${text}. Continue`);
     layer.append(bal); root.append(layer);
-    const b = boil(blob(bal, { r: 24, wob: 2.4, tail: solo ? null : { side: 'top', at: 0.64, len: 30, lean: 20, width: 36 } }));
+    const b = boil(blob(bal, { r: 24, wob: 2.4, tail: solo || far ? null : { side: 'top', at: 0.64, len: 30, lean: 20, width: 36 } }));
     blob(tag, { r: 9, wob: 1.2 });
     live.textContent = `${name}: ${text}`;
-    const spans = [...p.children], v = audio.say(id, text), guess = words.length * 0.3 + 0.7;
+    const spans = [...p.children], v = id ? audio.say(id, text) : null, guess = words.length * 0.3 + 0.7;
     const dur = Math.max(0.5, v?.duration || guess), chars = words.map((x) => x.length + 1), total = chars.reduce((a, c) => a + c, 0);
     if (v) try { onVoice?.(v); } catch { /* the line still plays */ }
     let acc = 0; const at = chars.map((c) => { const t = (acc / total) * dur * 0.94; acc += c; return t; });
@@ -48,6 +50,34 @@ export function createDialogue(root, audio, keys) {
         v.done.then(showAll, showAll);
       }
       layer.addEventListener('click', J.tap);
+    });
+  }
+
+  // A thing to look at: a phone, a page, somebody's handwriting. Silent. Tap to put it down.
+  function card({ kind = 'paper', title, lines = [], foot, sign }) {
+    if (job) job.finish();
+    return new Promise((res) => {
+      const layer = h('div', 'saylayer'), el = h('button', `prop p-${kind}`), more = h('span', 'more', icons.tap);
+      el.innerHTML = `<b>${esc(title)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${sign ? SIGNATURE : ''}${foot ? `<small>${esc(foot)}</small>` : ''}`;
+      el.append(more); layer.append(el); root.append(layer); live.textContent = [title, ...lines, foot || ''].join('. ');
+      blob(el, kind === 'phone' ? { r: 26, wob: 1.6 } : kind === 'lcd' ? { r: 6, wob: 1 } : { kind: 'torn', r: 4, wob: 1.2 });
+      let t = 0; const J = job = {
+        finish() { if (job !== J) return; job = null; live.textContent = ''; layer.classList.add('out'); setTimeout(() => layer.remove(), 200); res(); },
+        tap() { if (t > 0.6) { audio.sfx('click'); J.finish(); } },
+        tick(dt) { t += dt; if (t > 0.9) el.classList.add('done'); },
+      };
+      layer.addEventListener('click', J.tap);
+    });
+  }
+
+  // The only thing to do next. Never timed, never stamped.
+  function tap(labels) {
+    if (job) job.finish();
+    return new Promise((res) => {
+      const wrap = h('div', 'gesture'); let done = false, age = 0;
+      const sel = (i) => { if (done || age < 0.3 || !labels[i]) return; done = true; pick = null; audio.sfx('click'); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 220); res(i); };
+      labels.forEach((l, i) => { const b = h('button', 'act1', `<span class="in">${esc(l)}</span>`); b.addEventListener('click', () => sel(i)); wrap.append(b); squish(b, { r: 18, wob: 2, shine: false }); });
+      root.append(wrap); pick = { sel, enter: () => sel(0), tick(dt) { age += dt; } };
     });
   }
 
@@ -101,9 +131,10 @@ export function createDialogue(root, audio, keys) {
     });
   }
   keys.push((e) => {
+    if (pick?.enter && (e.key === 'Enter' || e.key === ' ')) { if (!e.repeat) pick.enter(); return true; }
     if (pick && e.key >= '1' && e.key <= '9') { pick.sel(e.key - 1); return true; }
     if (job && (e.key === ' ' || e.key === 'Enter')) { if (!e.repeat) job.tap(); return true; }
     return false;
   });
-  return { say, choose, tick(dt) { job?.tick(dt); pick?.tick(dt); } };
+  return { say, choose, card, tap, note: (text) => say({ text }), tick(dt) { job?.tick(dt); pick?.tick(dt); } };
 }

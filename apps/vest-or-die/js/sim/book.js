@@ -1,7 +1,7 @@
 // The player's money: cash, shares, and 15-second options. Attach a market once: new Book(100, market) or book.attach(market).
 // Orders never throw. They return { ok: true, ... } or { ok: false, reason } with a reason short enough to show.
 export const OPTION_SECONDS = 15;
-export const MAX_MULTIPLE = 10;     // the most an option can pay, as a multiple of the stake
+export const MAX_MULTIPLE = 4;      // the most an option can pay, as a multiple of the stake
 const EDGE = 0.88;                  // average payback of a blind option: about 5% goes to the house
 const no = (reason) => ({ ok: false, reason });
 
@@ -48,7 +48,7 @@ export class Book {
     return this._note({ type: 'sell', sym, qty, price, dollars, profit: dollars - cost });
   }
 
-  /** What an option bought now would pay per $1 for each 1% move the right way (before the 10x cap). */
+  /** What an option bought now would pay per $1 for each 1% move the right way (before the cap). */
   leverage(sym) { return EDGE / (0.4 * this.market.sigma(sym, OPTION_SECONDS)); }
 
   option(sym, kind, dollars) {

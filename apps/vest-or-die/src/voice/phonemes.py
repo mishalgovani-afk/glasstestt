@@ -27,7 +27,6 @@ OVERRIDE = {  # lower-case word -> (American, British)
     'marvellous': ('mˈɑɹvələs', 'mˈɑːvələs'), 'layoff': ('lˈAˌɔf', 'lˈAˌɒf'), 'amuse': ('əmjˈuz', 'əmjˈuːz'), 'trembly': ('tɹˈɛmbli', 'tɹˈɛmbli'),   # missing or wrong in the dictionary
 }
 TAGS = {  # line id -> {word: which entry of the dictionary}. Homographs the dictionary would read the default way.
-    'h04': {'read': 'VBD'}, 'f20': {'read': 'VBN'},
 }
 PUNCT = re.compile(r'(\s*[;:,.!?—…“”]+\s*)')
 VOWELS, CONSONANTS = set('AIOQWYaiuæɑɒɔəɛɜɪʊʌᵻɐ'), set('bdfhjklmnpstvwzðŋɡɹɾʃʒʤʧθT')

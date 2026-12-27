@@ -30,7 +30,11 @@ export function rotSet(model, center, look) {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform float gT, gBreath; uniform vec3 gC;')
         .replace('#include <project_vertex>', `#include <project_vertex>
-        { vec3 g = (modelMatrix * vec4(transformed, 1.)).xyz; vG = g; vec3 d = g - gC; float k = smoothstep(.5, 2.4, length(d));
+        { vec4 lp = vec4(transformed, 1.);
+          #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp;
+          #endif
+          vec3 g = (modelMatrix * lp).xyz; vG = g; vec3 d = g - gC; float k = smoothstep(.5, 2.4, length(d));
           g += normalize(d + 1e-4) * k * gBreath * (sin(gT * .9 + g.y * 1.3 + g.x * .8) + .5 * sin(gT * .53 - g.y * 2.1 + g.z));
           g.x += k * gBreath * .8 * sin(gT * .41 + g.y * 2.4); mvPosition = viewMatrix * vec4(g, 1.); gl_Position = projectionMatrix * mvPosition; }`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform float gT, gPower, gDirt, gPool; uniform vec3 gC, gTint, gHaze; uniform sampler2D gTex;')

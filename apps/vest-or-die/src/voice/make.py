@@ -49,15 +49,19 @@ CAST = {
                      fx=pitch(.87) + ',equalizer=f=220:t=q:w=1:g=2,tremolo=f=5.5:d=0.06'),
     'hr9000':   dict(voice={'af_nicole': .35, 'af_sky': .65}, speed=1.0,
                      fx="aeval='val(0)*(0.72+0.28*sin(2*PI*62*t))':c=same,acrusher=bits=9:samples=2:mix=0.35:mode=log,highpass=f=220,lowpass=f=6800,aecho=0.8:0.6:11:0.25"),
+    'ann':      dict(voice={'bf_alice': .6, 'bf_emma': .4}, speed=.9, fx=pitch(.9) + ',equalizer=f=300:t=q:w=1:g=2,equalizer=f=2500:t=q:w=1:g=2'),
+    'folder':   dict(voice={'af_sarah': .6, 'af_alloy': .4}, speed=1.0, fx=pitch(.97) + ',highpass=f=120'),
+    'voice':    dict(voice={'bm_daniel': 1}, speed=.88, fx=pitch(1.02) + ',lowpass=f=3200,aecho=0.8:0.7:60|130:0.35|0.2'),
 }
+CAST['phone'] = CAST['ad']
+# Eddie on voicemail is the film's narrator, a little quicker, down a bad line. Keep the two voices the same.
+CAST['eddie'] = dict(voice=CAST['narrator']['voice'], speed=.92,
+                     fx='highpass=f=420,highpass=f=420,lowpass=f=2900,lowpass=f=2900,equalizer=f=1500:t=q:w=1:g=5,acrusher=bits=8:samples=2:mix=0.25:mode=log')
 ALIAS = {'hr-9000': 'hr9000', 'hr': 'hr9000', 'pa': 'hr9000', 'system': 'narrator'}
-BRITISH = {'narrator', 'brenda'}   # b* packs. a* packs were trained on American phonemes.
+BRITISH = {'narrator', 'brenda', 'eddie', 'ann', 'voice'}   # b* packs. a* packs were trained on American phonemes.
 
 EMPHASIS = {   # line id -> (phonemes, better phonemes)
     'c08a': ('ɪz juː', 'ɪz jˈuː'),
-    'b01': ('ɑː tɹˈakt', 'ˈɑː tɹˈakt'),          # was heard as "hugs attract"
-    'f02': ('sˌɜː', 'sˈɜː'),                     # was heard as "so max a million"
-    'shift_expose': ('wˈɑnt tə', 'wˈɑnt tu'),    # was heard as "wanna"
 }
 
 _sess = None

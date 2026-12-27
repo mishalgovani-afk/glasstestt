@@ -50,7 +50,7 @@ export function createUI(root, { audio } = {}) {
 
   let load = null;
   return {
-    say: talk.say, choose: talk.choose, trade: desk.trade, stats: hud.stats, ending,
+    say: talk.say, choose: talk.choose, note: talk.note, card: talk.card, tap: talk.tap, trade: desk.trade, stats: hud.stats, ending,
     title: (o) => { hud.show(false); return title(o); }, cine: (o) => { hud.show(false); return cine(o); },
     news: (n) => news.push(n),
     bindMarket(market, book, st) { state.market = market; state.book = book; state.state = st; desk.bind(); },

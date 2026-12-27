@@ -2,45 +2,51 @@
 import * as THREE from 'three';
 import { lightRig, contactShadow, createSky } from './gfx/env.js';
 import { rotSet, wear, dust, stranger, dyingLamps } from './gfx/sick.js';
+import { doorRig } from './sets/doornine.js';
+import { coat } from './sets/coat.js';
 import { calm } from './ui/shape.js';
 
 // dread builds through the chapter: it drives the sway, the lean, the edges, the lamps and the walls.
 // tint/haze/dirt/pool: what the light does to the set. who: where the stranger stands, relative to the actor.
 const SCENES = {
-  'elevator-down': { set: 'set-elevator', rig: 'sick-lift', grade: 'sick-lift', env: 'gold', shake: 0.5, dread: 0.3, tint: '#b8a860', haze: '#0e0418', dirt: 0.75, pool: 0.22, who: [0.5, -0.45] },
+  'elevator-down': { set: 'set-elevator', rig: 'sick-lift', grade: 'sick-lift', env: 'gold', coat: 'hung', shake: 0.5, dread: 0.3, tint: '#b8a860', haze: '#0e0418', dirt: 0.75, pool: 0.22, who: [0.5, -0.45] },
   basement: { set: 'set-basement', rig: 'sick-basement', grade: 'sick-basement', env: 'studio', dread: 0.42, tint: '#a9b878', haze: '#120722', dirt: 0.8, pool: 0.09, who: [-0.62, -1.7] },
   printer: { set: 'set-basement', rig: 'sick-basement', grade: 'sick-printer', env: 'studio', focus: 'spot_printer', gain: 3.2, dread: 0.52, tint: '#8fb096', haze: '#100a26', dirt: 0.8, pool: 0.05, who: [0.6, -1.5] },
   hr: { set: 'set-basement', rig: 'sick-hr', grade: 'sick-hr', env: 'studio', side: -0.5, dread: 0.62, tint: '#7fae90', haze: '#1a0630', dirt: 0.9, pool: 0.12, who: [-0.6, -1.5] },
   'elevator-gorge': { set: 'set-elevator', rig: 'sick-gorge', grade: 'sick-gorge', env: 'gold', shake: 0.6, dread: 0.72, tint: '#a07044', haze: '#1a0418', dirt: 0.9, pool: 0.3, who: [-0.5, -0.45] },
-  'trading-floor': { set: 'set-basement', rig: 'sick-alarm', grade: 'sick-crash', env: 'studio', alarm: true, dread: 0.85, tint: '#a8764e', haze: '#22041c', dirt: 0.95, pool: 0.08, who: [0.6, -1.5] },
+  'door-nine': { set: 'set-door', rig: 'sick-door', grade: 'sick-door', env: 'studio', dread: 0.6, tint: '#c08a70', haze: '#2a0410', gain: 2.9, dirt: 0.65, pool: 0.014, who: [-0.7, -2.2] },
+  'basement-eight': { set: 'set-elevator', rig: 'sick-hr', grade: 'sick-board', env: 'studio', gain: 0.32, dread: 1.1, tint: '#4a5a58', haze: '#03010a', dirt: 1, pool: 1.6, who: [-0.5, -0.45] },
+  'elevator-last': { set: 'set-elevator', rig: 'sick-lift', grade: 'sick-lift', env: 'gold', coat: 'folded', low: 0.85, dread: 0.2, tint: '#9a9078', haze: '#0a0418', dirt: 0.7, pool: 0.3, who: [0.5, -0.45] },
   boardroom: { set: 'set-boardroom', rig: 'sick-board', grade: 'sick-board', env: 'gold', sky: 'bile', gain: 1.5, dread: 1, tint: '#8f9050', haze: '#1c0a2c', dirt: 1, pool: 0.07, who: [-0.62, -0.5] },
 };
-export const GAME_ASSETS = ['set-elevator', 'set-basement', 'char-dolores', 'char-brenda', 'char-kevin', 'char-gorge', 'char-hr9000'];
-const damp = THREE.MathUtils.damp, tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+export const GAME_ASSETS = ['set-elevator', 'set-basement', 'set-door', 'char-dolores', 'char-brenda', 'char-kevin', 'char-gorge', 'char-hr9000', 'char-ann', 'char-folder'];
+const damp = THREE.MathUtils.damp, tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3();
 
 export function createStage(ctx) {
   const { gfx, assets, cast, audio } = ctx, rooms = new Map(), actors = new Map();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 400);
   const eye = new THREE.Vector3(0, 1.55, 2), aim = new THREE.Vector3(0, 1.5, 0), ptr = { x: 0, y: 0, sx: 0, sy: 0 };
   let room = null, def = SCENES.basement, who = null, t = 0, phone = 0, phoneT = 0, heat = 0, heatT = 0, warp = 0, fade = 1, fadeT = 0, kick = 0, voice = null;
-  let spike = 0, loss = 0, dread = 0, lean = 0, seen = 0, seenT = 14, side = 1; // spike: bad news, fading over a few seconds
+  let spike = 0, loss = 0, dread = 0, lean = 0, seen = 0, seenT = 14, side = 1, inside = 0, insideT = 0; // spike: bad news, fading over a few seconds
 
   addEventListener('pointermove', (e) => { ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
   addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; ptr.x = Math.max(-1, Math.min(1, e.gamma / 28)); ptr.y = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 34)); }, { passive: true });
 
   function build(d) {
-    const key = `${d.set}|${d.rig}`; if (rooms.has(key)) return rooms.get(key);
+    const key = `${d.set}|${d.rig}|${d.coat || ''}`; if (rooms.has(key)) return rooms.get(key);
     const scene = new THREE.Scene(); scene.background = new THREE.Color('#0a0414'); scene.environment = ctx.env(d.env); scene.environmentIntensity = 0.5;
     const model = assets.glb(d.set); scene.add(model); scene.updateMatrixWorld(true);
     const spot = (n, f) => { const o = model.getObjectByName(n); return o ? o.getWorldPosition(new THREE.Vector3()) : f && new THREE.Vector3(...f); };
     const actorAt = spot('spot_actor', [0, 0, 0]);
+    if (d.coat) { const c = coat(d.coat === 'folded'); c.position.copy(actorAt).add(new THREE.Vector3(...(d.coat === 'folded' ? [0.26, 0, -0.15] : [0.46, 1.44, -0.42]))); model.add(c); }
     const rig = lightRig(gfx, scene, d.rig, [actorAt.x, 1.5, actorAt.z]);
     const lamps = []; model.traverse((o) => { if (o.isMesh && o.name.startsWith('lamp_')) { o.material = o.material.clone(); lamps.push([o.material, o.material.color.clone()]); } });
     const rot = rotSet(model, actorAt, d), motes = dust(actorAt, d.tint), ghost = stranger(), dying = dyingLamps(lamps.length || 2); scene.add(motes.mesh, ghost);
     const lights = rig.children.filter((l) => l.isLight).map((l) => [l, l.intensity]);
     const sky = d.sky && createSky(gfx, d.sky); if (sky) scene.add(sky.mesh);
     const shadow = contactShadow(0.75, 0.7); shadow.position.set(actorAt.x, actorAt.y + 0.015, actorAt.z); shadow.visible = false; scene.add(shadow);
-    const r = { key, scene, model, lights, lamps, rot, motes, ghost, dying, sky, shadow, spot, actorAt, cam: spot('spot_cam', [0, 1.55, 1.7]), look: spot('spot_look', [0, 1.45, 0]) };
+    const live = d.set === 'set-door' && doorRig(model);
+    const r = { key, scene, live, model, lights, lamps, rot, motes, ghost, dying, sky, shadow, spot, actorAt, cam: spot('spot_cam', [0, 1.55, 1.7]), look: spot('spot_look', [0, 1.45, 0]) };
     rooms.set(key, r); return r;
   }
   const actor = (name) => { if (!actors.has(name)) { const a = cast.make(name); wear(a.root); a.enter = 0; a.root.updateMatrixWorld(true); // how far hair, hats and aerials rise above the neck
@@ -53,9 +59,11 @@ export function createStage(ctx) {
     async go(id) {
       const d = SCENES[id] || SCENES.basement;
       if (room && d !== def) { fadeT = 1; await new Promise((r) => setTimeout(r, 260)); audio.sfx('whoosh'); }
-      await assets.preload([d.set]); def = d; room = build(d); gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool; { const c = d.focus && room.spot(d.focus); room.rot.gC.value.copy(c || room.actorAt).y += c ? 0.9 : 1.5; } seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
+      await assets.preload([d.set]); def = d; room = build(d); gfx.grade(d.grade); room.rot.gTint.value.set(d.tint).multiplyScalar(d.gain || 1); room.rot.gHaze.value.set(d.haze); room.rot.gDirt.value = d.dirt; room.rot.gPool.value = d.pool; { const c = d.focus && room.spot(d.focus); room.rot.gC.value.copy(c || room.actorAt).y += c ? 0.9 : 1.5; } inside = insideT = 0; seen = 0; seenT = 7 + Math.random() * 8; room.ghost.visible = false; if (who) who.root.removeFromParent(); who = null; room.shadow.visible = false;
       eye.copy(room.cam); aim.copy(room.look); fadeT = 0; warp = Math.max(warp, 0.8);
     },
+    /** Door Nine: { door: 0..1, drum: 1, crowd: 0..1, inside: 0 | 1 }. */
+    show(o) { if (o.inside !== undefined) insideT = o.inside; if (o.door) { kick = 0.6; warp += 0.2; } room?.live?.show?.(o); },
     async actor(name, { mood = 'neutral' } = {}) {
       if (!name) { if (who) who.leaving = true; return; }
       await assets.preload([`char-${name}`]); const a = actor(name);
@@ -87,11 +95,13 @@ export function createStage(ctx) {
       const foc = def.focus && !who && room.spot(def.focus);
       // Top of the hair sits just under the stats bar; everything below the chest belongs to the UI
       if (who) wantAim.set(room.actorAt.x, headY + who.tall - half * (P ? 0.74 : low ? 1.02 : 0.7), room.actorAt.z);
+      if (!who && def.low) { wantAim.y = def.low; wantAim.x += 0.16; }
       if (foc) wantAim.copy(foc).y = P ? 0.75 : 1.05;
       const aimY = wantAim.y; wantAim.y -= phone * (P ? 0.3 : 0.08); wantAim.x += (def.side || 0) * 0.3 + (P ? 0 : phone * 0.45);
       for (const a of ['x', 'y', 'z']) aim[a] = damp(aim[a], wantAim[a], 4, dt);
       tmp.copy(room.cam); if (who) { tmp.y = THREE.MathUtils.lerp(aimY, headY, 0.45); tmp.z = room.actorAt.z + dist; } tmp.z += phone * 0.12; tmp.x += (def.side || 0);
       if (foc) { tmp.set(foc.x * 0.5, 1.6, foc.z + (P ? 3.1 : 2.7)); }
+      if (room.live) { inside = damp(inside, insideT, 1.1, dt); if (inside > 0.001) { tmp.lerp(tmp3.set(0, 1.75, -3.9), inside); aim.lerp(tmp3.set(0, 0.25, -7), inside); } room.rot.gC.value.z = room.actorAt.z - 5 * inside; room.live.update(dt, t, !!who); }
       const sh = still ? 0 : (def.shake || 0) * 0.004 + (def.alarm ? 0.004 : 0) + kick * 0.03, sw = dread * A;
       tmp.x += ptr.sx * 0.11 + Math.sin(t * 0.53) * 0.018 * A + Math.sin(t * 0.31 + 1) * 0.07 * sw + Math.sin(t * 31) * sh; tmp.y += -ptr.sy * 0.06 + Math.sin(t * 0.71) * 0.012 * A + Math.sin(t * 0.43) * 0.03 * sw + Math.sin(t * 37) * sh;
       for (const a of ['x', 'y', 'z']) eye[a] = damp(eye[a], tmp[a], 6, dt);

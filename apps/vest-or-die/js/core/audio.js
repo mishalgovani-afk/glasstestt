@@ -152,9 +152,13 @@ const TRIP = {
     filt(o, (t) => 260 + 210 * Math.sin(2.1 * t + 1.5 * Math.sin(3.7 * t)), 7); for (let i = 0; i < o.length; i++) o[i] *= arc(i / o.length); return o;
   },
 };
+// Somebody on the other end of the pipe, with a spoon. Unhurried.
+const taps = (n) => () => { const o = buf(n * 0.62 + 0.6); for (let i = 0; i < n; i++) { const at = i * 0.62; for (const [f, g, d] of [[196, 0.8, 0.2], [437, 1, 0.5], [1013, 0.5, 0.34], [1787, 0.25, 0.2]]) tone(o, { at, f, d, g, vib: 0.002, vr: 13 }); hiss(o, { at, d: 0.015, g: 0.6, cut: 1800 }); } return o; };
+Object.assign(DRAW, { knock2: taps(2), knock3: taps(3), knockfar: taps(3), knockfar2: taps(2),
+  drag() { const o = buf(2.2); hiss(o, { d: 2.1, g: 1, cut: (t) => 240 + 120 * Math.sin(t * 9) + 60 * Math.sin(t * 31), q: 2.5, shape: (u) => Math.min(1, u * 8) * (1 - u) ** 0.5 * (0.6 + 0.4 * Math.sin(u * 60)) }); tone(o, { f: (t) => 48 + 9 * Math.sin(t * 7), d: 2, w: 'saw', g: 0.3, a: 0.1, curve: 'flat' }); return filt(drive(o, 1.6), 700); } });
 for (const [n, draw] of Object.entries(TRIP)) DRAW[n] = () => apart(draw);
 const A_NOTE = { suck: 57, monks: 45, toll: 45, keys: 57, slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
-const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5 };
+const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5, knock2: 0.5, knock3: 0.5, knockfar: 0.16, knockfar2: 0.16, drag: 0.5 };
 
 /* ------------------------------------------------------------------ notes */
 

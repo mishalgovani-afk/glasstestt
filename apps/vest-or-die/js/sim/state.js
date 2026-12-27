@@ -9,7 +9,7 @@ export function makeRng(seed = 1) {
   };
 }
 
-export const START_CASH = 100;
+export const START_CASH = 70;
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function createState() {

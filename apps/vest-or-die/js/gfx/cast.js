@@ -16,7 +16,7 @@ const v = new THREE.Vector3(), q = new THREE.Vector3();
 
 export function createCast(assets, mats, gfx) {
   return {
-    names: ['gorge', 'brenda', 'kevin', 'dolores', 'hr9000'],
+    names: ['gorge', 'brenda', 'kevin', 'dolores', 'hr9000', 'ann', 'folder'],
     make(name, { ink = true } = {}) {
       const root = new THREE.Group(), model = assets.glb(`char-${name}`); root.add(model); root.name = name;
       const n = (id) => model.getObjectByName(id);

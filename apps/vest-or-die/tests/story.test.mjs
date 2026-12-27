@@ -5,222 +5,119 @@ import { play, CHOICES, ACT1, LINES, words } from './helpers.mjs';
 import { makeRng } from '../js/sim/state.js';
 
 const byId = new Set(LINES.map((l) => l.id));
-const script = (...ids) => (_, n) => ids[n] ?? 'timeout';
+const script = (...ids) => (_, n) => ids[n] ?? 'none';
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-const options = [
-  ['sign', 'read', 'haggle'],
-  ['improve', 'steal', 'credit'],
-  ['leak', 'pocket', 'shred'],
-  ['deck', 'air', 'coop'],
-  ['brenda', 'kevin', 'me', 'audit'],
-];
+const heard = (log, id) => log.said.includes(id);
+const saw = (log, re) => log.said.some((x) => re.test(x));
+const SWEARING = /fuck|bastard|shit|sod\b/i;
 
-test('dialogue fits the phone and has unique voice ids, known speakers and moods', () => {
+test('dialogue fits the phone, and nobody narrates', () => {
   assert.equal(byId.size, LINES.length);
   for (const l of LINES) {
     assert.ok(l.id && l.text.trim());
-    assert.ok(['narrator', 'dolores', 'brenda', 'kevin', 'gorge', 'hr9000'].includes(l.who), l.id);
+    assert.ok(['dolores', 'brenda', 'kevin', 'gorge', 'hr9000', 'ann', 'folder', 'eddie', 'phone', 'voice'].includes(l.who), l.id);
     assert.ok(['neutral', 'smug', 'angry', 'happy', 'scared', 'sad', 'shock'].includes(l.mood), l.id);
-    assert.ok(words(l.text) <= 18, `${l.id} has ${words(l.text)} words`);
+    assert.ok(words(l.text) <= 27, `${l.id} has ${words(l.text)} words`);
   }
 });
 
-test('every open path and timeout finishes, every line plays, and the act takes about five minutes', async () => {
-  assert.deepEqual(CHOICES.map(b => b.options.map(o => o.id)), options);
-  const crew = { deck: /back on shift/, coop: /survivors own/, air: /Nobody walked out/ };
-  const skipped = await play({ pick: script(), minigame: null });
-  const lines = new Set(skipped.said), endings = new Set(), times = [];
-  const profiles = [
-    { minigame: 0 },
-    { minigame: 1 },
-    { minigame: 0.5, trade(book, market, q) {
-      assert.ok(book.option(q.focus, 'put', book.cash / 10).ok);
-      book.cash *= 4;
-    } },
-    { minigame: 0, trade(book, market, q) {
-      if (book.cash) assert.ok(book.buy(q.focus, book.cash / 10).ok);
-      book.cash = 0;
-    } },
-  ];
-  for (const profile of profiles) {
-    // Each new prefix plays out with the first available answers and queues all its siblings.
+test('every path, broke or rich, plays all nine scenes to the same last line', async () => {
+  assert.deepEqual(CHOICES.map((c) => [c.id, ...c.options.map((o) => o.id)]), [
+    ['contract', 'sign', 'read', 'haggle'], ['ask', 'both', 'mine', 'his'], ['page', 'shoe', 'papers', 'shred'], ['shut', 'me', 'kevin', 'brenda'],
+    ['watch', 'faces', 'price'], ['bought', 'eddie', 'printer', 'none'], ['blame', 'brenda', 'kevin', 'me', 'silent']]);
+  const lines = new Set(), endings = new Set(); let paths = 0;
+  for (const cash of [0, 500]) {
     const pending = [[]];
     while (pending.length) {
       const path = pending.pop();
-      const log = await play({
-        ...profile, tick: false,
-        pick(choices, n, q, state, book) {
-          assert.equal(q.seconds, 0, q.prompt);
-          assert.ok(typeof q.prompt === 'string' && q.prompt);
-          if (n === 4) assert.equal(book.cash, book.net(), 'positions liquidated before the audit decision');
-          const locks = {
-            coop: state.clout < 30,
-            brenda: !['leak', 'pocket'].includes(path[2]) || state.heat >= 50,
-            audit: book.cash < 125,
-          };
-          for (const o of choices) {
-            assert.ok(o.label && words(o.label) <= 6, o.label);
-            assert.ok(o.hint && words(o.hint) <= 8, o.id + ' ' + o.hint);
-            assert.equal(o.locked, locks[o.id] ?? false, path.join(' ') + ' -> ' + o.id);
-          }
-          if (path.length === n) {
-            const ids = choices.filter(o => !o.locked).map(o => o.id);
-            for (const id of [...ids.slice(1), 'timeout']) pending.push([...path, id]);
-            path.push(ids[0]);
-          }
-          return path[n];
-        },
-      });
-      assert.deepEqual(log.steps, ['sign', 'improve', 'leak', 'AIRR', 'beforePitch', 'deck', 'GORG', 'brenda']);
-      assert.ok(ACT1.endings[log.end.id]);
-      assert.ok(log.stats.some(s => s.floor === '33'));
-      assert.equal(log.stats.at(-1).floor, 'PH');
-      assert.equal(log.end.choices.length, CHOICES.length);
-      const pitch = path[3] === 'timeout' ? 'air' : path[3];
-      assert.match(log.end.verdict, crew[pitch], path.join(' '));
-      assert.ok(log.end.title && log.end.verdict && log.end.cliffhanger && log.end.stats.rank);
-      for (const k of ['cash', 'clout', 'heat', 'soul']) {
-        const v = log.end.stats[k];
-        assert.ok(Number.isFinite(v) && v >= 0, k);
-      }
-      endings.add(log.end.id);
-      log.said.forEach(id => lines.add(id));
-      times.push(log.seconds);
+      const log = await play({ tick: false, minigame: cash ? 1 : 0, trade: (book) => { if (cash) book.option('AIRR', 'call', 1); book.cash = cash; }, pick(options, n, q, state, book) {
+        const F = state.flags, broke = book.cash < 125, locks = { brenda: q.id === 'shut' ? F.page === 'shred' : F.bought !== 'printer' && F.shut !== 'brenda' && F.page === 'shred', eddie: broke, printer: broke };
+        for (const o of options) { assert.equal(o.locked, locks[o.id] ?? false, `${path} -> ${o.id}`); assert.ok(words(o.label) <= 6 && words(o.hint) <= 13, o.hint); }
+        if (path.length === n) { const ids = options.filter((o) => !o.locked).map((o) => o.id); for (const id of ids.slice(1)) pending.push([...path, id]); path.push(ids[0]); }
+        return path[n];
+      } });
+      paths++;
+      const main = log.scenes.filter((x) => x !== 'basement-eight').join(' ');
+      assert.match(main, /^elevator-down basement door-nine printer hr elevator-gorge (elevator-down |basement )?door-nine boardroom (boardroom )?elevator-last$/);
+      const voiced = log.said.filter((x) => byId.has(x)); voiced.forEach((x) => lines.add(x));
+      assert.equal(voiced.at(-1), 'd_notgot');
+      const told = voiced.indexOf('a_three'); assert.ok(told > 0);
+      for (const id of voiced.slice(told + 1)) if (id.startsWith('k_')) assert.doesNotMatch(LINES.find((l) => l.id === id).text, SWEARING);
+      assert.equal(log.end.choices.length, 7); assert.ok(log.end.title && log.end.verdict && log.end.cliffhanger);
+      const F = log.state.flags; endings.add(log.end.id); assert.equal(log.end.id, F.blame);
+      for (const k of ['contract', 'ask', 'page', 'shut', 'watch', 'bought', 'blame']) assert.ok(F[k], `chapter two needs ${k}`);
+      for (const k of ['cash', 'clout', 'heat', 'soul']) assert.ok(log.end.stats[k] >= 0, k);
     }
   }
-  console.log('# paths', times.length);
-  times.sort((a, b) => a - b);
-  const median = times[times.length >> 1];
-  console.log('# act seconds (min, median, max)', [times[0], median, times.at(-1)].map(Math.round));
-  assert.deepEqual([...endings].sort(), ['ghost', 'saint', 'scapegoat', 'shark']);
-  assert.deepEqual([...byId].filter(id => !lines.has(id)), [], 'lines nobody can hear');
-  assert.ok(times[0] >= 270 && times.at(-1) <= 400);
-  assert.ok(Math.abs(median - 345) <= 30);
+  console.log('# paths', paths);
+  assert.deepEqual([...endings].sort(), ['brenda', 'kevin', 'me']);
+  assert.deepEqual([...byId].filter((id) => !lines.has(id)), [], 'lines nobody can hear');
 });
 
-test('locked and unknown choices follow the same fallback as silence', async () => {
-  const silent = await play({ pick: script() });
-  assert.equal(silent.end.id, 'scapegoat');
-  for (const last of ['brenda', 'audit', 'unknown']) {
-    const log = await play({ pick: script('unknown', 'unknown', 'unknown', 'coop', last) });
-    assert.deepEqual(log.said, silent.said);
-    assert.deepEqual(log.end, silent.end);
-  }
+test('a locked or unknown pick takes the first open option', async () => {
+  const log = await play({ pick: () => 'nonsense' });
+  assert.deepEqual(log.state.flags.contract, 'sign'); assert.equal(log.state.flags.bought, 'none'); assert.equal(log.end.id, 'brenda');
 });
 
-test('taking responsibility depends on the contract and Kevin’s testimony', async () => {
-  const ending = async (...picks) => (await play({ pick: script(...picks) })).end.id;
-  assert.equal(await ending('sign', 'credit', 'shred', 'deck', 'me'), 'scapegoat');
-  assert.equal(await ending('read', 'credit', 'shred', 'deck', 'me'), 'saint');
-  assert.equal(await ending('sign', 'improve', 'leak', 'deck', 'me'), 'saint');
-  assert.equal(await ending('sign', 'credit', 'shred', 'air', 'kevin'), 'shark');
-  assert.equal(await ending('sign', 'steal', 'shred', 'air', 'kevin'), 'scapegoat');
+test('what you signed comes back in the boardroom', async () => {
+  const run = (...p) => play({ pick: script(...p), trade: (b) => { b.cash = 300; } });
+  let log = await run('read', 'mine', 'shred', 'me', 'faces', 'none', 'me');
+  assert.ok(heard(log, 'b_safety') && !heard(log, 'b_lunch') && !heard(log, 'k_us'));
+  log = await run('haggle', 'both', 'shoe', 'me', 'faces', 'none', 'me');
+  assert.ok(heard(log, 'g_forty') && heard(log, 'g_stay40') && heard(log, 'b_lunch') && heard(log, 'k_us') && heard(log, 'v_lanyard') && log.scenes.includes('basement-eight'));
+  log = await run('sign', 'both', 'shoe', 'me', 'price', 'none', 'kevin');
+  assert.ok(heard(log, 'k_next') && saw(log, /cross yourself out/) && heard(log, 'd_hates'));
+  log = await run('sign', 'mine', 'shoe', 'me', 'price', 'none', 'kevin'); assert.ok(saw(log, /look at his hand/));
+  log = await run('sign', 'his', 'shoe', 'me', 'price', 'none', 'kevin'); assert.ok(saw(log, /how he knew/));
+  log = await run('sign', 'his', 'shoe', 'kevin', 'price', 'none', 'kevin'); assert.ok(saw(log, /keep your mouth shut/) && !saw(log, /how he knew/));
+  log = await run('sign', 'his', 'shoe', 'me', 'price', 'none', 'brenda'); assert.ok(heard(log, 'g_firstday') && saw(log, /wipes his fingers/)); assert.equal(log.state.flags.page, 'handed over');
+  log = await run('sign', 'his', 'shoe', 'brenda', 'price', 'printer', 'brenda'); assert.ok(heard(log, 'h_sent') && !heard(log, 'g_firstday') && heard(log, 'a_joe')); assert.equal(log.state.flags.page, 'shoe');
+  log = await run('sign', 'his', 'papers', 'kevin', 'faces', 'eddie', 'silent'); assert.ok(heard(log, 'e_eaten') && saw(log, /already\. The newspaper/)); assert.equal(log.end.title, 'You said nothing');
 });
 
-test('the advance pays for recovering destroyed proof without a trade', async () => {
-  const log = await play({ pick: script('haggle', 'credit', 'shred', 'deck', 'audit') });
-  assert.equal(log.end.stats.cash, 15);
-  assert.notEqual(log.end.id, 'scapegoat');
+test('$70 to start. Selling out twice buys one thing without a trade, never two', async () => {
+  const opts = (log, id) => log.options.find((q) => q.id === id).options;
+  let log = await play({ pick: script('haggle', 'his', 'shred', 'me', 'faces', 'eddie', 'silent') });
+  assert.equal(log.state.flags.bought, 'eddie'); assert.equal(log.end.stats.cash, 9.5);
+  log = await play({ pick: script('read', 'his', 'shoe', 'me', 'faces', 'none', 'silent') });
+  assert.equal(log.end.stats.cash, 59.5); assert.ok(opts(log, 'bought')[0].locked && opts(log, 'bought')[1].locked);
 });
 
-test('coffee awards up to 20 Clout before the pitch and can be skipped', async () => {
-  const run = minigame => play({ pick: script(), minigame });
-  const base = await run(null);
-  for (const score of [NaN, -1, 0, 0.5, 1, 2]) {
-    const log = await run(score);
-    assert.equal(log.state.clout - base.state.clout, Math.min(1, Math.max(0, score || 0)) * 20);
-  }
+test('coffee awards up to 20 Clout and can be skipped', async () => {
+  const run = (minigame) => play({ pick: script('sign', 'mine', 'shoe', 'me', 'faces', 'none', 'kevin'), minigame }), base = await run(null);
+  for (const score of [NaN, -1, 0, 0.5, 1, 2]) assert.equal((await run(score)).state.clout - base.state.clout, Math.min(1, Math.max(0, score || 0)) * 20);
 });
 
-test('a wiped-out trader can still act on the pitch', async () => {
-  const log = await play({ pick: script(), trade(book, market, q, w) {
-    if (w === 0) book.cash = 0;
-    else assert.ok(book.cash > 0);
-  } });
-  assert.equal(log.news.filter(n => /lends you/.test(n.text)).length, 1);
+test('a wiped-out trader is lent something to lose', async () => {
+  const log = await play({ pick: script('sign', 'mine', 'shoe', 'me', 'price', 'none', 'me'), trade(book, m, q, w) { if (w === 0) book.cash = 0; else assert.ok(book.cash > 0); } });
+  assert.equal(log.news.filter((n) => /lends you/.test(n.text)).length, 1);
 });
 
-test('the memo moves AIRR and the pitch moves GORG in the promised direction', async () => {
-  // Sample actual prices relative to the opening bell, averaged across independent seeded markets.
-  async function prices(memo, pitch) {
-    const windows = [[], []];
-    for (let seed = 1; seed <= 32; seed++) {
-      const opening = [];
-      const log = await play({
-        seed, pick: script('sign', 'steal', memo, pitch), minigame: 1,
-        trade(book, market, q, w, t) {
-          assert.ok(q.title && q.goal);
-          assert.equal(q.tutorial, w === 0);
-          const price = market.price(q.focus);
-          if (!t) opening[w] = price;
-          if (Number.isInteger(t)) windows[w][t] = (windows[w][t] || 0) + price / opening[w] / 32;
-        },
-      });
-      assert.ok(!log.options[3].options.find(o => o.id === pitch).locked);
-    }
-    return windows;
-  }
-  const [leak, deck] = await prices('leak', 'deck');
-  const [pocket, air] = await prices('pocket', 'air');
-  const [shred, coop] = await prices('shred', 'coop');
-  assert.ok(leak[8] < 0.9);
-  assert.ok(Math.abs(pocket[9] - 1) < 0.06 && pocket[16] < 0.85);
-  assert.ok(shred.at(-1) > 1.1);
-  assert.ok(deck.at(-1) < 0.9);
-  assert.ok(Math.max(...air) > 1.1 && air.at(-1) < 0.9);
-  assert.ok(Math.min(...coop) < 0.9 && coop.at(-1) > Math.min(...coop) * 1.2);
+const both = script('sign', 'mine', 'shoe', 'me', 'price', 'none', 'me');
+test('air goes up on the departures; air and Gorge fall when the door opens', async () => {
+  const at = {};
+  for (let seed = 1; seed <= 32; seed++) await play({ seed, pick: both, trade(b, m, q, w, t) { if (Number.isInteger(t)) for (const sym of ['AIRR', 'GORG']) { const k = `${w}${sym}`; (at[k] ||= [])[t] = (at[k][t] || 0) + m.price(sym) / 32; } } });
+  const move = (k) => at[k].at(-1) / at[k][0];
+  assert.ok(move('0AIRR') > 1.2); assert.ok(Math.abs(at['0AIRR'][7] / at['0AIRR'][0] - 1) < 0.05); assert.ok(move('1AIRR') < 0.75); assert.ok(move('1GORG') < 0.8);
+  let log = await play({ pick: both }); assert.ok(heard(log, 'h_well') && !log.state.flags.knew);
+  log = await play({ pick: both, trade(b, m, q, w, t) { if (!w && t === 2) b.buy('AIRR', 5); } }); assert.ok(heard(log, 'h_knew') && log.state.flags.knew);
 });
 
-test('only trading AIRR on a private memo taints the evidence, even after a long tutorial', async () => {
-  for (const [memo, sym, t, dirty] of [
-    ['pocket', 'AIRR', 9.8, true], ['pocket', 'AIRR', 10, false],
-    ['pocket', 'GORG', 1, false], ['leak', 'AIRR', 1, false], ['shred', 'AIRR', 1, false],
-  ]) {
-    for (const kind of ['buy', 'put', 'call']) {
-      const log = await play({
-        tutorialDelay: 30, pick: script('sign', 'improve', memo, 'deck', 'me'),
-        trade(book, market, q, w, time) {
-          if (w === 0 && time === t) {
-            const order = kind === 'buy' ? book.buy(sym, 10) : book.option(sym, kind, 10);
-            assert.ok(order.ok);
-          }
-        },
-      });
-      assert.ok(log.book.log.length);
-      assert.equal(log.end.stats.heat >= 50, dirty, [memo, sym, kind, t].join(' '));
-      if (dirty) assert.equal(log.end.id, 'ghost');
-      assert.equal(log.options[4].options.find(o => o.id === 'brenda').locked, dirty || memo === 'shred');
-    }
-  }
-});
-
-test('a private put pays for an audit, shredding makes the same bet lose', async () => {
-  async function bet(memo) {
-    const profits = [];
-    for (let seed = 1; seed <= 32; seed++) {
-      const log = await play({
-        seed, pick: script('sign', 'credit', memo, 'deck', 'audit'),
-        trade(book, market, q, w, t) {
-          if (w === 0 && t === 2) assert.ok(book.option('AIRR', 'put', book.cash).ok);
-        },
-      });
-      profits.push(log.profits[0]);
-      if (memo === 'pocket') {
-        assert.equal(log.options[4].options.find(o => o.id === 'audit').locked, false);
-        assert.ok(Math.abs(log.end.stats.cash - (log.book.log.find(e => e.type === 'settle').dollars - 125)) < 1e-6);
-      }
-    }
-    return mean(profits);
-  }
-  assert.ok(await bet('pocket') > 3);
-  assert.ok(await bet('shred') < 0.5);
+test('$125 is there for whoever reads the news right, and not for whoever guesses', async () => {
+  const rate = async (trade) => { let n = 0; for (let seed = 1; seed <= 80; seed++) { const log = await play({ seed, pick: both, trade }); if (!log.options.find((q) => q.id === 'bought').options[0].locked) n++; } return n / 80; };
+  const right = await rate((b, m, q, w, t) => { if (t === 2) b.option(q.focus, w ? 'put' : 'call', b.cash / 2); });
+  const once = await rate((b, m, q, w, t) => { if (w && t === 2) b.option(q.focus, 'put', b.cash / 2); });
+  const wrong = await rate((b, m, q, w, t) => { if (t === 2) b.option(q.focus, w ? 'call' : 'put', b.cash / 2); });
+  const idle = await rate(() => {});
+  console.log('# can afford $125: right', right, 'second only', once, 'wrong', wrong, 'idle', idle);
+  assert.ok(right > 0.95 && once > 0.6 && wrong < 0.05 && idle === 0);
 });
 
 test('random trading through the whole act is close to break-even', async () => {
   const out = [];
   for (let seed = 1; seed <= 300; seed++) {
     const rng = makeRng(seed + 999); const log = await play({
-      seed, pick: () => 'timeout',
+      seed, pick: both,
       trade: (b, m, q, w, t) => {
         if (t % 5) return;
         const sym = m.syms[Math.floor(rng() * m.syms.length)], r = rng();

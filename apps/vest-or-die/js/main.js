@@ -14,7 +14,7 @@ import { createStage, GAME_ASSETS } from './stage.js';
 import { createUI } from './ui/index.js';
 import { Market } from './sim/market.js';
 import { Book } from './sim/book.js';
-import { createState } from './sim/state.js';
+import { createState, START_CASH } from './sim/state.js';
 import { runAct } from './sim/story.js';
 import { ACT1, LINES } from './content/act1.js';
 import { slots } from './minigames/index.js';
@@ -75,16 +75,18 @@ async function playGame() {
   dbg.view = 'game'; dbg.ready = false;
   if (!GAME_ASSETS.every(assets.has)) await assets.preload(GAME_ASSETS, (p) => ui.loading(Math.min(p, 0.99), 'Riding down to B7'));
   ui.loading(1); gfx.resetFx();
-  const seed = Number(params.get('seed')) || (Date.now() % 1e9), state = createState(seed), book = new Book(state.cash); market = new Market(seed);
+  const seed = Number(params.get('seed')) || (Date.now() % 1e9), state = createState(seed), book = new Book(START_CASH); market = new Market(seed);
   const stage = createStage(ctx); ui.bindMarket(market, book, state);
   let cue = 'office'; const setCue = (c) => { cue = c; audio.music(c); };
   const host = {
-    scene: async (id) => { await stage.go(id); setCue(id === 'trading-floor' ? 'crash' : id === 'boardroom' ? 'g-boardroom' : 'office'); },
+    scene: async (id, c) => { await stage.go(id); setCue(c || (id === 'boardroom' ? 'g-boardroom' : id === 'basement-eight' ? null : 'office')); },
+    show: (o) => stage.show(o), wait: (s) => wait(s * 1000), sfx: (n) => audio.sfx(n), music: (c) => setCue(c),
+    note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l) => ui.tap(l),
     actor: (id, o) => stage.actor(id, o),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
     choose: (o) => ui.choose(o),
     trade: async (o) => {
-      stage.trading(true); const back = cue; if (cue !== 'crash') audio.music('trade'); const base = book.net(market);
+      stage.trading(true); const back = cue; audio.music('trade'); const base = book.net(market);
       const id = setInterval(() => { const gain = book.net(market) / Math.max(1, base) - 1; stage.greed(gain * 1.6); audio.intensity(0.35 + Math.min(0.65, Math.abs(gain) * 1.5)); }, 200);
       tutorialPaused = o.tutorial;
       const r = await ui.trade({ ...o, start() { tutorialPaused = false; o.start(); } }); clearInterval(id); stage.trading(false); stage.greed(0); audio.intensity(0.3); audio.music(back); return r;
@@ -99,7 +101,7 @@ async function playGame() {
   };
   audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
   view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;
-  const next = (await runAct(ACT1, { host, state, market, book })).again;
+  const next = (await runAct(ACT1, { host, state, market, book, from: params.get('from') })).again;
   view = null; return next === 'replay' ? playGame() : showTitle();
 }
 

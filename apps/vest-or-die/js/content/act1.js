@@ -1,260 +1,402 @@
-// Chapter 1: Basement B7 to the first desk. The opening of a long climb to Gorge's chair, never the end of the game. LINES = every spoken word (id = assets/vo/<id>.mp3). ACT1 = the beats.
+// Chapter one: Door Nine. The story is settled in story/CHAPTER-ONE.md; this file only stages it.
+// LINES = every spoken word (id = assets/vo/<id>.mp3). ACT1 = the steps, run by js/sim/story.js (step types are listed there).
 const L = (id, who, mood, text) => ({ id, who, text, mood });
 
 export const LINES = [
-  L('d01', 'dolores', 'neutral', "Basement seven. Breathe slow. They meter the air down here, and you're already in debt."),
-  L('shift_lift1', 'dolores', 'neutral', "One paid desk upstairs. The last bastard left through the window. That window doesn't open."),
-  L('shift_lift2', 'dolores', 'angry', "My Kevin's going for it too. If it comes down to you or him, love, it's you."),
-  L('b01', 'brenda', 'happy', "Fresh meat! I'm Brenda. I'm lovely. Ask the last four interns. Oh. You can't."),
-  L('b02', 'brenda', 'smug', "Sign here. It makes you Head of Safety. Backdated to last Tuesday. Don't ask what happened Tuesday."),
-  L('shift_offer', 'brenda', 'smug', "There's an inquiry tonight. The board wants a name. If you last, you get his desk."),
-  L('b10', 'brenda', 'happy', "Didn't read a fucking word. Perfect. You're now responsible for everything I did."),
-  L('b11', 'brenda', 'shock', "Are you reading it? Nobody reads it. Stop reading it, you little shit."),
-  L('b12', 'narrator', 'neutral', "Clause three hundred and nine. Whoever accepts the blame becomes management. Management cannot be prosecuted."),
-  L('b13', 'brenda', 'angry', "Money? I've got nine thousand people screaming down a pipe, and you want money?"),
-  L('b14', 'brenda', 'smug', "Forty dollars. That's what you cost. I've paid more for a sandwich I didn't eat."),
-  L('b15', 'brenda', 'happy', "Cat got your tongue? I'll sign it for you. I did the last one's, too."),
-  L('shift_intro', 'kevin', 'scared', "You're the other one. Kevin. Sorry, I haven't slept. I can hear them in the pipes."),
-  L('k05', 'kevin', 'scared', "Tuesday, Gorge sacked the valve crew. Nine thousand of them. He killed their badges mid-shift."),
-  L('shift_valves', 'kevin', 'scared', "The badges open the doors. They're still down there. There's no fucking air."),
-  L('shift_nights', 'kevin', 'sad', "My dad's on that crew. He taps the pipe so I know. Every ten minutes."),
-  L('shift_nine', 'kevin', 'neutral', "Slide nine turns the badges back on. That's it. One switch. Somebody just has to say yes."),
-  L('k06', 'kevin', 'sad', "Print it for me? They took my badge. I keep asking people to let them out."),
-  L('k10', 'narrator', 'neutral', "You change one word in the deck. The word is Kevin. The pipe taps twice."),
-  L('k11', 'kevin', 'sad', "You'd put your name next to mine? Nobody does that here. Thank you. Fuck. Thank you."),
-  L('shift_credit', 'kevin', 'scared', "You kept my name on it? Then they'll know exactly who to come for."),
-  L('shift_jam', 'narrator', 'neutral', "The printer's warm. It has been printing death certificates since Tuesday. One page isn't a certificate."),
-  L('shift_order', 'narrator', 'neutral', "\u201cKill the badges. Leave the doors shut. Keep billing them for the air.\u201d Signed, Brenda Vile."),
-  L('shift_cost', 'narrator', 'neutral', "Under it, four hundred and twelve names. The cause of death is already typed in. Resigned."),
-  L('m11', 'narrator', 'neutral', "You send it to the papers. They print it on page nine, under an advert for air."),
-  L('shift_copy', 'narrator', 'neutral', "You fold it into your shoe. Ten seconds into trading, the death toll goes public."),
-  L('m12', 'narrator', 'neutral', "The names go in last. The shredder jams on one. You push it through with your thumb."),
-  L('shift_cover', 'brenda', 'happy', "Good dog. Nobody died. I'll tell the market the tanks fill themselves now."),
-  L('shift_leak', 'hr9000', 'neutral', "Somebody talked. We are interviewing everyone's families. Thank you for your patience."),
-  L('shift_private', 'hr9000', 'smug', "If you trade Breathe Plus before then, we'll know. Your copy becomes evidence against you."),
-  L('h01', 'hr9000', 'happy', "Hello, employee. You bet on the bodies before we'd finished counting them. The door is locked."),
-  L('shift_taint', 'hr9000', 'happy', "Your evidence is now a confession. Only a paid audit can clean it. Stop crying, please."),
-  L('shift_clean', 'hr9000', 'neutral', "You watched them die and didn't make a cent. We've marked you down as unstable."),
-  L('h03', 'hr9000', 'neutral', "You signed without reading. There was a kidney clause. We've booked you in for Thursday."),
-  L('h04', 'hr9000', 'smug', "You read the contract. We've read your medical file. Now we both know things."),
-  L('h05', 'hr9000', 'neutral', "Forty dollars. Brenda told everyone. They've agreed to stop sitting with you."),
-  L('h06', 'hr9000', 'smug', "You let Brenda sign for you. So did the last one. He's still in the lobby. Mostly."),
-  L('shift_file', 'hr9000', 'smug', "Slide nine is in the inquiry file. We know whose name is on it."),
-  L('shift_ride', 'hr9000', 'happy', "Take Gorge his coffee. He only speaks to people who are carrying something."),
-  L('shift_shots', 'hr9000', 'neutral', "Spill it and he'll remember. Twenty Clout if you don't. Thirty, and he'll sell you the plant."),
-  L('g01', 'gorge', 'smug', "You smell of basement. Stand there. You've got forty floors, then I forget you were alive."),
-  L('shift_full', 'gorge', 'happy', "Not a drop spilled. Frightened people have such lovely steady hands. Talk."),
-  L('shift_spill', 'gorge', 'angry', "That's on my shoe. I've buried men for less, and billed their wives. Talk."),
-  L('shift_empty', 'gorge', 'angry', "An empty fucking cup. The last one who did that is holding up the car park."),
-  L('shift_nod', 'gorge', 'neutral', "Talk. I can hear tapping in the walls, and it's giving me a headache."),
-  L('shift_recall', 'gorge', 'angry', "Fine. Open the doors. Dock them for Tuesday. And sack the prick who's been tapping."),
-  L('g13', 'gorge', 'happy', "They're running out? Then triple the price! Jesus, kid. Look at that. Goosebumps."),
-  L('shift_sell', 'gorge', 'smug', "Sell them the plant? And the debts? And the bodies? Oh, you are a nasty piece of work."),
-  L('g16', 'gorge', 'smug', "Forty floors, and not one word. That's how the last lot died, too."),
-  L('shift_payroll', 'dolores', 'neutral', "The doors are opening. Living workers cost money, so Gorge drops. I bet on it Monday."),
-  L('shift_hike', 'dolores', 'angry', "They'll cheer the price, then the bodies start to smell. I've been betting on that since Monday."),
-  L('shift_buyout', 'dolores', 'neutral', "First it drops. Then they see he's dumped the debts. I've had my money down since Monday."),
-  L('shift_cashout', 'dolores', 'sad', "I knew about the sackings. Nobody told me about the doors. Don't look at me. Trade."),
-  L('shift_back', 'dolores', 'sad', "They walked out grey. I stood at the gate till it was empty. He didn't come."),
-  L('shift_owners', 'dolores', 'sad', "They own it now. They've got to buy their own body bags. My husband's in number nine."),
-  L('shift_dry', 'dolores', 'sad', "The tapping stopped at four o'clock. Kevin's still got his ear on the pipe."),
-  L('shift_loss', 'gorge', 'angry', "Four hundred dead, and the shares are down. One of those things matters. Who do I hang?"),
-  L('shift_fine', 'gorge', 'angry', "Nine thousand dead! Do you know what that does to a brand? Somebody's going to fucking hang."),
-  L('shift_deed', 'gorge', 'angry', "I'm down a whole plant, and there are widows in my lobby. Whose fault is this?"),
-  L('f02', 'brenda', 'happy', "It was the Head of Safety, Sir Maximilian. It's in writing. Since last Tuesday."),
-  L('f03', 'kevin', 'angry', "That's my plan. That's my dad's shift on slide nine. You cut my name out?"),
-  L('f04', 'kevin', 'sad', "My dad's dead. I don't care what they do to me. I'll say whatever you need."),
-  L('shift_alone', 'kevin', 'sad', "I asked everyone. I asked every single person in this building to open a fucking door."),
-  L('shift_expose', 'kevin', 'angry', "I've got the original, you piece of shit. Dad's name's on it. So's mine. Read it out."),
-  L('f11', 'kevin', 'sad', "But you put your name next to mine."),
-  L('f10', 'kevin', 'scared', "No. No, please. My mum's only got me. Please. Tell them. Tell them I didn't."),
-  L('f13', 'brenda', 'shock', "He told me to! He fucking told me to! Ask him! I've got a little girl!"),
-  L('f14', 'gorge', 'neutral', "Never seen her before. Open the floor. And somebody shut her up."),
-  L('shift_receipt', 'hr9000', 'happy', "Audit complete. The printer remembers Brenda's signature, and every name. Would you like them alphabetical?"),
-  L('f20', 'gorge', 'shock', "Three hundred and nine? You clever little fucker. That makes you management. Kill who you like."),
-  L('shift_defend', 'kevin', 'angry', "No! I sat outside that door for two days. If you want somebody, have me, you fat prick."),
-  L('shift_backstop', 'gorge', 'smug', "How sweet. Take the loud one away. You, with the coffee. You can have the desk."),
-  L('f19', 'gorge', 'happy', "It volunteered! God, I love interns. Hold its arms. Not the face. There are photographers."),
-  L('shift_default', 'hr9000', 'neutral', "Nobody spoke. We have used the name on your lanyard. It was already typed."),
-  L('e01', 'gorge', 'happy', "Here's your desk. It's still warm. There are nail marks underneath. Don't mind those."),
-  L('e02', 'gorge', 'smug', "Scrape that up and put it in basement eight. If it's still breathing, charge it."),
-  L('e10', 'dolores', 'angry', "My son cried all the way down. You stood next to him and watched the numbers."),
-  L('shift_kind', 'dolores', 'sad', "You tried. He's still dead, and they sacked Kevin for crying. That's what trying buys you here."),
-  L('shift_paper', 'dolores', 'neutral', "You don't exist now. No payslip, no grave. You'd be surprised how many of us there are."),
-  L('shift_b8', 'dolores', 'neutral', "There's a floor under seven. It's where they put the ones who wouldn't die."),
-  L('climb_chair', 'dolores', 'angry', "Gorge started in that basement. He killed the man in the chair. So. How hungry are you?"),
+  // 1. The lift down
+  L('e_hiya', 'eddie', 'neutral', "Hiya. It's me. Don't"),
+  L('p_more', 'phone', 'happy', "Your message continues! One hundred and twenty-five dollars. Shall we?"),
+  L('d_rid', 'dolores', 'neutral', "I'd get rid of it."),
+  L('d_notphone', 'dolores', 'neutral', "Didn't say the phone."),
+  L('d_lean', 'dolores', 'neutral', "You can lean on that all night. People do. Plant's been shut since Tuesday."),
+  L('d_badge', 'dolores', 'neutral', "Only the Head of Safety's badge opens that corridor."),
+  L('d_desk', 'dolores', 'neutral', "There isn't one. Desk's empty."),
+  L('d_sixth', 'dolores', 'sad', "Sixth one of them."),
+  L('d_lad', 'dolores', 'sad', "There's a lad in that corridor. If you ever get through."),
+  L('d_fifty', 'dolores', 'neutral', "Fifty cents. And don't say who it's from."),
+  // 2. Brenda
+  L('b_person', 'brenda', 'happy', "Oh, thank fuck. A person. Daniel! Come here, gorgeous. You didn't see a card."),
+  L('b_tummy', 'brenda', 'happy', "How do you feel about safety? Don't think. Just your tummy."),
+  L('b_clever', 'brenda', 'smug', "Ooh, clever eyes. Head of Safety, that. Opens every bastard door down here. You get a desk, a lanyard and the burial fund."),
+  L('b_mug', 'brenda', 'happy', "There's a mug as well."),
+  L('b_inquiry', 'brenda', 'smug', "The board's having a little inquiry at midnight. They'll want there to have been somebody. The last one left."),
+  L('b_job', 'brenda', 'happy', "Left the job, sweetheart. Eat your cake."),
+  L('b_leavers', 'brenda', 'smug', "That's just leavers."),
+  L('b_nits', 'brenda', 'angry', "That's my buses. I hope you get nits."),
+  L('b_there', 'brenda', 'happy', "There! You've been responsible since Tuesday. Boardroom at midnight, my darling. And don't get chatting to the door."),
+  // 3. Kevin, at Door Nine
+  L('k_shutup', 'kevin', 'scared', "Shut up. Sorry. Hiya. Shut up a sec."),
+  L('k_three', 'kevin', 'scared', "Three. He's started doing three. He always did two."),
+  L('k_vocab', 'kevin', 'sad', "Two's \u201call right\u201d. That's my dad's whole fucking vocabulary. So what's three?"),
+  L('k_hours', 'kevin', 'sad', "Since Thursday, ten to eight. Ninety-seven hours of three."),
+  L('k_egg', 'kevin', 'neutral', "Did she say it wasn't from her? Don't tell my mum about the hand. Is it egg?"),
+  L('k_gap', 'kevin', 'neutral', "The gap's eleven mil. I can get ham through. Egg's a bastard."),
+  L('k_form', 'kevin', 'angry', "They get a new one of them every twenty minutes. Sign it and the door opens. Just for you. And your shares are gone."),
+  L('k_eleven', 'kevin', 'angry', "Eleven people signed. Eleven, out of nine thousand. They walked past me like I was a wet floor."),
+  L('k_you', 'kevin', 'shock', "That's you! That's your badge. They want the Head of Safety. Who were you asking for?"),
+  L('k_good', 'kevin', 'happy', "No, this is good. This is really fucking good. Look."),
+  L('k_both', 'kevin', 'sad', "Nobody does that here. Thank you. Fuck. Thank you."),
+  L('k_mine', 'kevin', 'sad', "No, go on. That took me forty minutes, but no. Long as it goes in."),
+  L('k_his', 'kevin', 'neutral', "No, fair. You only started today."),
+  L('k_twodad', 'kevin', 'sad', "Two, Dad."),
+  // 4. The printer, and what the machine makes of you
+  L('h_well', 'hr9000', 'happy', "You watched four hundred and twelve people leave and did not make a cent. Are you well?"),
+  L('h_knew', 'hr9000', 'smug', "You bet before it was announced. I have kept the time."),
+  // 5. HR-9000
+  L('h_form', 'hr9000', 'happy', "Thank you for your form. Two things are missing."),
+  L('h_agree', 'hr9000', 'neutral', "Whoever asked for the door to be shut must agree to it being opened. They needn't sign. They can say it aloud."),
+  L('h_hear', 'hr9000', 'neutral', "The Head of Safety must be there to hear it. And somebody must sign the last line."),
+  L('h_question', 'hr9000', 'neutral', "That question is not available on this form."),
+  L('h_lift', 'hr9000', 'smug', "Somebody takes the lift at half past ten. They speak only to people who are carrying something. I have not told you who it is."),
+  L('h_kin', 'hr9000', 'neutral', "There are forty-one. I can discuss each of them with his next of kin. Are you next of kin, Daniel?"),
+  L('h_recorded', 'hr9000', 'happy', "Thank you. I have recorded that."),
+  // 6. Gorge's lift
+  L('g_coffee', 'gorge', 'happy', "Coffee! Marvellous. Oh, it's dreadful. It tastes of radiator."),
+  L('g_forty', 'gorge', 'happy', "Oh, you're Forty Dollars! Everybody's talking about you."),
+  L('g_new', 'gorge', 'smug', "You're new. You've been here since Tuesday."),
+  L('g_know', 'gorge', 'neutral', "Do I know your... no. It's gone. There's butter somewhere."),
+  L('g_butter', 'gorge', 'shock', "Butter."),
+  L('g_draught', 'gorge', 'neutral', "Well, one says things. One says, ooh, there's a draught."),
+  L('g_love', 'gorge', 'happy', "But I'd love it open! The whole city's wheezing. I had a souffl\u00e9 on Saturday like a bath mat."),
+  L('g_count', 'gorge', 'neutral', "And from midnight the board has a man on that door. Counting."),
+  L('g_agree', 'gorge', 'smug', "So I agree. There. Did you hear me agree?"),
+  L('d_drive', 'dolores', 'neutral', "I drive the lift."),
+  L('g_lunch', 'gorge', 'neutral', "Not me. I was at lunch. There was a lamb. It wants somebody to say, silly old me, I shut it by mistake. Then it opens."),
+  L('g_mistake', 'gorge', 'smug', "Bring me a mistake. Anyone. I'm not fussy."),
+  L('g_wrist', 'gorge', 'shock', "You just do it, don't you. Straight out of the wrist."),
+  L('k_now', 'kevin', 'scared', "Does it open now? Now now?"),
+  L('d_read', 'dolores', 'sad', "Read it first."),
+  L('k_hold', 'kevin', 'angry', "Hold it still. Hold it fucking still."),
+  L('k_saying', 'kevin', 'neutral', "What am I saying I did?"),
+  L('k_fine', 'kevin', 'neutral', "Yeah, fine."),
+  L('d_kevin', 'dolores', 'sad', "Kevin."),
+  L('k_open', 'kevin', 'happy', "It's open, Mum."),
+  L('b_away', 'brenda', 'scared', "Is that my leavers? Put that away, please."),
+  L('b_ring', 'brenda', 'neutral', "I am going to ring home. Then I am going to read this. All of it."),
+  L('b_mummy', 'brenda', 'sad', "It's Mummy. Is the light on your machine green? Go and look. I'll wait."),
+  L('b_cake', 'brenda', 'neutral', "You should have some of that cake. It won't keep."),
+  L('h_mistake', 'hr9000', 'happy', "Thank you for your mistake."),
+  // 7. The door opens
+  L('h_welcome', 'hr9000', 'happy', "Welcome back. The street door counts as resigning. The canteen is on ten."),
+  L('k_sixty', 'kevin', 'happy', "Sixty-one, sixty-two, come on, you gorgeous bastards. Mind the lip. Mind the fucking lip, love."),
+  L('k_signal', 'kevin', 'angry', "Are you getting a signal? Ring someone! Ring a fucking ambulance!"),
+  L('k_len', 'kevin', 'happy', "Is there a Len? Pumps, bay four. He'll be letting everyone go first, the silly sod."),
+  L('a_pipe', 'ann', 'neutral', "That's you, is it. On the pipe."),
+  L('k_doing', 'kevin', 'scared', "He's started doing three."),
+  L('a_three', 'ann', 'sad', "I thought it was three. He showed me where to hit it. He never fucking said how many."),
+  L('k_itstwo', 'kevin', 'neutral', "It's two."),
+  L('a_right', 'ann', 'sad', "Right."),
+  L('k_thursday', 'kevin', 'neutral', "Thursday. About ten to eight."),
+  L('a_about', 'ann', 'sad', "About that."),
+  L('k_time', 'kevin', 'sad', "I thought so. You kept good time."),
+  L('k_step', 'kevin', 'neutral', "Careful of the step, please."),
+  L('a_nothim', 'ann', 'neutral', "You're not him."),
+  L('a_short', 'ann', 'neutral', "That's everyone who's walking. Who are you short of?"),
+  L('a_suit', 'ann', 'neutral', "Suit yourself."),
+  L('a_pen', 'ann', 'angry', "They sent one pen in. I broke it Wednesday. People had started looking at it."),
+  L('a_error', 'ann', 'angry', "\u201cShut in error.\u201d Says that was you. Which bit was the error?"),
+  L('a_joe', 'ann', 'angry', "That's Joe. She went at twenty past eleven. Where were you at twenty past eleven?"),
+  L('e_eaten', 'eddie', 'neutral', "Nothing to worry about. Have you eaten? Listen"),
+  // 8. The boardroom
+  L('g_rejected', 'gorge', 'sad', "Four hundred and twelve resignations. I've never felt so rejected."),
+  L('f_somebody', 'folder', 'neutral', "Somebody shut the door."),
+  L('g_inerror', 'gorge', 'smug', "In error."),
+  L('f_whose', 'folder', 'neutral', "Whose? It needn't be anyone senior. They'd go down to basement eight and we'd all get home."),
+  L('b_lunch', 'brenda', 'happy', "It went round at lunch. It's only in case, my love."),
+  L('b_safety', 'brenda', 'smug', "It was Safety. It's in writing."),
+  L('f_tell', 'folder', 'neutral', "This says who opened it. I'd like somebody to tell me who shut it."),
+  L('g_firstday', 'gorge', 'happy', "On a form? On your first day?"),
+  L('h_sent', 'hr9000', 'neutral', "This was sent from Brenda's desk at six minutes past two. It does not say who asked."),
+  L('b_send', 'brenda', 'scared', "I send everything. I send the birthdays."),
+  L('f_did', 'folder', 'neutral', "But you did send it."),
+  L('b_breathes', 'brenda', 'sad', "My daughter breathes on my staff plan."),
+  L('g_always', 'gorge', 'neutral', "She does always say that."),
+  L('b_always', 'brenda', 'sad', "I do always say it, yes."),
+  L('b_seven', 'brenda', 'neutral', "Somebody will need to ring her at seven. She won't pick up to a number she doesn't know."),
+  L('k_next', 'kevin', 'sad', "But you put your name next to mine."),
+  L('k_allright', 'kevin', 'neutral', "All right."),
+  L('f_heard', 'folder', 'neutral', "You haven't heard what it is."),
+  L('k_nothanks', 'kevin', 'neutral', "No, that's fine, thank you."),
+  L('g_trifle', 'gorge', 'neutral', "Is that the boy with the hand? Somebody give him some trifle."),
+  L('k_mum', 'kevin', 'sad', "Would you tell my mum I ate the egg one?"),
+  L('g_nice', 'gorge', 'shock', "Oh, that's rather nice. Nobody's ever done that one."),
+  L('f_daniel', 'folder', 'neutral', "Daniel to basement eight, then."),
+  L('h_already', 'hr9000', 'neutral', "Daniel is already in basement eight."),
+  L('f_since', 'folder', 'neutral', "Since when?"),
+  L('h_card', 'hr9000', 'neutral', "Since before the card."),
+  L('k_us', 'kevin', 'scared', "It was both of us."),
+  L('v_lanyard', 'voice', 'neutral', "Is that my lanyard?"),
+  L('h_friday', 'hr9000', 'happy', "You are still needed. Your sentence has been scheduled. Friday, noon."),
+  L('h_two', 'hr9000', 'neutral', "Two hundred more people have to resign by Friday. Only a Head of Safety can witness it. The post can't be left empty."),
+  L('h_until', 'hr9000', 'neutral', "It is Daniel's until somebody else signs for it."),
+  L('f_anybody', 'folder', 'neutral', "Would anybody like to?"),
+  L('g_stay', 'gorge', 'happy', "Stay! Have a desk. Floor ten. There's a trolley comes round."),
+  L('g_stay40', 'gorge', 'happy', "Stay, Forty Dollars! Have a desk. Floor ten. There's a trolley comes round."),
+  // 9. The last lift
+  L('d_ground', 'dolores', 'neutral', "Ground?"),
+  L('d_no', 'dolores', 'neutral', "No."),
+  L('d_without', 'dolores', 'sad', "He went without it. I'd said take it."),
+  L('d_down', 'dolores', 'neutral', "She asked did it get signal down there."),
+  L('d_plenty', 'dolores', 'neutral', "Friday, then. Plenty of time."),
+  L('d_eight', 'dolores', 'angry', "I've just taken my son to eight. He says ask you about a sandwich."),
+  L('d_hates', 'dolores', 'sad', "He hates egg."),
+  L('d_owe', 'dolores', 'angry', "That's one you owe me."),
+  L('d_yours', 'dolores', 'neutral', "Yours wasn't in there."),
+  L('d_face', 'dolores', 'neutral', "I took a lad up, Tuesday. He had your face."),
+  L('d_notgot', 'dolores', 'neutral', "You haven't got the desk for that floor."),
 ];
 
-const event = (at, sym, pct, text) => ({
-  at, shock: [sym, pct, 5], news: { sym, text, tone: pct > 0 ? 'good' : 'bad' },
-});
+const note = (text) => ({ note: text }), tap = (label) => ({ tap: [label] }), off = (id) => ({ off: id }), wait = (s) => ({ wait: s }), sfx = (n) => ({ sfx: n }), show = (o) => ({ show: o }), on = (who, mood) => ({ on: who, mood });
+const phone = (title, lines, foot) => ({ card: { kind: 'phone', title, lines: [lines].flat(), foot } });
+const paper = (title, lines, foot) => ({ card: { kind: 'paper', title, lines: [lines].flat(), foot } });
+const hand = (title, lines, foot) => ({ card: { kind: 'hand', title, lines: [lines].flat(), foot } });
+const f = (s) => s.flags, HELD = "Held over for quarter end. Double pay. Don't wait up.";
 
-const airMarket = {
-  seconds: 29, focus: 'AIRR', tutorial: true, title: 'The air report',
-  goal: ({ flags: f }) => ({
-    leak: 'The names are out. AIRR is falling. A PUT bets on a drop.',
-    pocket: 'Death toll public in 10s. Trade AIRR early and lose your proof.',
-    shred: 'Brenda says nobody died. Will AIRR rise?',
-  })[f.memo],
-  events({ flags: f }) {
-    if (f.memo === 'shred') return [event(1, 'AIRR', 32, 'Breathe+ denies deaths, cuts labour costs to zero')];
-    if (f.memo === 'leak') return [event(0, 'AIRR', -42, 'Leaked order: Breathe+ sealed 9,000 workers inside')];
-    return [{ ...event(10, 'AIRR', -54, 'Breathe+ admits 412 dead. Blames the dead'), public: true }];
-  },
-  after({ result, flags }) {
-    if (flags.memo !== 'pocket') return {};
-    const caught = result.entries.some(e => e.sym === 'AIRR' && e.t < result.publicAt - 1e-9 && e.type !== 'settle');
-    return caught ? { stats: { heat: 60 }, say: ['h01', 'shift_taint'] } : { say: ['shift_clean'] };
+const event = (at, sym, pct, text, open) => ({ at, shock: [sym, pct, 5], news: { sym, text, tone: pct > 0 ? 'good' : 'bad' }, public: open });
+
+// Air goes up when people stop needing wages. That is the whole lesson.
+const departures = {
+  seconds: 30, focus: 'AIRR', tutorial: true, title: 'You know first',
+  goal: 'The market is about to hear that 412 people left. Up or down?',
+  events: [event(8, 'AIRR', 34, 'Breathe+ announces 412 voluntary departures', true)],
+  after: ({ result }) => {
+    const early = result.entries.some((e) => e.sym === 'AIRR' && e.type !== 'settle' && e.t < result.publicAt - 1e-9);
+    return early ? [{ flags: { knew: true }, stats: { heat: 15 } }, off('h_knew')] : result.entries.length ? [] : off('h_well');
   },
 };
-
-const closingBell = {
-  seconds: 29, focus: 'GORG', title: 'Closing bell',
-  goal: ({ flags: f }) => ({
-    deck: 'Survivors want wages. A PUT bets against GORG. $125 buys proof.',
-    coop: 'Plant dumped on the survivors. $125 buys proof.',
-    air: 'Higher prices first. Then the bodies. $125 buys proof.',
-  })[f.pitch],
-  events: ({ flags: f }) => ({
-    deck: [event(3, 'GORG', -32, 'Gorge opens the doors. Survivors expect to be paid')],
-    coop: [event(2, 'GORG', -23, 'Gorge sells death-trap plant for $1'), event(15, 'GORG', 46, 'Survivors inherit the debt, the lawsuits and the dead')],
-    air: [event(2, 'GORG', 27, 'Gorge triples air prices'), event(14, 'GORG', -61, 'Breathe+ doors opened. Nobody walks out')],
-  })[f.pitch],
-  after: () => ({}),
+const alive = [event(4, 'AIRR', -40, 'Thousands found alive at Breathe+. All of them on the payroll'), event(6, 'GORG', -30, 'OmniGorge to pay living workers. Shares fall')];
+const doorTrade = {
+  seconds: 30, focus: 'GORG', title: 'You knew first',
+  goal: 'Thousands of people are alive, and will want paying.',
+  events: alive, after: () => [],
 };
 
-const proof = s => s.flags.memo !== 'shred' && s.state.heat < 50;
-const partner = s => s.flags.deck === 'improve' && s.flags.pitch !== 'air';
-const thief = s => s.flags.deck === 'steal';
-const protectedByClause = s => s.flags.contract === 'read';
-const rescue = s => s.flags.pitch !== 'air';
-function promoted(s) {
-  if (!rescue(s) || thief(s)) return 'shark';
-  return s.state.soul >= 50 && s.state.heat < 50 ? 'saint' : 'ghost';
-}
-const evidence = {
-  say: ['f13', 'f14'], outcome: s => ({ ending: promoted(s) }),
-};
-// Keep the crew's fate on the review even if the player loses the desk.
-function review(text) {
-  return ({ flags: f, state }) => (typeof text === 'function' ? text(f, state) : text) + ' ' + ({
-    deck: '412 dead. The rest are back on shift tonight.',
-    coop: 'The survivors own the plant, the debt and 412 bodies.',
-    air: 'Nine thousand dead. Nobody walked out.',
-  })[f.pitch];
-}
-const defaultHike = { flags: { pitch: 'air' }, stats: { soul: -20 } };
+const proofs = (s) => [f(s).bought === 'printer' && 'printer', f(s).shut === 'brenda' && 'form', f(s).page === 'papers' && 'papers', f(s).page === 'shoe' && 'shoe'].filter(Boolean);
+const blamePaper = (s) => ({ kevin: 'Kevin', brenda: 'Brenda', me: 'Daniel' })[f(s).shut];
 
 export const ACT1 = {
-  chapter: 1, next: 'Next, chapter 2. Gorge is still in the chair you want.',
-  outro: ['climb_chair'], // every outcome keeps climbing
+  chapter: 1, next: 'Next, chapter two. Two hundred.',
   beats: [
-    { id: 'lift', scene: 'elevator-down', say: ['d01', 'shift_lift1', 'shift_lift2'] },
-    {
-      id: 'contract', scene: 'basement', say: ['b01', 'shift_offer', 'b02'],
-      prompt: 'Sign for last Tuesday?', seconds: 0,
-      options: [
-        { id: 'sign', label: 'Just sign it', hint: 'Gain 15 Clout. Find out later.',
-          flags: { contract: 'sign' }, stats: { clout: 15, soul: -5 }, say: ['b10'], recap: 'Signed for Tuesday without asking' },
-        { id: 'read', label: 'Read all four hundred pages', hint: 'Find out who can take the blame.',
-          flags: { contract: 'read' }, say: ['b11', 'b12'], recap: 'Found out who can’t be prosecuted' },
-        { id: 'haggle', label: 'Ask for money', hint: '$40 now. Brenda tells everyone.',
-          flags: { contract: 'haggle' }, cash: 40, say: ['b13', 'b14'], recap: 'Sold last Tuesday for $40' },
-      ],
-      timeout: { flags: { contract: 'proxy' }, say: ['b15'], recap: 'Let Brenda sign for you' },
-    },
-    {
-      id: 'slides', say: ['shift_intro', 'k05', 'shift_valves', 'shift_nights', 'shift_nine', 'k06'],
-      prompt: 'Whose name goes on slide nine?', seconds: 0,
-      options: [
-        { id: 'improve', label: 'Put yours beside his', hint: 'Share the risk. Gain a witness.',
-          flags: { deck: 'improve' }, stats: { clout: 5, soul: 12 }, say: ['k11'], recap: 'Put your name next to Kevin’s' },
-        { id: 'steal', label: 'Cut his name out', hint: 'Gain 15 Clout. He keeps the original.',
-          flags: { deck: 'steal' }, stats: { clout: 15, soul: -20 }, say: ['k10'], recap: 'Cut Kevin’s name off his own plan' },
-        { id: 'credit', label: 'Leave it as his', hint: 'If it goes wrong, it’s him.',
-          flags: { deck: 'credit' }, stats: { soul: 9 }, say: ['shift_credit'], recap: 'Let Kevin carry it alone' },
-      ],
-      timeout: { flags: { deck: 'credit' }, say: ['shift_credit'], recap: 'Let Kevin carry it alone' },
-    },
-    {
-      id: 'memo', scene: 'printer', actor: null, say: ['shift_jam', 'shift_order', 'shift_cost'],
-      prompt: 'Four hundred and twelve names.', seconds: 0,
-      options: [
-        { id: 'leak', label: 'Send it to the papers', hint: 'Public proof. No head start trading.',
-          flags: { memo: 'leak' }, stats: { soul: 8 }, say: ['m11', 'shift_leak'], recap: 'Gave the names to the papers' },
-        { id: 'pocket', label: 'Hide it in your shoe', hint: 'Trade early or keep usable proof.',
-          flags: { memo: 'pocket' }, say: ['shift_copy', 'shift_private'], recap: 'Hid the names in your shoe' },
-        { id: 'shred', label: 'Shred the names', hint: 'Gain 10 Clout. Destroy your proof.',
-          flags: { memo: 'shred' }, stats: { clout: 10, soul: -12 }, say: ['m12', 'shift_cover'], recap: 'Shredded 412 names' },
-      ],
-      timeout: { flags: { memo: 'shred' }, say: ['shift_cover'], recap: 'Let Brenda bury the names' },
-    },
-    { id: 'airReport', actor: null, trade: airMarket },
-    {
-      id: 'courier', scene: 'hr',
-      say: [s => ({ sign: 'h03', read: 'h04', haggle: 'h05', proxy: 'h06' })[s.flags.contract], 'shift_file', 'shift_ride', 'shift_shots'],
-    },
-    {
-      id: 'pitch', scene: 'elevator-gorge', minigame: 'beforePitch',
-      say: ['g01', ({ flags: f }) => f.coffee === null ? 'shift_nod' : f.coffee === 0 ? 'shift_empty' : f.coffee >= 14 ? 'shift_full' : 'shift_spill'],
-      prompt: s => 'The tapping is slowing down. ' + s.state.clout + ' Clout.',
-      seconds: 0,
-      options: [
-        { id: 'deck', label: s => thief(s) ? 'Pitch “my” plan' : partner(s) ? 'Pitch our plan' : 'Pitch Kevin’s plan',
-          hint: 'Open the doors. GORG pays the wages.', flags: { pitch: 'deck' }, stats: { soul: 8 },
-          say: ['shift_recall'], recap: 'Got the doors opened, too late for 412' },
-        { id: 'air', label: 'Triple the price of air', hint: 'Leave them in there. Get noticed.',
-          ...defaultHike, say: ['g13'], recap: 'Left 9,000 behind the door' },
-        { id: 'coop', label: 'Sell them their own plant', hint: 'Spend 30 Clout. They get out, in debt.',
-          open: s => s.state.clout >= 30, lockedHint: 'Needs 30 Clout from choices and coffee.',
-          flags: { pitch: 'coop' }, stats: { clout: -30, soul: 15 }, say: ['shift_sell'], recap: 'Sold the survivors their own grave' },
-      ],
-      timeout: { ...defaultHike, say: ['g16', 'g13'], recap: 'Said nothing while the tapping stopped' },
-    },
-    {
-      id: 'bell', scene: 'trading-floor', floor: '33',
-      say: [s => ({ deck: 'shift_payroll', air: 'shift_hike', coop: 'shift_buyout' })[s.flags.pitch], 'shift_cashout'],
-      trade: closingBell,
-    },
-    {
-      id: 'inquiry', scene: 'boardroom', floor: 'PH', cashOut: true,
-      say: [s => ({ deck: 'shift_back', air: 'shift_dry', coop: 'shift_owners' })[s.flags.pitch],
-        s => ({ deck: 'shift_loss', air: 'shift_fine', coop: 'shift_deed' })[s.flags.pitch],
-        'f02', s => thief(s) ? 'f03' : partner(s) ? 'f04' : 'shift_alone'],
-      prompt: 'They want a body. Whose?', seconds: 0,
-      options: [
-        { id: 'brenda', label: 'Give them Brenda', hint: 'Prove whose signature it is.',
-          open: proof, lockedHint: s => s.state.heat >= 50 ? 'Early trading disqualified your evidence.' : 'You shredded the only copy.',
-          ...evidence, recap: 'Gave them Brenda' },
-        { id: 'kevin', label: 'Give them Kevin', hint: s => thief(s) ? 'He kept the original.' : 'He’ll beg. You’ll climb.',
-          flags: { framed: true }, stats: { soul: -30 }, say: s => thief(s) ? 'shift_expose' : partner(s) ? ['f11', 'f10'] : 'f10',
-          outcome: s => ({ ending: thief(s) ? 'scapegoat' : 'shark' }), recap: 'Gave them Kevin' },
-        { id: 'me', label: s => protectedByClause(s) ? 'Invoke clause 309' : 'Give them yourself',
-          hint: s => protectedByClause(s) ? 'Management cannot be prosecuted.' : partner(s) ? 'Kevin won’t let you.' : 'No protection. This will hurt.',
-          say: s => protectedByClause(s) ? 'f20' : partner(s) ? ['shift_defend', 'shift_backstop'] : 'f19',
-          outcome: s => ({ ending: protectedByClause(s) || partner(s) ? promoted(s) : 'scapegoat' }), recap: 'Gave them yourself' },
-        { id: 'audit', label: 'Buy the printer’s memory', hint: 'Spend $125. Give them Brenda.',
-          open: s => s.book.cash >= 125, lockedHint: 'Needs $125 after the closing bell.',
-          ...evidence, cash: -125, say: ['shift_receipt', 'f13', 'f14'], recap: 'Paid $125 to give them Brenda' },
-      ],
-      timeout: { say: ['shift_default'], outcome: { ending: 'scapegoat' }, recap: 'Said nothing, so it was you' },
-    },
+    { id: 'lift', scene: 'elevator-down', play: [
+      on('dolores'), wait(2.2),
+      note("A brass lift, going down. A man's winter coat hangs on the hook behind her."),
+      note("Your lanyard says DANIEL. That was the last intern's name. Printing costs money."),
+      note('Your brother Eddie works down here, on the pumps. He rang on Tuesday. You saw it, and turned the phone over.'),
+      phone('EDDIE', HELD, 'Text. Tuesday night'),
+      note('Eddie has never used a full stop in his life.'),
+      note("The front desk won't talk to families. The intern advert would let in anybody."),
+      phone('EDDIE', 'Voicemail. Tuesday.', '5 min 12 sec'),
+      tap('Play it'), off('e_hiya'), sfx('click'), off('p_more'),
+      wait(1.8), note('She is looking at your face. It goes on too long.'),
+      'd_rid', note('You put the phone away.'), wait(0.8), 'd_notphone',
+      tap('Press PLANT'), sfx('tick'), note("It doesn't light."), 'd_lean', 'd_badge',
+      tap('Wait'), wait(1.2), 'd_desk',
+      note('Her own phone lights up on the ledge.'), phone('HER PHONE', HELD, 'Text. Tuesday night'),
+      note("It's the same text you got. She turns hers face down."), 'd_sixth',
+      sfx('ding'), note('The lift stops. She holds out something square, wrapped in foil, the corners folded like a hospital bed.'),
+      'd_lad', tap('Take it'), note('Her hand stays out.'), 'd_fifty', { cash: -0.5 }, wait(0.6),
+    ] },
+    { id: 'contract', scene: 'basement', play: [
+      wait(1.6), note("A trestle table outside a locked gate. Fairy lights. A cake with a slice out of it: SORRY YOU'RE LEAV"),
+      on('brenda'), note('A woman is writing in a very large card. She sees you, and sits on it.'), 'b_person',
+      note("She has read your lanyard. She doesn't look at the face above it."),
+      note("She cuts you some cake. Under the plate is a contract. On the contract is a red badge, with a clean square where somebody's photo has been peeled off."),
+      'b_tummy', tap('Look at the badge'), 'b_clever', tap('Look at her'), 'b_mug',
+      tap('Point at the date'), paper('HEAD OF SAFETY', 'Starts: last Tuesday', 'Sign here'), 'b_inquiry',
+      tap('Keep your finger there'), wait(1), 'b_job',
+      { choose: { id: 'contract', prompt: 'How do you sign?', options: [
+        { id: 'sign', label: 'Just sign', hint: 'She likes you.', flags: { contract: 'sign' }, stats: { clout: 15 }, recap: 'Signed without reading' },
+        { id: 'read', label: 'Read it first', hint: "$10 of air. You can never say you didn't know.", flags: { contract: 'read' }, cash: -10, recap: 'Read what you signed', play: [
+          note('She watches your finger move under the words.'),
+          paper('CLAUSE 9', 'The Head of Safety witnesses, as voluntary, all resignations since 14.15 Tuesday.', 'To date: 412'),
+          'b_leavers', paper('CLAUSE 11', 'This post can never be left empty.'),
+          { card: { kind: 'paper', title: 'HANDED OVER BY', lines: [], sign: true } }, note('One letter and a long line. It might be an E.'),
+          note('Brenda puts a sticky note on her side of the table.'), hand('READS', []),
+        ] },
+        { id: 'haggle', label: 'Hold out your hand', hint: '$40. She tells everyone.', flags: { contract: 'haggle' }, cash: 40, stats: { clout: -5 }, recap: 'Signed for forty dollars', play: ['b_nits'] },
+      ] } },
+      note("You sign it the way Eddie taught you when you were six. One letter and a long line. It could be anybody's name."),
+      sfx('stamp'), note('The badge blinks green.'), 'b_there',
+    ] },
+    { id: 'door', scene: 'door-nine', play: [
+      show({ door: 0 }), wait(2.6), note('The gate opens on red light. The corridor is hot. The pipes breathe in when you do.'),
+      note('A steel door with a 9 on it. A metal drum set into it, like the night safe at a bank.'),
+      note('A boy is on the floor with his ear against a pipe. Two of his fingers are taped to a teaspoon. Next to him are nineteen crisp packets, flattened, in neat rows.'),
+      'k_shutup', sfx('knock3'), wait(2.4), 'k_three', 'k_vocab', note('You look at the pipe.'), 'k_hours',
+      tap('Hold out the foil'), note('He looks at the corners.'), 'k_egg',
+      note("He opens it and doesn't take a bite. He flattens it under his boot."), 'k_gap',
+      show({ drum: 1 }), note('He feeds it into the drum. A form comes out to make room.'),
+      paper('RESIGNATION', 'Reason for leaving?', 'Sign here'), 'k_form', 'k_eleven',
+      note("Nobody sacked these people. They're being waited out."),
+      tap('Write on the back'), hand('IS EDDIE THERE?', []), on(null), show({ drum: 1 }),
+      wait(1.4), sfx('drag'), note('Something behind the steel drags across the floor, and stops.'), wait(1.2), show({ drum: 1 }), wait(1), note('The drum turns. One word has come back.'), hand('SAFETY', []),
+      'k_you', tap('Say nobody'), 'k_good',
+      paper('FORM NINE', ['Opening order. Opens the whole door, for everyone.', 'Nobody has to resign.'], 'Safety badge number: ______'),
+      note("He has typed this out left-handed every night since Wednesday. Every night it's refused, because there was no Safety."),
+      note('You are Safety. You type in your number. The cursor goes back up to the box for who is asking.'),
+      { choose: { id: 'ask', prompt: 'Whose name asks for the door to be opened?', options: [
+        { id: 'both', label: 'Yours beside his', hint: 'Whoever asks knew something was wrong.', flags: { ask: 'both' }, stats: { clout: -8, soul: 10 }, recap: 'Put your name beside Kevin’s', play: [note('He has to look at the wall for a bit.'), 'k_both'] },
+        { id: 'mine', label: 'Take his out', hint: 'Only your name on it. You get the credit.', flags: { ask: 'mine' }, stats: { clout: 15, soul: -8 }, recap: 'Took Kevin’s name off his own form', play: [note('He watches the letters go.'), 'k_mine'] },
+        { id: 'his', label: 'Leave it as his', hint: 'It costs you nothing.', flags: { ask: 'his' }, stats: { soul: -4 }, recap: 'Let Kevin ask alone', play: ['k_his'] },
+      ] } },
+      note('You go to fetch the print-out. Behind you he knocks on the pipe with the teaspoon.'),
+      sfx('knock2'), wait(2.6), sfx('knock3'), wait(2.4), 'k_twodad', wait(0.8),
+    ] },
+    { id: 'printer', scene: 'printer', play: [
+      wait(1.8), note("The printer is down the hall. It has been running since the moment you signed. It's sliding certificates into the tray, warm as toast."),
+      paper('CERTIFICATE', ['Cause: Resigned.', "Employee's signature: unable.", 'Witness: Head of Safety.'], 'Badge No. 000309'),
+      note("The badge number is yours. Four hundred and twelve times."),
+      note('These people are dead. They have been dead for days. They were still owed everything, until tonight, when you said you had watched them quit.'),
+      note('One long sheet lists all the names. It climbs down the alphabet towards your brother’s.'),
+      note('One line short, the machine stops.'), { card: { kind: 'lcd', title: 'PAPER.', lines: [] } },
+      note('There’s a packet on the floor. No one is coming to do it for you.'),
+      tap('Square the edges'), sfx('click'), tap('Feed it in'), sfx('whoosh'), wait(2.6),
+      note("He isn't there."), wait(1),
+      note('You laugh out loud, on your own, over four hundred and twelve people. Then you hear yourself doing it.'),
+      paper('…', ['Leonard. Pumps.', 'Thursday, 19.50.'], '…'), sfx('knockfar'), wait(2.6),
+      { choose: { id: 'page', prompt: 'What do you do with the page?', options: [
+        { id: 'shoe', label: 'Fold it into your shoe', hint: 'Proof, if you’re willing to hand it over.', flags: { page: 'shoe' }, recap: 'Kept the names in your shoe', play: [note('It rustles when you walk.')] },
+        { id: 'papers', label: 'Send it to the newspapers', hint: 'Nobody can take it off you. You’re the leak.', flags: { page: 'papers' }, stats: { heat: 20 }, recap: 'Sent the names to the papers', play: [phone('DOOMSCROLL', 'Thank you for contacting Doomscroll, an OmniGorge company!', 'Just now')] },
+        { id: 'shred', label: 'Shred it', hint: 'Brenda pays $25 for a tidy tray.', flags: { page: 'shred' }, cash: 25, stats: { soul: -12 }, recap: 'Shredded 412 names', play: [note('It jams on one name. You push it through with your thumb.')] },
+      ] } },
+      note('Your phone wakes up. In a minute the company will tell the market that four hundred and twelve people have left.'),
+      { trade: departures },
+      note('Form Nine comes out last. It’s stamped REFER TO HR.'),
+    ] },
+    { id: 'hr', scene: 'hr', play: [
+      wait(1.4), on('hr9000', 'happy'), wait(1), 'h_form', 'h_agree', 'h_hear', paper('FORM NINE', 'Shut in error by:', '____________'),
+      tap('Ask who wanted it shut'), 'h_question', 'h_lift',
+      tap('Ask if there’s an Eddie here'), 'h_kin', note('Kevin has come in behind you.'),
+      tap('Say no'), wait(0.8), 'h_recorded', note("It's the second time you've turned him face down."),
+      note('Twenty-four minutes past ten. There’s a tray of coffee on the counter that belongs to some other poor sod. You pick it up.'),
+    ] },
+    { id: 'gorge', scene: 'elevator-gorge', play: [
+      { minigame: 'beforePitch', flag: 'coffee' },
+      on('gorge'), wait(1), note('He gets in with a lobster in a napkin. Dolores faces the buttons.'),
+      (s) => f(s).coffee === null ? [] : f(s).coffee >= 12 ? note('The tray is steady. He likes that.') : note('It’s all over his shoe. You do the rest of this on your knees, wiping it.'),
+      'g_coffee', note('He drinks all of it. He notices your badge.'),
+      (s) => f(s).contract === 'haggle' ? 'g_forty' : [], 'g_new',
+      note('He looks up from the badge to your face, and stops chewing.'), wait(1.2), 'g_know',
+      tap('Hold out Form Nine'), note('He lifts both hands away from it.'), 'g_butter',
+      note('You hold it where he can read it.'), 'g_draught', 'g_love', 'g_count',
+      note('Until tonight, a dead worker could be turned into a resignation. With the board counting, the next one is just a dead worker. Dead workers get paid.'),
+      'g_agree', 'd_drive', on('gorge'),
+      tap('Point to the empty line'), 'g_lunch', 'g_mistake',
+      note("It's a confession, and everybody in the lift knows it's a lie. While you think about it, they're breathing in there."),
+      { choose: { id: 'shut', prompt: 'Who says they shut the door?', options: [
+        { id: 'me', label: 'You', hint: 'It opens at once. Yours is the name on it.', flags: { shut: 'me' }, stats: { soul: 10, heat: 15 }, recap: 'Signed that you shut the door', play: [
+          note('You sign against the wall of the lift. He watches the pen as if it might jump.'), 'g_wrist', wait(0.8), sfx('slam'), note('Far below, something heavy lets go.')] },
+        { id: 'kevin', label: 'Kevin', hint: 'It opens at once. He’d sign anything.', flags: { shut: 'kevin' }, stats: { soul: -15 }, recap: 'Had Kevin sign that he shut the door', play: [
+          { scene: 'elevator-down' }, on('dolores', 'sad'), note('Dolores takes the lift back down without being asked. He’s waiting at the gate.'),
+          'k_now', 'd_read', 'k_hold', note("He can't grip the pen. You close your hand round his, and you write his name together."),
+          'k_saying', note('He reads it.'), wait(1.4), 'k_fine', 'd_kevin', 'k_open'] },
+        { id: 'brenda', label: 'Brenda', hint: 'The nearest thing to the right name. She’ll be slow.', open: (s) => f(s).page !== 'shred', lockedHint: 'You shredded the names. She has nothing to be afraid of.',
+          flags: { shut: 'brenda' }, recap: 'Made Brenda sign that she shut the door', play: [
+          { scene: 'basement' }, on('brenda', 'happy'), wait(0.8), note((s) => f(s).page === 'papers' ? 'You put your phone down next to the cake, with the reply from the newspapers on it, and you put Form Nine on top.' : 'You lay the four hundred and twelve down next to the cake, and you put Form Nine on top.'),
+          'b_away', 'b_ring', note('She dials.'), 'b_mummy', wait(1),
+          note('She reads with her finger under every word. The clock goes round.'), sfx('tick'), wait(1.2), sfx('tick'), wait(1.2), sfx('tick'), wait(1.2),
+          sfx('drag'), note('Through the wall, something slides down the inside of the door.'), wait(1),
+          note('At twenty to twelve, she signs. It took an hour. Seven more people died in it.'), 'b_cake'] },
+      ] } },
+      off('h_mistake'), sfx('slam'), wait(0.8),
+    ] },
+    { id: 'opening', scene: 'door-nine', cue: 'void', play: [
+      show({ door: 0 }), wait(1.6), sfx('drag'), show({ door: 0.16 }), wait(2.4), note('It goes up a foot, and sticks.'), sfx('slam'), show({ door: 1 }), wait(3.2),
+      note('The air comes out first, and it has been used.'), show({ crowd: 1 }), wait(5.5), note('Then the people. They’re grey, and they walk holding each other’s sleeves. Nobody runs and nobody cheers.'), wait(1.5),
+      off('h_welcome'), note('Dolores has come down. She stands at the end of the corridor with the coat over her arm.'), 'k_sixty', on(null), wait(1),
+      note('Your phone buzzes. The market is just finding out that thousands of people are alive, and will want paying. You knew first.'),
+      { choose: { id: 'watch', prompt: 'You have to look down to do it.', options: [
+        { id: 'faces', label: 'Watch the faces', hint: 'You make nothing. You see every one of them.', flags: { watch: 'faces' }, stats: { soul: 12 }, recap: 'Watched every face', play: [
+          { market: alive }, wait(3), note('A man with Eddie’s shoulders.'), tap('Look'), wait(1.2), note('Somebody else.'), wait(2.6),
+          note('Another one.'), tap('Look'), wait(1.2), note('No.'), wait(2.6), note('A man coughs into his sleeve, and nods at you, because you looked.'), wait(1.6)] },
+        { id: 'price', label: 'Watch the price', hint: 'Bet against them. You’ll miss people.', flags: { watch: 'price' }, stats: { soul: -12 }, recap: 'Watched the price', play: [
+          { trade: doorTrade }, 'k_signal', on(null), note("A man with Eddie's shoulders went by at the edge of the screen. You didn't see his face."),
+          tap('Ask the machine'), wait(1), note("It wasn't him.")] },
+      ] } },
+      { music: null }, show({ crowd: 0.3 }), wait(2.5), note('The line gets thin. The last one out is a woman with a spanner. She comes backwards, checking the room.'),
+      show({ crowd: 0 }), 'k_len', on('ann'), wait(1), note('She looks at the teaspoon.'), wait(1), 'a_pipe', 'k_doing', wait(1), 'a_three', wait(1), 'k_itstwo', wait(0.6), 'a_right', wait(1.6),
+      'k_thursday', 'a_about', wait(1.4), 'k_time', wait(2),
+      show({ crowd: 0.2 }), note('An old man catches his foot on the lip of the door. Kevin gets under his arm.'), 'k_step', wait(1),
+      note('He says it to the next one, and the one after that. He has stopped counting. Behind him Dolores folds the coat in half, and then in half again.'), wait(1.2),
+      show({ crowd: 0 }), on('ann'), note('The woman with the spanner reads your badge. Then your face.'), wait(1.4), 'a_nothim', wait(0.6),
+      note('Your lanyard says Daniel. You suppose she knew Daniel.'),
+      on(null), show({ inside: 1 }), wait(3.6), note('You look past her. The room is full of boots, in pairs. Nobody is standing.'), wait(1.6), show({ inside: 0 }),
+      'a_short', tap('Look at the floor'), wait(1), 'a_suit',
+      note('She hands you a stack of paper, squared off. Resignation forms, all blank. On top is half a pen.'), 'a_pen',
+      (s) => ({ me: [note('She reads the notice on the wall.'), 'a_error'],
+        kevin: note("She reads the notice on the wall. She looks at Kevin's hand. She takes the notice down and puts it in her pocket."),
+        brenda: [note("One man has got as far as the corridor wall and sat down there, with a woman's shoes in his lap."), 'a_joe'] })[f(s).shut],
+      on(null), { cashOut: true }, wait(1),
+      note('Eleven fifty. The trading day has closed. Your phone has a special offer. It swears it ends at midnight, when the printer wipes its memory.'),
+      { choose: { id: 'bought', prompt: 'One thing, before midnight.', options: [
+        { id: 'eddie', label: 'Eddie’s next words', hint: '$125.', open: (s) => s.book.cash >= 125, lockedHint: (s) => `$125. You have $${Math.floor(s.book.cash)}.`, cash: -125, flags: { bought: 'eddie' }, recap: 'Paid $125 to hear Eddie', play: [
+          phone('EDDIE', 'Voicemail. Tuesday.', '5 min 09 sec left'), off('e_eaten'), wait(1.4), note("It's the kindest voice you've heard all night, and it's asking about your tea.")] },
+        { id: 'printer', label: 'The printer’s memory', hint: '$125. The order to shut the door.', open: (s) => s.book.cash >= 125, lockedHint: (s) => `$125. You have $${Math.floor(s.book.cash)}.`, cash: -125, flags: { bought: 'printer' }, recap: 'Paid $125 for the order', play: [
+          paper('SHUT DOOR NINE', ['Tuesday, 14.06', "Sent from: Brenda's desk"], 'Page 1 of 2. Page 2 is not kept on this machine.')] },
+        { id: 'none', label: 'Neither', hint: 'Keep what you have.', flags: { bought: 'none' }, recap: 'Bought nothing' },
+      ] } },
+      note("He isn't dead, and he wasn't in there. He's somewhere in this building, and he hasn't rung you back."),
+      note("One minute to midnight. The board wants to see the Head of Safety. If they get rid of you, you'll never find him."),
+    ] },
+    { id: 'inquiry', scene: 'boardroom', floor: 'PH', play: [
+      wait(2), note("The air up here is thick and sweet. Everyone looks beautiful. You shouldn't trust it."),
+      on('gorge'), note('Gorge has a trifle. Brenda is behind her cake. Kevin has been told to stand by the door.'),
+      'g_rejected', 'f_somebody', 'g_inerror', 'f_whose',
+      (s) => f(s).page === 'papers' ? note('Your page of names is on the table already. The newspaper sent it round. It has your badge number on it.') : [],
+      (s) => f(s).contract === 'read' ? [note('Brenda has seen that you read things. She goes first.'), 'b_safety']
+        : [on('brenda'), note('Brenda slides the big card along to you.'), hand("SORRY YOU'RE LEAVING, DANIEL", ['Gutted! x', 'Good luck from all in Accounts', 'Who is this?']), 'b_lunch', note('They wrote it before you got here.')],
+      on('folder'), (s) => note(`The woman with the folder has Form Nine in front of her. Shut in error by: ${blamePaper(s)}.`), 'f_tell',
+      note("The board can take the name on the form, or it can take a better one. Nobody has ever come up from basement eight."),
+      { choose: { id: 'blame', prompt: 'Who shut the door?', options: [
+        { id: 'brenda', label: 'Give them Brenda', open: (s) => proofs(s).length > 0, lockedHint: 'No proof. “Oh, bless you. Have a fucking sandwich.”',
+          hint: (s) => ({ printer: 'The order came from her desk.', form: 'Her name is on the form.', papers: 'The names are on the table.', shoe: 'You’ll have to hand over the page.' })[proofs(s)[0]],
+          flags: (s) => ({ blame: 'brenda', proof: proofs(s)[0], ...(proofs(s)[0] === 'shoe' && { page: 'handed over' }) }), recap: 'Gave them Brenda', play: [
+            (s) => ({ printer: 'h_sent', form: note('You point at the form. It’s her own name, in her own hand. It took her an hour.'),
+              papers: note('You point at the page. Every one of them died last week, and resigned tonight.'), shoe: note('You take the page out of your shoe. Every one of them died last week, and resigned tonight. Gorge wipes his fingers on it.') })[f(s).proof],
+            (s) => f(s).shut === 'me' ? [note('You have to say that you lied on the form.'), 'g_firstday', note("He'll remember you. You don't want that.")] : [],
+            'b_send', 'f_did', 'b_breathes', 'g_always', 'b_always', note('She puts the lid on the cake and presses down each side.'), 'b_seven', wait(2), note('She waits. Nobody writes it down.')] },
+        { id: 'kevin', label: 'Give them Kevin', flags: { blame: 'kevin' }, stats: { soul: -25, clout: 10 }, recap: 'Gave them Kevin',
+          hint: (s) => f(s).shut === 'kevin' ? 'He signed it. You’d only have to keep quiet.' : f(s).ask === 'both' ? 'You’d have to cross your own name out.' : f(s).ask === 'his' ? 'One sentence would do it.' : 'He isn’t on paper. You’d have to point.', play: [
+            on('kevin', 'neutral'),
+            (s) => [f(s).shut === 'kevin' ? note('You keep your mouth shut while they read it out.') : [],
+              f(s).ask === 'both' ? [note('Your name is next to his on the request. Brenda lends you a pen. You cross yourself out.'), 'k_next']
+                : f(s).shut === 'kevin' ? [] : f(s).ask === 'his' ? note('You ask how he knew there was something wrong with it.')
+                  : note('You tell them to look at his hand. The fingers he broke trying to open the door are now how he shut it.')],
+            note('You look at the door. He sees you do it.'), 'k_allright', 'f_heard', 'k_nothanks', 'g_trifle', on('kevin'), note("Kevin holds the bowl. He can't manage the spoon as well."), 'k_mum', wait(1.6)] },
+        { id: 'me', label: 'Give them yourself', hint: 'You’d never find him.', flags: { blame: 'me' }, stats: { soul: 20, clout: -10 }, recap: 'Gave them yourself', play: [
+            (s) => note(f(s).contract === 'read' ? 'There’s a very large card under her cake. You slide it out, and put your finger on DANIEL. Gorge stops chewing.' : 'You put your finger on the card, on DANIEL. Gorge stops chewing.'), 'g_nice', (s) => down(s)] },
+        { id: 'silent', label: 'Say nothing', hint: 'They already have a card.', flags: { blame: 'me', silent: true }, stats: { clout: -10 }, recap: 'Said nothing, so it was you', play: [
+            (s) => note(f(s).contract === 'read' ? 'Nobody speaks. Brenda slides a very large card out from under her cake. It has DANIEL on it.' : 'Nobody speaks. The woman with the folder looks at the card.'), (s) => down(s)] },
+      ] } },
+      on('hr9000', 'happy'), 'h_two', 'h_until', 'f_anybody', note('Everyone becomes very interested in the trifle.'), wait(1),
+      (s) => f(s).contract === 'haggle' ? 'g_stay40' : 'g_stay',
+    ] },
+    { id: 'last', scene: 'elevator-last', floor: 'G', play: [
+      wait(2.4), note('One in the morning. The hook is empty. The coat is folded on the stool.'), on('dolores'), wait(1), note('Dolores is standing.'), 'd_ground',
+      tap("Don't press anything"), wait(1.4), 'd_no', note('The doors close. She moves the coat an inch, so it sits straight.'), 'd_without', wait(1),
+      (s) => ({ brenda: 'd_down', me: 'd_plenty', kevin: ['d_eight', { tap: ['Nod', 'Shake your head'], flag: 'sandwich', values: ['lied', 'told'] }, wait(0.8), 'd_hates', wait(1), 'd_owe'] })[f(s).blame],
+      phone('EDDIE', 'Voicemail. Tuesday.', (s) => f(s).bought === 'eddie' ? '5 min 05 sec left' : '5 min 09 sec left'), note('You turn it over, and back. She watches the numbers above the door.'), wait(1),
+      'd_yours', tap('Look at her'), wait(1.6), 'd_face', wait(2.4),
+      tap('Run your hand up the buttons'), sfx('tick'), note('Ten. Twenty. Thirty.'), tap('Go on'), sfx('tick'), wait(1), note('Near the top, her hand comes down over yours and takes it away.'), 'd_notgot',
+      { floor: '10' }, wait(2.2), sfx('knockfar2'), wait(3.2),
+      { end: (s) => f(s).blame },
+    ] },
   ],
-  rank: (_, ending) => ({ shark: 'Head of Cuts', ghost: 'Does Not Exist', saint: 'Head of Safety', scapegoat: 'Intern, Basement 8' })[ending],
+  rank: () => 'Head of Safety, floor 10',
   endings: {
-    shark: { title: 'The Shark', say: ['e01', 'e10'], verdict: review(f => f.framed
-      ? 'They dragged Kevin out by his lanyard. You got the desk.'
-      : f.deck === 'steal' ? 'His plan, your name. They sacked Kevin for trespassing.' : 'You put a price on the last breath. Gorge hired you on the spot.'),
-      cliffhanger: 'Your first job is choosing who’s next. Half the form is already filled in.' },
-    saint: { title: 'The Saint', say: ['e01', 'shift_kind'], verdict: review('You did the right thing. They gave you a dead man’s desk.'),
-      cliffhanger: 'Kevin’s father’s badge is in the drawer. It still opens one door.' },
-    ghost: { title: 'The Ghost', say: ['e01', 'shift_paper'], verdict: review((f, state) => state.heat >= 50
-      ? 'HR has your trades on file. They own you now, off the books.'
-      : 'They pay you in cash to have never been here.'),
-      cliffhanger: 'The next envelope has a key in it, and somebody else’s blood on it.' },
-    scapegoat: { title: 'The Scapegoat', say: ['e02', 'shift_b8'], verdict: review(f => f.framed
-      ? 'Kevin proved you did it. They beat you, then sacked him for having proof.'
-      : 'They took turns. Then they sent you down to basement eight.'),
-      cliffhanger: 'Something down there is tapping. It isn’t a pipe.' },
+    brenda: { title: 'You gave them Brenda', verdict: 'She sent the order, so it’s nearly fair. You have her desk, still warm, with a child’s drawing taped inside the drawer.' },
+    kevin: { title: 'You gave them Kevin', verdict: 'It was easy. You have a clean record, a debt to his mother, and no friend in the building.' },
+    me: { title: ({ flags }) => flags.silent ? 'You said nothing' : 'You gave them yourself', verdict: ({ flags }) => (flags.silent ? 'So they used the card, and nobody thinks you were brave. ' : '') + `You have a sentence with a date on it, a room full of people who think you’re simple, and Kevin.` },
   },
+  cliffhanger: 'Tuesday. Floor ten. Two hundred forms to fill, and Eddie somewhere overhead.',
 };
+
+// They take you down, and it turns out you are still useful.
+function down(s) {
+  return [
+    'f_daniel', 'h_already', 'f_since', 'h_card',
+    f(s).ask === 'both' ? ['k_us', note('He had stood up too. They take his badge off him for it.')] : [],
+    { scene: 'basement-eight' }, { floor: 'B8' }, wait(2.4), note('The doors open on the dark. Something in there is breathing.'), wait(1.6), off('v_lanyard'), wait(2.2),
+    off('h_friday'), sfx('ding'), note('The doors close again.'), { scene: 'boardroom' }, { floor: 'PH' }, wait(1),
+  ];
+}
