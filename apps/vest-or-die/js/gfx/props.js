@@ -29,11 +29,21 @@ export function coinRain(mat, { count = 160, box = [8, 10, 8], speed = 1.2, size
   lowCoin ||= Object.assign(new THREE.CylinderGeometry(0.5, 0.5, 0.12, 20), { userData: { shared: true } });
   const m = new THREE.InstancedMesh(lowCoin, mat, count); m.frustumCulled = false;
   const r = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+  // Only time changes between frames. Keep the seeded values at full precision.
+  const coins = Array.from({ length: count }, (_, i) => ({
+    phase: r(i, 1), speedScale: 0.6 + r(i, 4) * 0.8,
+    x: (r(i, 2) - 0.5) * box[0], z: (r(i, 3) - 0.5) * box[2],
+    spinX: 1 + r(i, 5) * 3, spinZ: 0.5 + r(i, 6) * 2, scale: size * (0.6 + r(i, 7) * 0.8),
+  }));
   const o = new THREE.Object3D();
-  m.userData.update = (t) => { for (let i = 0; i < count; i++) {
-    const f = (r(i, 1) + (t * speed * (0.6 + r(i, 4) * 0.8)) / box[1]) % 1;
-    o.position.set((r(i, 2) - 0.5) * box[0], ((up ? f : 1 - f) - 0.5) * box[1], (r(i, 3) - 0.5) * box[2]);
-    o.rotation.set(t * (1 + r(i, 5) * 3) + i, i * 1.7, t * (0.5 + r(i, 6) * 2)); o.scale.setScalar(size * (0.6 + r(i, 7) * 0.8)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
+  m.userData.update = (t) => {
+    if (!m.visible) return;
+    for (let i = 0; i < m.count; i++) {
+      const c = coins[i], f = (c.phase + (t * speed * c.speedScale) / box[1]) % 1;
+      o.position.set(c.x, ((up ? f : 1 - f) - 0.5) * box[1], c.z);
+      o.rotation.set(t * c.spinX + i, i * 1.7, t * c.spinZ);
+      o.scale.setScalar(c.scale); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    }
     m.instanceMatrix.needsUpdate = true; };
   m.userData.update(0); return m;
 }
