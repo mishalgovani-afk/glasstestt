@@ -23,6 +23,7 @@ anything here that has changed, push, and start the session for the next one (se
 - Slow commands: keep each under about a minute, run independent ones side by side, at most two browsers at once.
 
 ## Shipping
+0. `git fetch` and merge the branch first: other sessions push to it, and `ship.sh` still packs when its push is rejected, so check `git status -sb` before refreshing the preview.
 1. `OUT=<scratch dir> FOOT="<your commit attribution lines>" src/dev/ship.sh "message"` runs the tests, commits, pushes and packs.
 2. Refresh the user's existing private preview, never a new one: https://claude.ai/artifact/WwjbkwAnA4aifwbXX97A3B, slug `f27d6ffc-c4d8-4c9c-8621-d47a4cf43372`. Get the live version with `get_artifact`, look at `list_files`, then `publish_files` with `base_version` and `$OUT/pack/index.html`, `app.js`, and `game.bin` / `title.bin` only when assets changed.
 
@@ -52,6 +53,7 @@ writes the closing message and reports to the session that asked for the chapter
 - Update `src/dev/bot.cjs` to the new chapter: it still plays the old one. It needs swipes, shops, bag, search, tin, coffee, cards.
 - At 390x844 with real swipes and taps, play to the end three times: winning the desk, losing it, and broke with an empty bag. Look at sorting, the bag, a shop, the search and the count.
 - Never yet seen working in a browser: the can in sorting round 2.
+- ChatGPT's performance pass was merged late (`83636a4`: `stage.js`, `title3d.js`, `gfx/`, smaller GLBs). Since then only Brenda's first scene has been played: watch every scene change, and the title at 320x568.
 - Add the GDD's three optional ChatGPT tasks to `CODEX-TASKS.md`. Update `HANDOFF.md` and `STATUS.md`, and delete this file.
 - Closing message to the user, short and plain: what's new to play, the preview link, what wasn't tested (a real phone, sound by ear), what is still a stand-in.
 
