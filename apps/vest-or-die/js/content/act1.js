@@ -251,7 +251,7 @@ export const ACT1 = {
     ghost: { title: 'The Ghost', say: ['e01', 'shift_paper'], verdict: review((f, state) => state.heat >= 50
       ? 'HR flagged your trades. Your salary comes in an unmarked envelope.'
       : 'Under 50 Soul. HR pays you off the books.'),
-      cliffhanger: 'The next envelope contains your resignation. Dated tomorrow.' },
+      cliffhanger: 'The next envelope has a key to an office missing from the floor plan.' },
     scapegoat: { title: 'The Scapegoat', say: ['e02', 'shift_b8'], verdict: review(f => f.framed
       ? 'Kevin proved the forgery. He gets the desk. You get its box, and basement eight.'
       : 'You took the fall. Kevin gets the desk. You get its box, and basement eight.'),

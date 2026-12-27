@@ -14,7 +14,7 @@ export function createEnding(root, audio) {
         <dl>${rows(stats).map(([k, v]) => `<div${String(v).length > 8 ? ' class="wide"' : ''}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         ${cliffhanger ? `<p class="cliff">${esc(cliffhanger)}</p>` : ''}
         ${next ? `<p class="next">${esc(next)}</p>` : ''}
-        ${choices?.length ? `<h3>Following you upstairs</h3><ul>${choices.map((c) => `<li>${esc(typeof c === 'string' ? c : c.text ?? c.label ?? c.id)}</li>`).join('')}</ul>` : ''}`);
+        ${choices?.length ? `<h3>Following you</h3><ul>${choices.map((c) => `<li>${esc(typeof c === 'string' ? c : c.text ?? c.label ?? c.id)}</li>`).join('')}</ul>` : ''}`);
       body.tabIndex = 0;
       const again = h('button', 'btn go', '<span class="in">Replay chapter</span>'), out = h('button', 'btn', '<span class="in">Title</span>');
       const acts = h('div', 'acts', [again, out]);

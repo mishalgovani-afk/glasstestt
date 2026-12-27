@@ -79,11 +79,13 @@ export function createTrade(layer, audio, S, hud, keys, root) {
         tabs.forEach((x) => { x.b.classList.toggle('on', x === s); x.b.setAttribute('aria-selected', String(x === s)); });
         co.textContent = syms[i].name || sym; T && (T.slow = 9);
       }
+      let tut = null;
       const measure = () => {
         dpr = Math.min(2, devicePixelRatio || 1); W = view.offsetWidth; H = view.offsetHeight; if (!W || !H) return;
         Object.assign(over.style, { left: `${chart.offsetLeft}px`, top: `${chart.offsetTop}px`, width: `${chart.offsetWidth}px`, height: `${chart.offsetHeight}px` });
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         box = { x: chart.offsetLeft, y: chart.offsetTop, w: chart.offsetWidth, h: chart.offsetHeight, tabs: tabs.map(({ b }) => [b.offsetLeft + b.offsetParent.offsetLeft * (b.offsetParent !== view), b.offsetTop + b.offsetParent.offsetTop * (b.offsetParent !== view), b.offsetWidth, b.offsetHeight]) };
+        tut?.place(); // turning the phone moves what the tip points at
       };
       const ro = new ResizeObserver(measure); ro.observe(view);
 
@@ -188,7 +190,6 @@ export function createTrade(layer, audio, S, hud, keys, root) {
       // Keep the price, orders and news on the same clock. Leaving is always allowed.
       const controls = ph.querySelectorAll('button:not(.leave)');
       const lock = (on) => controls.forEach((b) => { b.disabled = on; });
-      let tut = null;
       if (tutorial) {
         lock(true);
         const steps = [
@@ -204,11 +205,14 @@ export function createTrade(layer, audio, S, hud, keys, root) {
             if (++i >= steps.length) { tut = null; onStart?.(); lock(false); return; }
             tg = steps[i][0]; tg.classList.add('point');
             c = h('button', 'tip', `<span class="in">${esc(steps[i][1])}<span class="ok">${i < 2 ? 'Got it' : 'Start trading'} <i>${i + 1}/3</i></span></span>`); el.append(c);
+            tut.place(); c.addEventListener('click', () => { audio.sfx('click'); tut?.next(); }, { once: true });
+          },
+          place() {
+            if (!c?.isConnected) return;
             const E = el.getBoundingClientRect(), q = tg.getBoundingClientRect(), cw = Math.min(280, E.width - 32); c.style.width = `${cw}px`;
             const tx = q.left + q.width / 2, lx = clamp(tx - E.left - cw / 2, 14, E.width - cw - 14); c.style.left = `${lx}px`;
             const ty = q.top - (i ? 24 : 20); c.style.top = `${Math.max(6, ty - E.top - c.offsetHeight)}px`;
             const at = clamp((tx - E.left - lx) / cw, 0.14, 0.86); boil(blob(c, { r: 16, wob: 2, tail: { side: 'bottom', at, len: 24, lean: 4, width: 30 } }));
-            c.addEventListener('click', () => { audio.sfx('click'); tut?.next(); }, { once: true });
           },
           advance() { c?.click(); },
           end() { clearTimeout(opening); c?.remove(); tg?.classList.remove('point'); },

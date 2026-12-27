@@ -43,7 +43,7 @@ Run `python3 -m http.server 8123` in the repo root first. Scripts in `src/dev/` 
 |---|---|
 | `node src/dev/shoot.cjs 390x844 out.png "shot=s05-boardroom&t=12&freeze&q=mid"` | One frame. Add more `file "query"` pairs |
 | `node src/dev/stage.cjs 390x844 out.png basement brenda happy` | A game scene with an actor and mood |
-| `node src/dev/bot.cjs name 1` | Plays act one, always picking option 1 (`r` = random). About 2 minutes |
+| `node src/dev/bot.cjs name sign,credit,shred,deck,me [none\|early\|late] [outdir] [replay\|title]` | Plays chapter one with those picks and stops at the chapter card |
 | `node src/dev/read.mjs refuse sign improve shred flatter laugh algorithm` | Prints that playthrough as a script, instantly |
 | `node src/dev/film.cjs` | Title, whole film, into the game. About 3.5 minutes |
 | `NODE_PATH=<node_modules with esbuild> node src/preview/pack.mjs <outdir>` | The 4 files of the private preview |
