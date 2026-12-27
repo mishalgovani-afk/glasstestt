@@ -59,10 +59,9 @@ Not in the slice: everything after the first promotion, cloud saves, multiplayer
 ## Core loop
 `Meeting (pick an option) → the market reacts → trading window → next meeting, one floor closer to the sun`
 
-**Stats:** Cash · Clout (gets you promoted) · Soul (unlocks kinder options, very bad for Clout) · Heat (the regulator's
-interest in you).
+**Stats:** Cash buys an audit. Clout unlocks the buyout. Soul and Heat decide whether a rescue earns a clean record.
 
-**Trading:** the market never pauses. Four tickers. Buy and sell shares, or buy a 15-second CALL or PUT for leverage.
+**Trading:** prices pause for the first tutorial, then keep moving during meetings. Four tickers. Buy and sell shares, or buy a 15-second CALL or PUT for leverage.
 
 | Ticker | Company | Mood |
 |---|---|---|

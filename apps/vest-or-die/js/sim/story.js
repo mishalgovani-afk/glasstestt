@@ -14,11 +14,11 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   let onStage;                                        // 'who:mood' currently shown
 
   const showStats = (delta = {}) => host.stats({ cash: book.cash, net: s.net(), clout: state.clout, soul: state.soul, heat: state.heat, rank: state.rank, delta });
-  const actor = (who, mood = 'neutral') => {
+  const actor = async (who, mood = 'neutral') => {
     const key = who && `${who}:${mood}`;
     if (key === onStage) return;
     onStage = key;
-    host.actor(who, { mood });
+    await host.actor(who, { mood });
   };
   async function say(list) {
     for (const item of [val(list)].flat()) {
@@ -26,7 +26,7 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
         if (!id) continue;
         const line = lines.get(id);
         if (!line) throw new Error(`No line called ${id}`);
-        if (CAST.has(line.who)) actor(line.who, line.mood);
+        if (CAST.has(line.who)) await actor(line.who, line.mood);
         await host.say({ ...line });
       }
     }
@@ -55,15 +55,22 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
       host.news({ sym: 'GORG', tone: 'weird', text: 'OmniGorge lends you $50 against your soul' });
       showStats({ ...delta, cash: 50 });
     }
-    const start = s.net(), from0 = book.log.length, held = Object.keys(book.positions).length > 0, t0 = market.time;
+    const start = s.net(), from0 = book.log.length, held = Object.keys(book.positions).length > 0;
     const cancel = [];
     let publicAt = Infinity;
-    for (const e of val(t.events) || []) {
-      if (e.public) publicAt = t0 + e.at;
-      if (e.shock) market.after(e.at, () => market.shock(...e.shock));
-      if (e.news) cancel.push(market.after(e.at, () => host.news(e.news)));
-    }
-    await host.trade({ seconds: t.seconds, title: val(t.title), goal: val(t.goal), focus: t.focus, tutorial: !!t.tutorial });
+    // Tutorials wait for a tap. Start the news clock with the order buttons.
+    let started = false;
+    const open = () => {
+      if (started) return;
+      started = true;
+      for (const e of val(t.events) || []) {
+        if (e.public) publicAt = market.time + e.at;
+        if (e.shock) market.after(e.at, () => market.shock(...e.shock));
+        if (e.news) cancel.push(market.after(e.at, () => host.news(e.news)));
+      }
+    };
+    await host.trade({ seconds: t.seconds, title: val(t.title), goal: val(t.goal), focus: t.focus, tutorial: !!t.tutorial, start: open });
+    open(); // Leaving during instruction still releases the news.
     cancel.forEach((off) => off());                   // left early: prices still move, headlines don't talk over the next scene
     const entries = book.log.slice(from0);
     s.result = { profit: s.net() - start, traded: held || entries.some((e) => e.type !== 'settle'), entries, publicAt };
@@ -75,20 +82,22 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   if (first < 0) first = 0;
   showStats();
   for (const beat of act.beats.slice(first)) {
-    if (beat.scene) host.scene(beat.scene);
-    if (beat.actor !== undefined) { onStage = undefined; actor(beat.actor); }
+    if (beat.scene) { await host.scene(beat.scene); onStage = undefined; }
+    if (beat.cashOut) { book.closeAll(); showStats(); }
+    if (beat.actor !== undefined) { onStage = undefined; await actor(beat.actor); }
     if (beat.minigame) {
       const score = await host.minigame(beat.minigame);
-      if (Number.isFinite(score)) showStats(applyStats(state, { clout: Math.round(Math.min(1, Math.max(0, score)) * 20) }));
+      s.flags.coffee = Number.isFinite(score) ? Math.round(Math.min(1, Math.max(0, score)) * 20) : null;
+      if (s.flags.coffee !== null) showStats(applyStats(state, { clout: s.flags.coffee }));
     }
     await say(beat.say || []);
     if (beat.trade) await trade(beat.trade);
     if (beat.options) {
       const options = beat.options.map((o) => {
         const locked = o.open ? !val(o.open) : false;
-        return { id: o.id, label: val(o.label), hint: locked ? o.lockedHint : val(o.hint) || '', locked };
+        return { id: o.id, label: val(o.label), hint: locked ? val(o.lockedHint) : val(o.hint) || '', locked };
       });
-      const picked = await host.choose({ prompt: beat.prompt, seconds: beat.seconds, options });
+      const picked = await host.choose({ prompt: val(beat.prompt), seconds: beat.seconds, options });
       const legal = options.some((o) => o.id === picked && !o.locked);   // anything else counts as silence
       ending = await outcome(legal ? beat.options.find((o) => o.id === picked) : beat.timeout) || ending;
     }
@@ -102,6 +111,6 @@ export async function runAct(act, { host, state, market, book, rng = Math.random
   showStats();
   await say(end.say);
   const stats = { cash, clout: state.clout, soul: state.soul, heat: state.heat, rank: state.rank };
-  const again = await host.ending({ id: ending, title: end.title, verdict: end.verdict, cliffhanger: end.cliffhanger, stats, choices: [...state.choices] });
+  const again = await host.ending({ id: ending, title: end.title, verdict: val(end.verdict), cliffhanger: val(end.cliffhanger), stats, choices: [...state.choices] });
   return { ending, rank: state.rank, again };
 }
