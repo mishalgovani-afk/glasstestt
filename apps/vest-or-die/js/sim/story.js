@@ -14,7 +14,7 @@ export const AVERAGE = { 1: 22, 2: 29, 3: 29 };       // what a round is worth i
     A beat is { id, scene, floor, cue, play: steps }. A step is one of:
       'line_id'                         somebody says it, on stage          { off: 'line_id' }   heard, not seen
       { note }                          silent words on screen              { card }             a phone, a page, handwriting
-      { tap: [labels], icons, flag, values, then }  the only thing to do next, or a few           { choose: { id, prompt, options } }
+      { tap: [labels], icons, flag, values, then }  one thing to do, or a few (needs: only if you still have it)           { choose: { id, prompt, options } }
       { on: who | null, mood }  { scene }  { floor }  { show }  { wait }  { sfx }  { music }  { breath }     staging
       { flags, stats, cash, tally, take, recap }    what changes            { cashOut: true }    sell every share
       { give: item, choose }            into the bag; choose = the player picks the place         { shop: 'hatch' | 'coat' }
@@ -173,7 +173,8 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
     if (x.wait) await host.wait(x.wait);
     if (x.note) await host.note(val(x.note));
     if (x.card) await host.card({ ...x.card, foot: val(x.card.foot) });
-    if (x.tap) { const i = await host.tap(x.tap, x.icons || []) || 0; if (x.flag) state.flags[x.flag] = x.values[i] ?? x.values[0]; if (x.then) await run(x.then[i]); }
+    if (x.tap) { let i = await host.tap(x.tap, x.icons || []) || 0; if (x.needs && x.icons[i] && !bag.has(x.icons[i])) i = x.tap.length - 1;   // it went while the bag was open
+      if (x.flag) state.flags[x.flag] = x.values[i] ?? x.values[0]; if (x.then) await run(x.then[i]); }
     if (x.cashOut) { if (Object.keys(book.positions).length) host.news({ sym: '', tone: 'weird', text: 'The market has shut. Your shares have been sold for you' }); book.closeAll(); showStats(); }
     if (x.flags || x.stats || x.cash || x.tally || x.take) change(x);
     if (x.give) await give(x.give, x.choose);

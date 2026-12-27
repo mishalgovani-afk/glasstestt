@@ -164,7 +164,7 @@ export const ACT1 = {
         { id: 'kept', label: 'Keep it', hint: 'You might be hungry. So might somebody else', flags: { sandwich: 'kept' }, recap: 'Kept the sandwich', play: [note('The foil is still warm. You do your bag up.')] },
       ] } } : note("He looks at the crumbs on your lanyard. He doesn't ask.")),
       'k_want', 'k_hatch',
-      (s) => (has(s, 'peach') ? { tap: ['Give him the peach', 'Say nothing'], icons: ['peach'], then: [[{ take: 'peach', flags: { peach: 'kevin' }, stats: { soul: 5 }, recap: 'Gave Kevin a peach' }, 'k_peach']] } : []),
+      (s) => (has(s, 'peach') ? { tap: ['Give him the peach', 'Say nothing'], icons: ['peach'], needs: true, then: [[{ take: 'peach', flags: { peach: 'kevin' }, stats: { soul: 5 }, recap: 'Gave Kevin a peach' }, 'k_peach']] } : []),
     ] },
     { id: 'hatch', scene: 'hr', play: [
       wait(1.2), on('hr9000', 'happy'), wait(0.6), 'h_perks', { cash: -1 }, tap("Ask if there's an Eddie here"), 'h_kin',
@@ -306,13 +306,13 @@ export const ACT1 = {
 function prank(s) {
   const kit = [['glue', "Glue Kevin's tray", [{ take: 'glue', flags: { glued: true }, tally: { kevin: -12 }, stats: { soul: -10, heat: 5 }, recap: "Glued Kevin's tray" }, off('k_glue')]],
     ['stamp', "Stamp Kevin's pile", { take: 'stamp', flags: { stamped: true }, tally: { kevin: -10 }, stats: { soul: -8, heat: 5 }, recap: "Stamped Kevin's post for nights" }]].filter(([id]) => s.kit.bag.holds(id));
-  return kit.length ? { tap: [...kit.map((k) => k[1]), 'Just start'], icons: kit.map((k) => k[0]), then: kit.map((k) => [k[2], prank]) } : [];
+  return kit.length ? { tap: [...kit.map((k) => k[1]), 'Just start'], icons: kit.map((k) => k[0]), needs: true, then: kit.map((k) => [k[2], prank]) } : [];
 }
 // Eddie's watch, at midnight: hers to sell back, or yours to sell. Straight after the bill, or before it if you can't pay.
 function watch(s) {
   const f = F(s); if (f.watch) return [];
   const sell = { cash: 60, take: 'watch', flags: { watch: 'sold' }, recap: "Sold Eddie's watch for $60" }, buy = { cash: -60, flags: { watch: 'kept' }, recap: "Bought Eddie's watch back" };
-  if (has(s, 'watch')) return [on('brenda', 'smug'), note("Brenda's seen the watch. She'll give you sixty for it."), { tap: ['Sell it', 'Keep it'], icons: ['watch'], then: [sell, { flags: { watch: 'kept' } }] }];
+  if (has(s, 'watch')) return [on('brenda', 'smug'), note("Brenda's seen the watch. She'll give you sixty for it."), { tap: ['Sell it', 'Keep it'], icons: ['watch'], needs: true, then: [sell, { flags: { watch: 'kept' } }] }];
   if (s.kit.cash < 60) return { flags: { watch: 'left' } };
   return [on('brenda', 'smug'), note('She holds up the watch. “It came back up. Sixty.”'), { tap: ['Buy it back', 'Leave it'], icons: ['watch'], then: [[buy, { give: 'watch', choose: true }, (x) => (has(x, 'watch') ? [] : { flags: { watch: 'left' } })], { flags: { watch: 'left' } }] }];
 }

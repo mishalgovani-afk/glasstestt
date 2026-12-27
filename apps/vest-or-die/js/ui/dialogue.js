@@ -123,7 +123,7 @@ export function createDialogue(root, audio, keys) {
         audio.sfx('choose'); end(options[i].id, i);
       };
       pick = {
-        sel,
+        sel, again() { if (done) return; done = true; pick = null; removeEventListener('resize', onR); wrap.remove(); res('again'); },
         tick(dt) {
           age += dt; if (!fuse || done) return; left -= dt;
           const f = clamp(left / seconds);
@@ -140,5 +140,5 @@ export function createDialogue(root, audio, keys) {
     if (job && (e.key === ' ' || e.key === 'Enter')) { if (!e.repeat) job.tap(); return true; }
     return false;
   });
-  return { say, choose, card, tap, note: (text) => say({ text }), tick(dt) { job?.tick(dt); pick?.tick(dt); } };
+  return { say, choose, card, tap, again: () => pick?.again?.(), note: (text) => say({ text }), tick(dt) { job?.tick(dt); pick?.tick(dt); } };
 }

@@ -35,3 +35,4 @@ See `CODEX-TASKS.md`.
 - 2026-12-27 Claude: three browser runs at phone size reached their cards with no errors: Brenda (no trades, $70), Kevin (both trades, bought the printer), yourself (both trades, bought Eddie). All 132 lines voiced. Paused here; not played on a real phone.
 
 - 2026-12-27 Claude: full game design document written, `GDD.md`. New chapter one (The Post), the bag, sorting, new full-game spine. No code changed.
+- 2026-12-27 Claude: The Post, steps 1 to 3 built on `claude/vest-the-post`: the new story, the sorting job, the bag, both shops and the search. The user asked for one session per step from here. What's left is in `NEXT.md`.

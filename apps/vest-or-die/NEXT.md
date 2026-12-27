@@ -1,0 +1,73 @@
+# The Post: what's left, one session per step
+
+Each step below is done by its own fresh session, then handed on. **Read only this file, `GDD.md` part 10 and the parts of the
+GDD the step names, then the code you touch.** Take the next step that isn't ticked. When it's shipped: tick it, correct
+anything here that has changed, push, and start the session for the next one (see "Handing on").
+
+- [x] 1. The story as data, choices, bill and endings
+- [x] 2. Sorting
+- [x] 3. The bag, both shops, the search
+- [ ] 4. Kevin's tin, and trading on a limit
+- [ ] 5. Saving, "Carry on", easy mode
+- [ ] 6. Voices for the 73 new lines
+- [ ] 7. Feel, then the three full playthroughs and the closing message
+
+## Rules for every step
+- What the user asked for: "build ship build ship till chapter one is new and improved. Nothing about the environment should change in chapter one since its the most sinister, but we need inventory management and the initial storyline is boring, rethink it. This whole firing employees is boring. Just give me work to do, i am new i shouldnt have access to central issues in this corporation yet". Later: "ship ship ship", and "Instead of compacting, break steps into different sessions. Better for efficiency".
+- `GDD.md` is the only truth. If something feels wrong in play, change the numbers and update the GDD to match.
+- No edits to the sets, light, grime or trip effects, the opening film, or the title (step 5 adds "Carry on" and "Take your time" to it, nothing else): `assets/set-*`, `js/cine/`, `js/sets/`, `js/gfx/`.
+- Keep the dialogue as written. Nobody explains the clues. Unhurried outside the work rounds; choices are untimed.
+- Adult and gritty. No sexual content, no real people or brands.
+- Work only in `apps/vest-or-die`. Branch `claude/vest-the-post` only. No pull request, no merge, no force push. No model names in commits or files.
+- Work alone, no subagents, no review rounds. Settle questions yourself. Every push must be playable to the end.
+- Slow commands: keep each under about a minute, run independent ones side by side, at most two browsers at once.
+
+## Shipping
+1. `OUT=<scratch dir> FOOT="<your commit attribution lines>" src/dev/ship.sh "message"` runs the tests, commits, pushes and packs.
+2. Refresh the user's existing private preview, never a new one: https://claude.ai/artifact/WwjbkwAnA4aifwbXX97A3B, slug `f27d6ffc-c4d8-4c9c-8621-d47a4cf43372`. Get the live version with `get_artifact`, look at `list_files`, then `publish_files` with `base_version` and `$OUT/pack/index.html`, `app.js`, and `game.bin` / `title.bin` only when assets changed.
+
+## Handing on
+Start the next session with `create_session` (same repository, `source_revision` and `outcome_branch` `claude/vest-the-post`), telling
+it to read this file and do the next step. One at a time, never in parallel: they edit the same files. The last one
+writes the closing message and reports to the session that asked for the chapter, `session_01JXDJe1TUQYH8SEgga3WPt2`.
+
+## How it fits together
+- `js/content/act1.js` lines and beats; `js/sim/story.js` runs them on a `host` (`js/main.js`). A host method that is missing falls back to a no-op in `NO_STAGE`, so a feature with no screen yet is skipped.
+- `js/sim/kit.js` is every action on the bag (`limit`, `clout`, `due`, `buy`, `sell`, `spend`...), `js/sim/bag.js` the places, `js/content/items.js` things and shops.
+- `js/ui/bag.js` is the bag, both shops, the scrap table (`mode: 'scrap'`) and the search. `ui.bag.allow(false)` hides it during work and trades. If the bag changes while a choice is up, the choice comes back as `'again'` and is asked afresh.
+- `js/minigames/` games are called `game(root, { audio, say, kit, ...opts })` and return a result; register them in `index.js` `slots`. `sort.js` is the model to follow.
+- Beats: lift, brenda, sort1, kevin, hatch, sort2, recall, door, coffee, gorge, coat, tin, sort3, count, last. `?play&q=low&mute&seed=9&from=<beat>` starts at one. `window.__vod` has `kit`, `state`, `book`.
+- CSS class names are shared by the whole UI. `.done`, `.good`, `.fine`, `.slide` are taken; check before adding one.
+
+## Step 4: Kevin's tin, and trading on a limit (GDD parts 8 and 9)
+- `js/minigames/nerve.js`, slot `nerve`, called with `{ kit }`, returns `{ amount, caught }`: hold to take, let go when Brenda looks. Up to 3 goes, up to $38. Her glances come 2 to 4.5 s apart with a 0.5 s warning, 1 s with the flask. A big thumb target.
+- `js/ui/trade.js`: `host.trade` is already given `limit`, and `Book` already refuses over it. Stake buttons become shares of the limit ($10/$20/$30, or $20/$40/$60 with the lanyard); "Intern account. $30 limit." under the title; the tutorial still talks about a percentage of your cash.
+- Look at the count: the bill, the scrap table when you're short, both endings.
+
+## Step 5: saving
+- `host.save(beatId)` is already called at every scene; `main.js` has no `save` yet. Keep `vod.run` in localStorage with state, bag, cash, market and book, wrapped in try. Title gets "Carry on". Ignore old or broken saves; clear it at the ending.
+- "Take your time" in the title: belts 30% slower, warnings in the tin and at the search doubled. `sort` takes an `easy` option that nothing passes yet.
+
+## Step 6: voices
+- `src/voice/make.py`, set-up in its header and in `HANDOFF.md`. Record only the lines in `LINES` with no recording. 73 are missing. If the model can't be fetched, ship with captions and say so. Leave the film's lines alone.
+
+## Step 7: feel and finish
+- Tune, breath, board, pictures: whatever is weakest on screen. Sorting and the bag must feel good under a thumb.
+- Update `src/dev/bot.cjs` to the new chapter: it still plays the old one. It needs swipes, shops, bag, search, tin, coffee, cards.
+- At 390x844 with real swipes and taps, play to the end three times: winning the desk, losing it, and broke with an empty bag. Look at sorting, the bag, a shop, the search and the count.
+- Never yet seen working in a browser: the can in sorting round 2, the scrap table, the count.
+- Add the GDD's three optional ChatGPT tasks to `CODEX-TASKS.md`. Update `HANDOFF.md` and `STATUS.md`, and delete this file.
+- Closing message to the user, short and plain: what's new to play, the preview link, what wasn't tested (a real phone, sound by ear), what is still a stand-in.
+
+## Dev tools
+Playwright scripts need `NODE_PATH=/opt/node22/lib/node_modules` and `python3 -m http.server 8123` in the repo root. `OUT` is where pictures go.
+
+| Command | What it does |
+|---|---|
+| `node src/dev/bagshot.cjs 1..5` | First bag, hatch, coat, search, full bag: real taps and drags, with pictures `b-*.png` |
+| `node src/dev/sortshot.cjs sort1 prefix [skill] [setup js] [think ms]` | Plays a sorting round with real swipes |
+| `node src/dev/read.mjs choice=option ...` | Prints a playthrough as a script, instantly |
+| `node src/dev/model.mjs` | Who wins the desk, by skill |
+| `python3 src/dev/sheet.py out.png a.png b.png ...` | Pictures side by side |
+
+In software rendering `locator.click()` can time out on moving things. Tap with `page.mouse.click` at the element's centre.
