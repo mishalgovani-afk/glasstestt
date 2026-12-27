@@ -2,11 +2,18 @@
 import { deck } from '../content/post.js';
 
 export const ROUNDS = {
-  1: { seconds: 45, every: 1.7, kevin: 22, dirs: ['up', 'down'], story: [[12, 'peach']] },
-  2: { seconds: 60, every: 1.5, kevin: 32, dirs: ['up', 'down', 'nights'], story: [[18, 'packet'], [30, 'recall']], last: 'card' },
-  3: { seconds: 60, every: 1.35, kevin: 34, dirs: ['up', 'down', 'nights'], story: [[20, 'letter']] },
+  1: { seconds: 45, every: 1.35, kevin: 22, dirs: ['up', 'down'], story: [[12, 'peach']] },
+  2: { seconds: 60, every: 1.25, kevin: 32, dirs: ['up', 'down', 'nights'], story: [[18, 'packet'], [30, 'recall']], last: 'card' },
+  3: { seconds: 60, every: 1.15, kevin: 34, dirs: ['up', 'down', 'nights'], story: [[20, 'letter']] },
 };
 export const HOLDS = 8;             // the most the pile takes. After that they're on the floor
+const MOST = 34;                    // the best round one Kevin can do, on eight fingers
+/** What Kevin adds. He has done this for nineteen nights: a quick first round shows him how quick he'll have to be, and he keeps
+    that pace all night. What you buy after that is a real edge over him. `first` = your points in round one. */
+export function kevinAdds(round, first = 22) {
+  if (round === 1) return first > 22 ? Math.min(MOST, first + 1) : 22;
+  return Math.round(ROUNDS[round].kevin * Math.min(1.35, Math.max(1, 1 + 0.75 * (first / 22 - 1))));
+}
 const RUN = 10;                     // right in a row for a bell
 
 export class Belt {
@@ -15,7 +22,7 @@ export class Belt {
     const R = ROUNDS[round];
     Object.assign(this, { round, R, rng, speed, left: R.seconds, acc: 0, slow: 0, pile: [], n: 0, points: 0, right: 0, wrong: 0, run: 0, bells: 0, fallen: 0, tipped: 0, pocketed: [], done: false, side: false });
     this.deck = deck(round, rng); this.story = R.story.map((x) => [...x]);
-    this.teach = round === 1 ? 2 : 0;               // the first two wait for the player, and so does the clock
+    this.teach = [0, 2, 1, 2][round];                // the first ones show a new rule: they wait for the player, and so does the clock
     this._land(); this._land();
   }
   get front() { return this.pile[0] || null; }
@@ -48,7 +55,7 @@ export class Belt {
   /** Sends the front item to a mouth. -> { item, ok, bell } or null if there's no such mouth or nothing to send. */
   send(dir) {
     const x = this.front; if (!x || this.done || !this.R.dirs.includes(dir)) return null;
-    if (this.teach && dir !== x.goes) return { item: x, ok: false, stay: true };      // the first two can't go wrong
+    if (this.teach && dir !== x.goes) return { item: x, ok: false, stay: true };      // a lesson can't go wrong
     this._off();
     if (x.story === 'recall') { this.side = true; return { item: x, ok: true, aside: true }; }
     const ok = dir === x.goes; let bell = false;

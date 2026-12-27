@@ -207,19 +207,24 @@ If Eddie runs out before noon, *Next of Kin*, *His Turn* and *Lights On* change:
 
 | Round (ch 1) | Seconds | New item every | New rule | Kevin adds |
 |---|---|---|---|---|
-| 1 | 45 | 1.7 s | Up or down | 22 |
-| 2 | 60 | 1.5 s | Red stamp = nights, whatever the address says | 32 |
-| 3 | 60 | 1.35 s | Crossed out = use the new one. Moving = nights | 34 |
+| 1 | 45 | 1.35 s | Up or down | 22 |
+| 2 | 60 | 1.25 s | Red stamp = nights, whatever the address says | 32 |
+| 3 | 60 | 1.15 s | Crossed out = use the new one. Moving = nights | 34 |
 
-**Modelled result** (2,000 simulated players of each kind, two items already waiting at the start). Kevin's honest total is **88**.
+**The first items of each round are lessons.** Two in round 1, one in round 2, two in round 3. They wait, with an arrow, they can't go wrong, and the clock starts after them.
 
-| Player | Middle tally | Beats Kevin on sorting alone | with half the coffee (+10) | with all of it (+20) |
-|---|---|---|---|---|
-| Quick | 108 | always | always | always |
-| Average | 80 | 11% | 62% | 96% |
-| Average, reading glasses | 90 | 67% | 98% | always |
-| Average, rubber thumb | 86 | 44% | 89% | always |
-| Slow | 41 | never | never | never: needs to cheat, or loses, which is a full route |
+**Kevin keeps up.** 22, 32 and 34 are what he does if you're ordinary: 88. If you score more than 22 in round 1 he finishes one ahead of you (34 at most), and holds that pace all night: his later rounds are multiplied by 1 + 0.75 × (your round 1 ÷ 22 − 1), up to 1.35. The game never says so. He is only measured against round 1, so anything you buy afterwards is a real edge over him. (Changed in the build: with fixed numbers and the slower belt a quick player stood waiting for post, and beat him without trying.)
+
+**Modelled result** (`node src/dev/model.mjs`, kit bought after round 1, coffee score 0.8, one point of Clout at the count).
+
+| Player | You / Kevin | Wins on sorting alone | splitting the coffee | with all of it | all of it, and one tip |
+|---|---|---|---|---|---|
+| Quick (1 s an item) | 122 / 123 | 64% | 92% | always | always |
+| Practised (1.4 s) | 97 / 115 | 2% | 5% | 74% | 94% |
+| Practised, reading glasses | 109 / 115 | 28% | 62% | always | always |
+| Average (2 s) | 68 / 88 | never | never | 51% | 85% |
+| Average, reading glasses | 78 / 88 | never | 7% | always | always |
+| Slow (3.2 s) | 35 / 88 | never | never | never: loses, which is a full route | never |
 
 So for most people, being decent about the coffee is what loses them the desk.
 
@@ -268,11 +273,11 @@ Two or three times a chapter the picture holds still for as long as you like, an
 
 | # | Item | From | Cost | Sells | What it does | The catch | Who reacts |
 |---|---|---|---|---|---|---|---|
-| 1 | **Egg sandwich**, in foil | Dolores | 0.50 | no | Give to Kevin, feed Gorge ($50, Clout +5), or eat (next round, new items come 10% slower) | It was for Kevin | Kevin, Gorge, Dolores |
+| 1 | **Egg sandwich**, in foil | Dolores | 0.50 | no | Give to Kevin, feed Gorge ($50, Clout +5), or eat (the next belt, clock and all, runs 10% slower) | It was for Kevin | Kevin, Gorge, Dolores |
 | 2 | **Rubber thumb** *(worn)* | Hatch | 8 | 3 | Swipes finish quicker: about 0.2 s an item | Uses the worn slot | Kevin: "Thumb's good" |
 | 3 | **Reading glasses** *(worn)* | Hatch | 25 | 10 | The right mouth glows faintly on red stamps, crossed-out and moving items | Uses the worn slot | Gorge, Brenda |
 | 4 | **Staff lanyard, gold** *(worn)* | Hatch | 45 | 25 | Clout +15 while worn. Trading limit $60 instead of $30 | You're not staff. In a search it counts as hot even though it's worn | Everyone |
-| 5 | **Can of air**, batch 309 | Hatch | 20 | 8 | One use, in any round: 15 s where the belt runs at two-thirds speed. The room stops swaying | It breathes: *in, in, out* | Nobody. That's the point |
+| 5 | **Can of air**, batch 309 | Hatch | 20 | 8 | One use, in any round, from a button on the table: 15 s where the belt and its clock run at two-thirds speed | It breathes: *in, in, out* | Nobody. That's the point |
 | 6 | **Certificate of Excellence** | Hatch | 30 | 1 | Nothing | **It's a dud.** It says so on the back | Kevin: "Oh, you didn't" |
 | 7 | **Peach**, box for floor 40 | The post, round 1 | theft, Heat +5 | 40 | Eat it (Soul +5), give it to Kevin, sell it, offer it to its owner | *Hot.* Rots by chapter two | Kevin, Gorge, Brenda |
 | 8 | **Somebody's pay packet** | The post, round 2 | theft, Heat +5 | – | Open it: $0 (3 in 10), $35 (5 in 10), $90 (2 in 10) | *Hot* until opened. Opening it: Soul −5. It has a name on it | – |
@@ -957,6 +962,8 @@ If `short`: *You start on ten owing ${debt}.* Cliffhanger, always: *February. Fl
 **What it costs later.** *Sandwich:* Dolores never mentions it again, or does. *Kin:* yes, and the statement in chapter four has your signature on it; no, and Eddie has been told you denied him. *Recall letter:* it frightens an editor on twenty. *Told:* Kevin knew who you did it for. *Tin:* it's the exact hole in your claim on the chair. *Cufflink:* Gorge wears the other one to lunch. *Kevin:* asleep on B8, or in the post with something to say about you. *Watch:* everything.
 
 ## The post: labels to sort
+
+*The build has 76 of these, in `js/content/post.js`, which is now the list to edit. Every address names a floor, so nothing is a guess: Pumps is B6, and Returned is B5.*
 
 Front / right answer. The back is what you see if you hold. `ST` = string, can be taken. The builder may add more in the same voice (ChatGPT's job, see part 10); aim for 90.
 

@@ -79,8 +79,8 @@ test('every line can be heard by somebody', async () => {
 
 test('the count: draws go to you, Clout is chalked on, and Kevin keeps 88 if you leave him be', async () => {
   const run = (points, o = {}) => play({ pick: by({ coffee: 'took', gorge: 'nothing', cuff: 'left', recall: 'lost', kevin: 'nights', tin: 'leave' }), work: (s, { round }) => (s === 'sort' ? { right: 0, points: points[round - 1], bells: 0, tipped: 0, pocketed: [] } : 0), search: () => ({}), ...o });
-  let log = await run([29, 29, 29]); assert.equal(log.state.tally.kevin, 88); assert.equal(log.state.tally.you, 88); assert.ok(log.state.flags.won);  // 87 + 1 for 13 Clout
-  log = await run([28, 29, 29]); assert.ok(!log.state.flags.won); assert.ok(heard(log, 'h_first'));
+  let log = await run([22, 33, 32]); assert.equal(log.state.tally.kevin, 88); assert.equal(log.state.tally.you, 88); assert.ok(log.state.flags.won);  // 87 + 1 for 13 Clout
+  log = await run([22, 32, 32]); assert.ok(!log.state.flags.won); assert.ok(heard(log, 'h_first'));
 });
 
 test('the bill can always be settled or becomes debt', async () => {

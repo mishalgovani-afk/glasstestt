@@ -57,11 +57,11 @@ export function createDialogue(root, audio, keys) {
   }
 
   // A thing to look at: a phone, a page, somebody's handwriting. Silent. Tap to put it down.
-  function card({ kind = 'paper', title, lines = [], foot, sign, you, kevin, bonus }) {
+  function card({ kind = 'paper', title, lines = [], foot, sign, inked, you, kevin, bonus }) {
     if (job) job.finish();
     return new Promise((res) => {
       const layer = h('div', 'saylayer'), el = h('button', `prop p-${kind}`), more = h('span', 'more', icons.tap);
-      el.innerHTML = `<b>${esc(title)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${sign ? SIGNATURE : ''}${foot ? `<small>${esc(foot)}</small>` : ''}`;
+      el.innerHTML = `<b>${esc(title)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${sign ? SIGNATURE : ''}${inked ? `<span class="inked">${esc(inked)}</span>` : ''}${foot ? `<small>${esc(foot)}</small>` : ''}`;
       if (kind === 'board') el.innerHTML = `<b>${esc(title)}</b><span class="row"><i>YOU</i><em>${you}</em></span>${tallyMarks(you)}<span class="row"><i>KEVIN</i><em>${kevin}</em></span>${tallyMarks(kevin)}${bonus ? `<small>You, +${bonus}, for being a pleasure. ${you + bonus}</small>` : ''}`;
       el.append(more); layer.append(el); root.append(layer); live.textContent = [title, ...lines, foot || ''].join('. ');
       blob(el, kind === 'phone' ? { r: 26, wob: 1.6 } : kind === 'lcd' || kind === 'board' ? { r: 6, wob: 1 } : { kind: 'torn', r: 4, wob: 1.2 });

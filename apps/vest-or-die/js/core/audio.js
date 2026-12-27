@@ -156,9 +156,29 @@ const TRIP = {
 const taps = (n) => () => { const o = buf(n * 0.62 + 0.6); for (let i = 0; i < n; i++) { const at = i * 0.62; for (const [f, g, d] of [[196, 0.8, 0.2], [437, 1, 0.5], [1013, 0.5, 0.34], [1787, 0.25, 0.2]]) tone(o, { at, f, d, g, vib: 0.002, vr: 13 }); hiss(o, { at, d: 0.015, g: 0.6, cut: 1800 }); } return o; };
 Object.assign(DRAW, { knock2: taps(2), knock3: taps(3), knockfar: taps(3), knockfar2: taps(2),
   drag() { const o = buf(2.2); hiss(o, { d: 2.1, g: 1, cut: (t) => 240 + 120 * Math.sin(t * 9) + 60 * Math.sin(t * 31), q: 2.5, shape: (u) => Math.min(1, u * 8) * (1 - u) ** 0.5 * (0.6 + 0.4 * Math.sin(u * 60)) }); tone(o, { f: (t) => 48 + 9 * Math.sin(t * 7), d: 2, w: 'saw', g: 0.3, a: 0.1, curve: 'flat' }); return filt(drive(o, 1.6), 700); } });
+// The post, the bag and the watch.
+Object.assign(TRIP, {
+  tube() {     // A4: a letter hits the back of a brass pipe. Re-pitched, so a good run is a tune
+    const o = buf(0.55); hiss(o, { d: 0.06, g: 0.9, cut: (t) => 2600 - 22000 * t, q: 1.1 }); tone(o, { at: 0.018, f: (t) => 70 + 150 * Math.exp(-t * 60), d: 0.16, g: 1.1 });
+    for (const [m, g, d] of [[1, 0.75, 0.5], [2.01, 0.3, 0.26], [3.9, 0.16, 0.1]]) tone(o, { at: 0.018, f: 440 * m, d, g, w: m < 2 ? 'tri' : 'sin' }); return drive(o, 1.3);
+  },
+  pick() { const o = buf(0.07); hiss(o, { d: 0.05, g: 0.8, cut: 3400, q: 0.8, shape: arc }); return tone(o, { f: (t) => 320 + 1800 * t, d: 0.05, g: 0.35 }); },
+  land() { const o = buf(0.12); hiss(o, { d: 0.07, g: 0.7, cut: 1100 }); return tone(o, { f: 130, d: 0.08, g: 0.5 }); },
+  glass() { const o = buf(0.7); hiss(o, { d: 0.05, g: 1, cut: 1500 }); tone(o, { f: (t) => 95 + 90 * Math.exp(-t * 40), d: 0.25, g: 1 }); for (const [f, g] of [[1860, 0.25], [2790, 0.16], [4120, 0.1]]) tone(o, { at: 0.01, f, d: 0.5, g, vib: 0.004, vr: 17 }); return drive(o, 1.6); },
+  bell() { const o = buf(1.3); for (const at of [0, 0.11]) for (const [m, g, d] of [[1, 0.8, 1.1], [2.7, 0.35, 0.5], [5.3, 0.15, 0.2]]) tone(o, { at, f: 1568 * m, d, g }); return o; },
+  zip() { const o = buf(0.3); for (let i = 0; i < 14; i++) hiss(o, { at: i * 0.016, d: 0.02, g: 0.35 + i * 0.03, cut: 1800 + i * 190, q: 2 }); return o; },
+  beep() { const o = buf(1.5); for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) tone(o, { at: k * 0.7 + i * 0.11, f: 2093, d: 0.07, w: 'sq', g: 0.4, curve: 'flat' }); return o; },
+  buzz() { const o = buf(1.2); for (const at of [0, 0.42]) tone(o, { at, f: 118, d: 0.3, w: 'saw', g: 0.6, a: 0.02, curve: 'flat' }); return filt(o, 420); },
+  hiss() { return hiss(buf(1.1), { d: 1.1, g: 1, cut: (t) => 6200 - 3000 * t, q: 0.6, shape: (u) => Math.min(1, u * 30) * (1 - u) ** 2 }); },
+  inout() {    // a great many people: in, in, out. 5.2 seconds, and it loops
+    const o = buf(5.2), many = (at, d, c0, c1, g, sh) => { for (let v = 0; v < 5; v++) hiss(o, { at: at + 0.07 * v * gr(), d, g: g * (0.7 + 0.5 * gr()), cut: (t) => (c0 + (c1 - c0) * t / d) * (0.85 + 0.09 * v), q: 1.7, shape: sh }); };
+    const inn = (u) => u ** 1.3 * Math.min(1, (1 - u) * 8); many(0.05, 0.95, 900, 1900, 0.35, inn); many(1.2, 0.85, 1100, 2300, 0.4, inn);
+    many(2.35, 2.4, 760, 330, 0.75, (u) => Math.min(1, u * 6) * (1 - u) ** 1.5); return o;
+  },
+});
 for (const [n, draw] of Object.entries(TRIP)) DRAW[n] = () => apart(draw);
 const A_NOTE = { suck: 57, monks: 45, toll: 45, keys: 57, slap: 33, brass: 57, organ: 57, clav: 57, glock: 81, pluck: 69, whistle: 93, tuba: 45, choir: 57 };
-const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5, knock2: 0.5, knock3: 0.5, knockfar: 0.16, knockfar2: 0.16, drag: 0.5 };
+const SFX = { coin: 0.4, stamp: 0.75, click: 0.6, choose: 0.4, buy: 0.45, sell: 0.45, win: 0.55, lose: 0.55, news: 0.4, ding: 0.4, bite: 0.65, scream: 0.5, slam: 0.85, whoosh: 0.5, tick: 0.6, melt: 0.55, applause: 0.5, knock2: 0.5, knock3: 0.5, knockfar: 0.16, knockfar2: 0.16, drag: 0.5, tube: 0.55, pick: 0.35, land: 0.3, glass: 0.6, bell: 0.4, zip: 0.5, beep: 0.35, buzz: 0.6, hiss: 0.5, inout: 0.7 };
 
 /* ------------------------------------------------------------------ notes */
 
@@ -302,7 +322,12 @@ export function createEngine(ctx) {
         def.step(cue, cue.i, t, s, amount, el); cue.next += s; cue.i++;
       }
     },
-    sfx(name) { if (SFX[name]) play(name, now(), { g: SFX[name], to: sfxBus, cap: 34, rate: ['tick', 'click', 'coin', 'stamp'].includes(name) ? 1 + Math.random() * 0.06 : 1 }); },
+    // The breath under everything: 0 = off. Starts itself the first time it's wanted.
+    breath(v) {
+      if (!this.air) { if (!v) return; const s = ctx.createBufferSource(), g = gain(0, glue); s.buffer = sound('inout'); s.loop = true; s.connect(g); s.start(); this.air = g; }
+      this.air.gain.setTargetAtTime(v, now(), 0.6);
+    },
+    sfx(name, semi = 0) { if (SFX[name]) play(name, now(), { g: SFX[name], to: sfxBus, cap: 34, rate: semi ? 2 ** (semi / 12) : ['tick', 'click', 'coin', 'stamp'].includes(name) ? 1 + Math.random() * 0.06 : 1 }); },
     voice(buffer) { const s = ctx.createBufferSource(); s.buffer = buffer; s.connect(tap); s.start(); return s; },
     ducking(on) { const t = now(), k = on ? 0.05 : 0.28; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(on ? 0.24 : 1, t, k); bite.gain.cancelScheduledValues(t); bite.gain.setTargetAtTime(on ? -5 : 5, t, k); }   // and hollow out the speech band,
   };
@@ -510,7 +535,7 @@ export const CUE_NAMES = Object.keys(CUES), SFX_NAMES = Object.keys(SFX);
 
 const WEB = typeof window !== 'undefined' && typeof document !== 'undefined';
 const VO = new URL('../../assets/vo/', import.meta.url);
-let eng = null, ctx = null, timer = 0, muted = false, wanted = null, level = 0.4, lengths = null, current = null;
+let eng = null, ctx = null, timer = 0, muted = false, wanted = null, level = 0.4, lengths = null, current = null, air = 0;
 
 const loadLengths = () => (lengths ??= fetch(new URL('index.json', VO)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => { lengths.map = j; return j; }));
 if (WEB) loadLengths();
@@ -540,7 +565,7 @@ export const audio = {
     if (!eng) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       try {
-        ctx = new AC({ latencyHint: 'playback' }); eng = createEngine(ctx);
+        ctx = new AC({ latencyHint: 'balanced' }); eng = createEngine(ctx);
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* the ring switch will silence us; fine */ }
       } catch { try { ctx?.close(); } catch { /* nothing to close */ } ctx = eng = null; return false; }
       const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start();   // iOS wants a sound inside the tap
@@ -548,7 +573,7 @@ export const audio = {
       for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, { passive: true, capture: true });
       document.addEventListener('visibilitychange', () => { if (document.hidden) { run(false); ctx.suspend().catch(() => {}); } else { wake(); run(true); } });
       window.addEventListener('pagehide', () => { ctx.suspend().catch(() => {}); }); window.addEventListener('pageshow', wake);
-      if (wanted) quiet(() => eng.music(wanted)); run(true);
+      if (wanted) quiet(() => eng.music(wanted)); if (air) quiet(() => eng.breath(air)); run(true);
       [...new Set(['click', 'choose', 'stamp', 'tick', 'coin', ...Object.keys(DRAW)])].forEach((n, i) => setTimeout(() => quiet(() => eng.sound(n)), 200 + i * 45));   // draw everything early, in crumbs, so no frame pays for it later
     }
     if (ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 500))]);
@@ -557,7 +582,9 @@ export const audio = {
 
   music(cue) { wanted = CUES[cue] ? cue : null; if (eng) quiet(() => { eng.music(wanted); pump(); }); },
   intensity(x) { level = clamp(+x || 0); eng?.intensity(level); },
-  sfx(name) { if (eng && !muted && ctx.state === 'running') quiet(() => eng.sfx(name)); },
+  sfx(name, semi) { if (eng && !muted && ctx.state === 'running') quiet(() => eng.sfx(name, semi)); },
+  /** People breathing: 0 off, 0.03 under a scene, 0.5 right behind the door. */
+  breath(v) { air = v; if (eng) quiet(() => eng.breath(v)); },
   preload(ids) { if (eng) for (const id of ids.slice(0, 8)) clip(id); },
 
   // One voice at a time. `text` is optional and only improves the guess when the file is missing.

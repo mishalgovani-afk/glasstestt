@@ -177,9 +177,9 @@ export const ACT1 = {
       (s) => (F(s).bought?.includes('can') ? note('Batch 309. Somebody has breathed on the label from the inside.') : []),
     ] },
     { id: 'sort2', scene: 'printer', play: [
-      wait(0.6), off('b_red'), { sort: 2 },
-      hand('EDDIE', ['Pumps, OmniGorge', 'NIGHTS'], 'stamped, in red'), note("It's your handwriting. It's the Christmas card. You put it inside your shirt."),
-      { board: true }, on('kevin'), tap('Ask him what nights is'), 'k_nights', 'k_daysoff',
+      wait(0.6), off('b_red'), { sort: 2 }, { music: null, breath: 0.5 },
+      { card: { kind: 'hand', title: 'EDDIE', lines: ['Pumps, OmniGorge'], inked: 'NIGHTS' } }, note("It's your handwriting. It's the Christmas card. You put it inside your shirt."),
+      { music: 'office', breath: 0.03 }, { board: true }, on('kevin'), tap('Ask him what nights is'), 'k_nights', 'k_daysoff',
     ] },
     { id: 'recall', scene: 'printer', play: [
       on(null), note('Kevin goes to rinse his hand.'), note('The big bundle is still on the side. The string has come loose.'),
@@ -192,12 +192,12 @@ export const ACT1 = {
       note("Your phone wakes up. It would like to know if you've heard anything."), { trade: recallTrade },
     ] },
     { id: 'door', scene: 'door-nine', play: [
-      show({ door: 0 }), wait(1.6), off('b_sack'),
+      { breath: 0.16 }, show({ door: 0 }), wait(1.6), off('b_sack'),
       note('The gate opens on red light. The corridor is hot. At the end is a steel door with a 9 on it, and a metal drum set into it, like the night safe at a bank.'),
       note('This is as far as the post goes.'),
       on('kevin', 'scared'), note('Kevin has let go of the sack, and put his ear to a pipe.'),
       'k_shutup', sfx('knock3'), wait(2.4), 'k_three', 'k_vocab',
-      tap('Listen'), wait(1), note('Kevin goes quiet. Behind the steel, a great many people breathe in. You wait for them to breathe out.'), sfx('breath'), wait(4.6), note('In, in. Out.'), 'k_hours',
+      tap('Listen'), { breath: 0.5 }, wait(1), note('Kevin goes quiet. Behind the steel, a great many people breathe in. You wait for them to breathe out.'), wait(5), note('In, in. Out.'), { breath: 0.16 }, 'k_hours',
       tap('Put the post in the drum'), show({ drum: 1 }), sfx('drag'), wait(1), note("It goes round full and comes back empty. That's the whole job."),
       tap("Put Eddie's card in"), show({ drum: 1 }), sfx('drag'), wait(2), show({ drum: 1 }), note('It goes round. It comes back.'),
       note("The card's gone. There's a watch in the drum, still warm. A cheap one, with an alarm. You bought it for him."), hand('309', [], 'scratched on the back'), 'k_stuff',
@@ -210,6 +210,7 @@ export const ACT1 = {
       note('He knocks on the pipe with the teaspoon.'), sfx('knock2'), wait(2.4), sfx('knock3'), wait(2.4), 'k_twodad', wait(0.8),
     ] },
     { id: 'coffee', scene: 'basement', play: [
+      { breath: 0.03 },
       on('brenda'), wait(0.6), 'b_coffee', { board: true }, note('Kevin puts his hand in his pocket.'),
       { choose: { id: 'coffee', prompt: 'Who takes the tray?', options: [
         { id: 'took', label: 'Take it', hint: "Twenty, all yours. If you don't spill", flags: { coffee: 'took' }, stats: { soul: -5 }, recap: 'Took the coffee run', play: ['k_drop'] },
@@ -265,13 +266,13 @@ export const ACT1 = {
         : ['b_lose', on('kevin', 'shock'), note('Kevin has put his good hand over his mouth.'), 'h_first', 'b_policy', 'k_allright', F(s).told === 'no' ? note("He's looking at you. “Family,” he says, but not out loud.") : []]),
       { bill: true, last: watch }, watch,
       (s) => (nights(s) ? [
-        'h_hemay', 'k_onehouse', 'h_free', { music: null }, wait(3), 'k_thursday', wait(1.4), note("That's when it went to three."), wait(0.8),
+        'h_hemay', 'k_onehouse', 'h_free', { music: null, breath: 0 }, wait(3), 'k_thursday', wait(1.4), note("That's when it went to three."), wait(0.8),
         note("Brenda brings out the card. It's big enough for a whole department to sign."), hand('GOOD NIGHT, KEVIN', ['Sweet dreams! x', 'Good luck from all in Accounts', 'Who is this?']),
         'b_cake', 'k_nothanks', F(s).sandwich === 'gave' ? 'k_mum' : 'k_tea', wait(1.6),
       ] : [on('kevin', 'neutral'), note('Kevin pays his bill in coins. It takes a while. Nobody says anything.'), note('Brenda slides the big card back under the cake.'), 'k_again']),
       (s) => (F(s).short ? [
-        'h_youmay', on(null), { scene: 'basement-eight' }, { floor: 'B8' }, wait(2.4), note('The doors open on the dark. A great many people are asleep in it.'), sfx('breath'), wait(1.6), off('v_lanyard'), wait(1.6), off('h_already1'),
-        sfx('ding'), note('The doors close again.'), note('What you owe has been moved to your new desk.')] : []),
+        'h_youmay', on(null), { scene: 'basement-eight' }, { floor: 'B8' }, wait(2.4), note('The doors open on the dark. A great many people are asleep in it.'), { breath: 0.5 }, wait(1.6), off('v_lanyard'), wait(1.6), off('h_already1'),
+        { breath: 0.03 }, sfx('ding'), note('The doors close again.'), note('What you owe has been moved to your new desk.')] : []),
     ] },
     { id: 'last', play: [
       (s) => ({ scene: nights(s) ? 'elevator-last' : 'elevator-down' }), { floor: 'B7' }, wait(1.8), note('One in the morning.'), on('dolores'), wait(0.8), 'd_ground', tap('Say ten'), wait(0.8),

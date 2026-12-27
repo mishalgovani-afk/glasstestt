@@ -76,11 +76,11 @@ async function playGame() {
   if (!GAME_ASSETS.every(assets.has)) await assets.preload(GAME_ASSETS, (p) => ui.loading(Math.min(p, 0.99), 'Riding down to B7'));
   ui.loading(1); gfx.resetFx();
   const seed = Number(params.get('seed')) || (Date.now() % 1e9), state = createState(seed), book = new Book(START_CASH); market = new Market(seed);
-  const stage = createStage(ctx); ui.bindMarket(market, book, state);
+  const stage = createStage(ctx); ui.bindMarket(market, book, state); audio.breath(0.03);
   let cue = 'office'; const setCue = (c) => { cue = c; audio.music(c); };
   const host = {
     scene: async (id, c) => { await stage.go(id); setCue(c || (id === 'boardroom' ? 'g-boardroom' : id === 'basement-eight' ? null : 'office')); },
-    show: (o) => stage.show(o), wait: (s) => wait(s * 1000), sfx: (n) => audio.sfx(n), music: (c) => setCue(c),
+    show: (o) => stage.show(o), wait: (s) => wait(s * 1000), sfx: (n) => audio.sfx(n), breath: (v) => audio.breath(v), music: (c) => setCue(c),
     note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l, i) => ui.tap(l, i),
     actor: (id, o) => stage.actor(id, o),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
@@ -98,7 +98,7 @@ async function playGame() {
       const say = (id) => { const l = LINES.find((x) => x.id === id); return { ...l, v: audio.say(id, l.text) }; }, limit = g.seconds ? wait((g.seconds + 25) * 1000) : new Promise(() => {});
       try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); }
     },
-    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); return ui.ending(c); },
+    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); audio.breath(0); return ui.ending(c); },
   };
   audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
   view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;

@@ -80,7 +80,7 @@ export function shapePath(w, H, o = {}) {
 }
 
 const blobs = new WeakMap(), springs = new Set(), boilers = new Set();
-const ro = new ResizeObserver((es) => { for (const e of es) blobs.get(e.target)?.measure(); });
+const ro = typeof ResizeObserver === 'undefined' ? { observe() {} } : new ResizeObserver((es) => { for (const e of es) blobs.get(e.target)?.measure(); });
 let seedN = 1;
 
 // Puts a wobbly ink-outlined shape behind an element's content.

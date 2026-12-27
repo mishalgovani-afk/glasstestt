@@ -1,12 +1,12 @@
 // Runs an act: walks its steps, asks the host to show them, and applies what the player did.
 import { applyStats } from './state.js';
 import { Kit, BILL } from './kit.js';
-import { ROUNDS } from './belt.js';
+import { kevinAdds } from './belt.js';
 import { ITEMS } from '../content/items.js';
 import { LINES } from '../content/act1.js';
 
 const CAST = new Set(['dolores', 'brenda', 'kevin', 'gorge', 'hr9000', 'ann', 'folder']);
-const NO_STAGE = { scene() {}, actor() {}, note() {}, card() {}, tap: () => 0, show() {}, wait() {}, sfx() {}, music() {}, news() {}, stats() {}, kit() {}, give() {}, place() {}, shop() {}, search() {}, save() {}, minigame: () => null };
+const NO_STAGE = { scene() {}, actor() {}, note() {}, card() {}, tap: () => 0, show() {}, wait() {}, sfx() {}, breath() {}, music() {}, news() {}, stats() {}, kit() {}, give() {}, place() {}, shop() {}, search() {}, save() {}, minigame: () => null };
 export const AVERAGE = { 1: 22, 2: 29, 3: 29 };       // what a round is worth if the game can't be played
 
 /** runAct(act, { host, state, market, book, rng, from }) -> { ending, rank, again: 'replay' | 'title' }
@@ -15,7 +15,7 @@ export const AVERAGE = { 1: 22, 2: 29, 3: 29 };       // what a round is worth i
       'line_id'                         somebody says it, on stage          { off: 'line_id' }   heard, not seen
       { note }                          silent words on screen              { card }             a phone, a page, handwriting
       { tap: [labels], icons, flag, values, then }  the only thing to do next, or a few           { choose: { id, prompt, options } }
-      { on: who | null, mood }  { scene }  { floor }  { show }  { wait }  { sfx }  { music }     staging
+      { on: who | null, mood }  { scene }  { floor }  { show }  { wait }  { sfx }  { music }  { breath }     staging
       { flags, stats, cash, tally, take, recap }    what changes            { cashOut: true }    sell every share
       { give: item, choose }            into the bag; choose = the player picks the place         { shop: 'hatch' | 'coat' }
       { sort: 1 | 2 | 3 }  { carry }  { nerve }     the work                { search: true }     Brenda looks in the bag
@@ -107,10 +107,10 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
     if (at !== 'left' && bag.fits(id, at)) { const c = kit.clout; bag.place(id, at); showStats(kit.clout !== c ? { clout: kit.clout - c } : {}); }
   }
   async function sort(round) {
-    const R = ROUNDS[round], r = (await host.minigame('sort', { round, kit })) || { right: AVERAGE[round], points: AVERAGE[round], bells: 0, tipped: 0, pocketed: [] };
+    const r = (await host.minigame('sort', { round, kit })) || { right: AVERAGE[round], points: AVERAGE[round], bells: 0, tipped: 0, pocketed: [] };
     for (const id of r.pocketed) state.flags[id] = 'took';
-    tally(r.points, R.kevin - 5 * r.tipped);
-    (state.flags.sorted ||= []).push(r.points); state.flags.tipped = (state.flags.tipped || 0) + r.tipped; state.flags.fed = false;
+    (state.flags.sorted ||= []).push(r.points);
+    tally(r.points, kevinAdds(round, state.flags.sorted[0]) - 5 * r.tipped); state.flags.tipped = (state.flags.tipped || 0) + r.tipped; state.flags.fed = false;
     kit.change({ cash: r.right * 0.5 + r.bells, heat: 8 * r.tipped });
   }
   async function carry() {
@@ -168,6 +168,7 @@ export async function runAct(act, { host: h, state, market, book, rng = Math.ran
     if (x.on !== undefined) await actor(x.on, x.mood);
     if (x.show) await host.show(x.show);
     if (x.music !== undefined) host.music(x.music);
+    if (x.breath !== undefined) host.breath(x.breath);
     if (x.sfx) host.sfx(x.sfx);
     if (x.wait) await host.wait(x.wait);
     if (x.note) await host.note(val(x.note));
