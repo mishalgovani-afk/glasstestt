@@ -11,9 +11,15 @@ export class Book {
     this.positions = {};            // sym -> { qty, cost }  (cost = dollars paid for what is still held)
     this.options = [];              // { id, sym, kind, stake, strike, leverage, bought, expires }
     this.log = [];                  // everything that happened: { type: 'buy'|'sell'|'option'|'settle', t, sym, ... }
+    this.limit = null; this.used = 0;   // an intern account: at most `limit` dollars may be put in play until open() is called again
     this._id = 0; this._subs = new Set();
     if (market) this.attach(market);
   }
+
+  /** A new trading session, with a limit in dollars or none. */
+  open(limit = null) { this.limit = limit; this.used = 0; }
+  /** What can still be put in play. */
+  get left() { return this.limit === null ? this.cash : Math.max(0, Math.min(this.cash, this.limit - this.used)); }
 
   /** Follow this market. Options settle themselves as it ticks. */
   attach(market) {
@@ -28,8 +34,8 @@ export class Book {
 
   buy(sym, dollars) {
     const bad = this._check(sym, dollars); if (bad) return bad;
-    const spend = Math.min(dollars, this.cash), price = this.market.price(sym), qty = spend / price;
-    this.cash -= spend;
+    const spend = Math.min(dollars, this.left), price = this.market.price(sym), qty = spend / price;
+    this.cash -= spend; this.used += spend;
     const p = (this.positions[sym] ||= { qty: 0, cost: 0 });
     p.qty += qty; p.cost += spend;
     return this._note({ type: 'buy', sym, qty, price, dollars: spend });
@@ -54,8 +60,8 @@ export class Book {
   option(sym, kind, dollars) {
     if (kind !== 'call' && kind !== 'put') return no('Pick CALL or PUT');
     const bad = this._check(sym, dollars); if (bad) return bad;
-    const stake = Math.min(dollars, this.cash), t = this.market.time;
-    this.cash -= stake;
+    const stake = Math.min(dollars, this.left), t = this.market.time;
+    this.cash -= stake; this.used += stake;
     const o = { id: ++this._id, sym, kind, stake, strike: this.market.price(sym), leverage: this.leverage(sym), bought: t, expires: t + OPTION_SECONDS };
     this.options.push(o);
     return this._note({ type: 'option', sym, kind, dollars: stake, price: o.strike, option: o });
@@ -90,6 +96,7 @@ export class Book {
     if (!this.market.syms.includes(sym)) return no('No such stock');
     if (!Number.isFinite(dollars) || dollars <= 0) return no('Enter an amount');
     if (this.cash < 0.01) return no('No cash left');
+    if (this.limit !== null && this.limit - this.used < 0.01) return no(`Intern account. $${this.limit} a session.`);
     if (dollars > this.cash + 0.01) return no('Not enough cash');
     return null;
   }

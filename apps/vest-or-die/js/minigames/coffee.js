@@ -10,7 +10,7 @@ export function balance(t, thumb, phase) {
   return { target, tilt, loss: Math.max(0, Math.abs(tilt) - .22) * 1.85 };
 }
 
-function play({ root, audio, rng }) {
+function play({ root, audio, rng, points = 20 }) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'width:100%;height:100%;touch-action:none;cursor:ew-resize';
   canvas.setAttribute('aria-label', 'Coffee run. Slide left or right to stay in the green.');
@@ -143,7 +143,7 @@ function play({ root, audio, rng }) {
       audio.sfx(shots >= 6 ? 'win' : 'lose');
       box(-170,-62,340,106,ink,16);
       label(shots ? 'DELIVERED' : 'DECAF!',-17,29,lime);
-      label(Math.ceil(shots)+' shots  /  +'+Math.round(shots/11*20)+' Clout',18,18,cream);
+      label(Math.ceil(shots)+' shots  /  +'+Math.round(shots/11*points)+' on the board',18,18,cream);
       setTimeout(()=>resolve({ score: shots/11 }), 1100);
     }
     requestAnimationFrame(frame);

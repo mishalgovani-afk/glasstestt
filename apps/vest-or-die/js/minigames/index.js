@@ -1,3 +1,3 @@
 import coffee from './coffee.js';
 
-export const slots = { beforePitch: coffee };
+export const slots = { coffee };

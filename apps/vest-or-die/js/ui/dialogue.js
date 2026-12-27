@@ -1,5 +1,5 @@
 import { h, blob, boil, squish, esc, clamp, wait, calm } from './shape.js';
-import { icons } from './icons.js';
+import { icons, itemIcon } from './icons.js';
 
 export const cast = {
   gorge: ['Sir Maximilian', 'tang'], brenda: ['Brenda', 'mag'], kevin: ['Kevin', 'lime'], dolores: ['Dolores', 'uv'],
@@ -8,6 +8,9 @@ export const cast = {
 export const who = (id) => cast[id] || [id ? id[0].toUpperCase() + id.slice(1) : '', 'cream'];
 
 const SIGNATURE = '<svg class="sig" viewBox="0 0 220 60" aria-label="One letter and a long line"><path d="M40 14C16 10 14 28 34 29 10 32 14 52 44 45 84 36 120 41 208 35"/></svg>';
+
+// chalk: bundles of five, the way anybody would
+const tallyMarks = (n) => { const per = 14; let d = ''; for (let i = 0; i < Math.min(n, 140); i++) { const g = Math.floor(i / 5), x = (g % per) * 17 + 2, y = Math.floor(g / per) * 17 + 2, k = i % 5; d += k < 4 ? `M${x + k * 3.2} ${y + (k % 2)}l${(k % 3) * 0.5 - 0.4} 12` : `M${x - 1.5} ${y + 10}l13-7`; } return `<svg class="marks" viewBox="0 0 ${per * 17 + 2} ${Math.max(1, Math.ceil(Math.min(n, 140) / 5 / per)) * 17}" aria-hidden="true"><path d="${d || 'M0 0'}"/></svg>`; };
 
 export function createDialogue(root, audio, keys) {
   let job = null, pick = null;
@@ -54,13 +57,14 @@ export function createDialogue(root, audio, keys) {
   }
 
   // A thing to look at: a phone, a page, somebody's handwriting. Silent. Tap to put it down.
-  function card({ kind = 'paper', title, lines = [], foot, sign }) {
+  function card({ kind = 'paper', title, lines = [], foot, sign, you, kevin, bonus }) {
     if (job) job.finish();
     return new Promise((res) => {
       const layer = h('div', 'saylayer'), el = h('button', `prop p-${kind}`), more = h('span', 'more', icons.tap);
       el.innerHTML = `<b>${esc(title)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${sign ? SIGNATURE : ''}${foot ? `<small>${esc(foot)}</small>` : ''}`;
+      if (kind === 'board') el.innerHTML = `<b>${esc(title)}</b><span class="row"><i>YOU</i><em>${you}</em></span>${tallyMarks(you)}<span class="row"><i>KEVIN</i><em>${kevin}</em></span>${tallyMarks(kevin)}${bonus ? `<small>You, +${bonus}, for being a pleasure. ${you + bonus}</small>` : ''}`;
       el.append(more); layer.append(el); root.append(layer); live.textContent = [title, ...lines, foot || ''].join('. ');
-      blob(el, kind === 'phone' ? { r: 26, wob: 1.6 } : kind === 'lcd' ? { r: 6, wob: 1 } : { kind: 'torn', r: 4, wob: 1.2 });
+      blob(el, kind === 'phone' ? { r: 26, wob: 1.6 } : kind === 'lcd' || kind === 'board' ? { r: 6, wob: 1 } : { kind: 'torn', r: 4, wob: 1.2 });
       let t = 0; const J = job = {
         finish() { if (job !== J) return; job = null; live.textContent = ''; layer.classList.add('out'); setTimeout(() => layer.remove(), 200); res(); },
         tap() { if (t > 0.6) { audio.sfx('click'); J.finish(); } },
@@ -71,12 +75,12 @@ export function createDialogue(root, audio, keys) {
   }
 
   // The only thing to do next. Never timed, never stamped.
-  function tap(labels) {
+  function tap(labels, icons2 = []) {
     if (job) job.finish();
     return new Promise((res) => {
       const wrap = h('div', 'gesture'); let done = false, age = 0;
       const sel = (i) => { if (done || age < 0.3 || !labels[i]) return; done = true; pick = null; audio.sfx('click'); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 220); res(i); };
-      labels.forEach((l, i) => { const b = h('button', 'act1', `<span class="in">${esc(l)}</span>`); b.addEventListener('click', () => sel(i)); wrap.append(b); squish(b, { r: 18, wob: 2, shine: false }); });
+      labels.forEach((l, i) => { const b = h('button', 'act1', `<span class="in">${itemIcon(icons2[i])}${esc(l)}</span>`); b.addEventListener('click', () => sel(i)); wrap.append(b); squish(b, { r: 18, wob: 2, shine: false }); });
       root.append(wrap); pick = { sel, enter: () => sel(0), tick(dt) { age += dt; } };
     });
   }
@@ -92,7 +96,7 @@ export function createDialogue(root, audio, keys) {
       const cols = ['lime', 'mag', 'tang', 'sky'];
       let left = seconds, age = 0, done = false, len = 0, lastS = -1, rope, spark, secs;
       const btns = options.map((o, i) => {
-        const b = h('button', `memo ${o.locked ? 'locked' : ''}`, `<span class="in"><span class="n c-${cols[i % 4]}">${o.locked ? icons.lock : i + 1}</span><span class="t"><b>${esc(o.label)}</b>${o.hint || o.locked ? `<small>${esc(o.hint || (typeof o.locked === 'string' ? o.locked : 'Not for you. Yet.'))}</small>` : ''}</span></span>`);
+        const b = h('button', `memo ${o.locked ? 'locked' : ''}`, `<span class="in"><span class="n c-${cols[i % 4]}">${o.locked ? icons.lock : o.item ? itemIcon(o.item) : i + 1}</span><span class="t"><b>${esc(o.label)}</b>${o.hint || o.locked ? `<small>${esc(o.hint || (typeof o.locked === 'string' ? o.locked : 'Not for you. Yet.'))}</small>` : ''}</span></span>`);
         b.style.setProperty('--i', i); b.style.setProperty('--r', `${[-0.8, 0.7, -0.4, 0.9][i % 4]}deg`);
         if (o.locked) b.setAttribute('aria-disabled', 'true');
         b.addEventListener('click', () => sel(i)); list.append(b);

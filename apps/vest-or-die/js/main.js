@@ -81,7 +81,7 @@ async function playGame() {
   const host = {
     scene: async (id, c) => { await stage.go(id); setCue(c || (id === 'boardroom' ? 'g-boardroom' : id === 'basement-eight' ? null : 'office')); },
     show: (o) => stage.show(o), wait: (s) => wait(s * 1000), sfx: (n) => audio.sfx(n), music: (c) => setCue(c),
-    note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l) => ui.tap(l),
+    note: (t) => ui.note(t), card: (c) => ui.card(c), tap: (l, i) => ui.tap(l, i),
     actor: (id, o) => stage.actor(id, o),
     say: (l) => ui.say({ ...l, onVoice: (v) => stage.say(l.who, l.mood, v) }),
     choose: (o) => ui.choose(o),
@@ -93,11 +93,12 @@ async function playGame() {
     },
     news: (n) => { ui.news(n); if (n.tone === 'bad') stage.react('bad'); },
     stats: (s) => { ui.stats(s); const d = s.delta || {}; if ((d.clout || 0) > 0 || (d.cash || 0) > 0) stage.react('good'); else if ((d.clout || 0) < 0 || (d.heat || 0) > 0) stage.react('bad'); },
-    minigame: async (slot) => {
-      const g = slots[slot]; if (!g) return null; const root = document.createElement('div'); root.className = 'minigame'; document.body.append(root);
-      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state }), wait((g.seconds + 25) * 1000)]); return r?.score ?? 0; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); }
+    minigame: async (slot, opts = {}) => {
+      const g = slots[slot]; if (!g) return null; const root = document.createElement('div'); root.className = `minigame mg-${slot}`; document.body.append(root);
+      const say = (id) => { const l = LINES.find((x) => x.id === id); return { ...l, v: audio.say(id, l.text) }; }, limit = g.seconds ? wait((g.seconds + 25) * 1000) : new Promise(() => {});
+      try { const r = await Promise.race([g.play({ root, audio, rng: Math.random, state, say, ...opts }), limit]); return r && slot === 'coffee' ? r.score : r ?? null; } catch (e) { console.error('minigame', e); return null; } finally { root.remove(); }
     },
-    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ outcome: c.id, stats: c.stats, flags: state.flags })); setCue('ending'); return ui.ending(c); },
+    ending: (c) => { store.set(`chapter${c.chapter}`, JSON.stringify({ v: 2, outcome: c.id, stats: c.stats, flags: state.flags, bag: state.bag, tally: state.tally, debt: state.flags.debt || 0 })); setCue('ending'); return ui.ending(c); },
   };
   audio.preload?.(LINES.slice(0, 12).map((l) => l.id)); setTimeout(() => audio.preload?.(LINES.slice(12).map((l) => l.id)), 8000);
   view = stage; await stage.go('elevator-down'); dbg.ready = true; dbg.stage = stage; dbg.state = state; dbg.book = book; dbg.market = market;

@@ -30,7 +30,7 @@ load(0).then(() => setTimeout(() => load(1), 1500));`;
 writeFileSync(join(out, 'index.html'), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Vest or Die</title>
-<meta name="claude:search" content="Vest or Die is a satirical 3D cartoon game about climbing the corporate ladder. The player watches a three-minute opening film, then picks options in meetings and trades shares, calls and puts on a phone while the market moves live. Acid sunset colours, melting gold logo, puppet-like office characters. Also: office satire, stock trading game, choices-matter story.">
+<meta name="claude:search" content="Vest or Die is a satirical 3D cartoon game about climbing the corporate ladder. The player watches a three-minute opening film, then works a night in the mailroom: sorting post with swipes, packing a bag, buying and selling odd things, making choices, and trading shares, calls and puts on a phone while the market moves live. Acid sunset colours, melting gold logo, puppet-like office characters. Also: office satire, stock trading game, choices-matter story.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1a0b2e">
 <style>${css}</style></head>
 <body><canvas id="gl" aria-hidden="true"></canvas><div id="ui"></div>

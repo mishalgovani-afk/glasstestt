@@ -2,12 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { slots } from '../js/minigames/index.js';
 import { balance } from '../js/minigames/coffee.js';
-import { ACT1 } from './helpers.mjs';
 
-test('the ride with Gorge starts with a 20-second coffee run', () => {
-  const game = slots[ACT1.beats.find(b => b.id === 'gorge').play[0].minigame];
-  assert.equal(game.id, 'coffee-run');
-  assert.equal(game.seconds, 20);
+test('the tray for Gorge is a 20-second coffee run', () => {
+  assert.equal(slots.coffee.id, 'coffee-run');
+  assert.equal(slots.coffee.seconds, 20);
 });
 
 test('the target stays reachable and following it beats holding still', () => {
