@@ -31,7 +31,7 @@ export function createBagUI(root, audio, keys, talk) {
 
   /* ---- what you can do with the thing you've tapped */
   function actions() {
-    const B = kit.bag, out = [], add = (label, fn, cls = '') => out.push({ label, fn, cls }), M = S.mode;
+    const B = kit.bag, out = [], add = (label, fn, cls = '', asks = false) => out.push({ label, fn, cls, asks }), M = S.mode;
     if (M === 'place') {
       if (S.sel !== null) { const old = B.at(S.sel); add(`Lose the ${low(old)}`, () => { audio.sfx('drag'); shut(S.sel); }, 'bad'); }
       add('Leave it', () => shut('left')); return out;
@@ -48,7 +48,7 @@ export function createBagUI(root, audio, keys, talk) {
       if (B.fits(id, 'worn') && at !== 'worn') add('Wear', () => move(at, 'worn'));
       if (at === 'worn' || at === 'shoe') add(at === 'worn' ? 'Take off' : 'Take out', () => { const f = B.data.pockets.indexOf(null); if (f < 0) S.said = 'No pocket free.'; else move(at, f); });
       if (it.small && at !== 'shoe') add('Shoe', () => move(at, 'shoe'));
-      add(S.sure === at ? 'Gone for good?' : 'Drop', () => { if (S.sure !== at) { S.sure = at; return; } act(() => kit.drop(at), 'drag'); S.sel = null; S.said = `You leave the ${low(id)} behind.`; }, S.sure === at ? 'bad' : '');
+      add(S.sure === at ? 'Gone for good?' : 'Drop', () => { if (S.sure !== at) { S.sure = at; return; } act(() => kit.drop(at), 'drag'); S.sel = null; S.said = `You leave the ${low(id)} behind.`; }, S.sure === at ? 'bad' : '', true);   // asks twice
     }
     return out;
   }
@@ -95,7 +95,7 @@ export function createBagUI(root, audio, keys, talk) {
     const worth = it && !S.good && S.mode !== 'place' ? (S.mode === 'scrap' ? (kit.offer(S.sel, 'scrap') ? '' : 'Nobody wants it.') : SHOPS[S.shop]?.buys ? '' : it.sell ? `Worth $${it.sell} to the right coat.` : '') : '';
     const tag = h('div', 'tagp', it ? `${itemIcon(id)}<div><h3>${esc(it.name)}</h3><p>${esc(it.tag)}</p>${it.hot && !S.said ? '<p class="hotw">Trouble, if somebody finds it on you.</p>' : ''}${S.said ? `<p class="said">${esc(S.said)}</p>` : worth ? `<p class="wr">${worth}</p>` : ''}</div>` : `<div><p class="${S.said ? 'said' : ''}">${esc(S.said || S.hint || 'Tap a thing to see what it is. Drag it to move it.')}</p></div>`);
     if (acts.length) { const row = h('div', 'doing'); for (const a of acts) { const b = h('button', `do ${a.cls}`, `<span class="in">${esc(a.label)}</span>`); b.addEventListener('click', () => { if (!S || S.busy) return; const was = S;   // a second tap while it's closing
-         if (a.label !== 'Drop') S.sure = null; a.fn(); if (S === was) draw(); }); row.append(b); squish(b, { r: 13, wob: 1.4, shine: false }); } tag.append(row); }
+         if (!a.asks) S.sure = null; a.fn(); if (S === was) draw(); }); row.append(b); squish(b, { r: 13, wob: 1.4, shine: false }); } tag.append(row); }
     p.append(tag);
     // under the tag, so that a longer tag grows upwards and nothing moves under the thumb
     if (shop?.goods.length) {
