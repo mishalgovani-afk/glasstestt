@@ -94,20 +94,21 @@ export function createBagUI(root, audio, keys, talk) {
     const acts = S.busy ? [] : actions(), id = S.mode === 'place' ? S.id : S.good || (S.sel !== null ? B.at(S.sel) : null), it = id && ITEMS[id];
     const worth = it && !S.good && S.mode !== 'place' ? (S.mode === 'scrap' ? (kit.offer(S.sel, 'scrap') ? '' : 'Nobody wants it.') : SHOPS[S.shop]?.buys ? '' : it.sell ? `Worth $${it.sell} to the right coat.` : '') : '';
     const tag = h('div', 'tagp', it ? `${itemIcon(id)}<div><h3>${esc(it.name)}</h3><p>${esc(it.tag)}</p>${it.hot && !S.said ? '<p class="hotw">Trouble, if somebody finds it on you.</p>' : ''}${S.said ? `<p class="said">${esc(S.said)}</p>` : worth ? `<p class="wr">${worth}</p>` : ''}</div>` : `<div><p class="${S.said ? 'said' : ''}">${esc(S.said || S.hint || 'Tap a thing to see what it is. Drag it to move it.')}</p></div>`);
-    if (acts.length) { const row = h('div', 'doing'); for (const a of acts) { const b = h('button', `do ${a.cls}`, `<span class="in">${esc(a.label)}</span>`); b.addEventListener('click', () => { if (S?.busy) return; const was = S; if (a.label !== 'Drop') S.sure = null; a.fn(); if (S === was) draw(); }); row.append(b); squish(b, { r: 13, wob: 1.4, shine: false }); } tag.append(row); }
+    if (acts.length) { const row = h('div', 'doing'); for (const a of acts) { const b = h('button', `do ${a.cls}`, `<span class="in">${esc(a.label)}</span>`); b.addEventListener('click', () => { if (!S || S.busy) return; const was = S;   // a second tap while it's closing
+         if (a.label !== 'Drop') S.sure = null; a.fn(); if (S === was) draw(); }); row.append(b); squish(b, { r: 13, wob: 1.4, shine: false }); } tag.append(row); }
     p.append(tag);
     // under the tag, so that a longer tag grows upwards and nothing moves under the thumb
     if (shop?.goods.length) {
       const g = h('div', `goods n${shop.goods.length}`); g.setAttribute('aria-label', 'For sale');
       for (const id of shop.goods) {
         const mine = kit.cannotBuy(id) === 'You have one', b = h('button', `good ${S.good === id ? 'sel' : ''} ${mine ? 'mine' : kit.cash < ITEMS[id].buy ? 'dear' : ''}`, `${itemIcon(id)}<b>${mine ? 'Yours' : `$${ITEMS[id].buy}`}</b>`);
-        b.setAttribute('aria-label', `${name(id)}, $${ITEMS[id].buy}`); b.addEventListener('click', () => { S.good = S.good === id ? null : id; S.sel = null; S.said = ''; audio.sfx('pick'); draw(); }); g.append(b);
+        b.setAttribute('aria-label', `${name(id)}, $${ITEMS[id].buy}`); b.addEventListener('click', () => { if (!S || S.busy) return; S.good = S.good === id ? null : id; S.sel = null; S.said = ''; audio.sfx('pick'); draw(); }); g.append(b);
       }
       p.append(g);
     }
     const row = h('div', `pockets n${B.data.pockets.length}`); B.data.pockets.forEach((_, i) => row.append(cell(i))); p.append(row);
     const ends = h('div', 'ends'); ends.append(cell('shoe', 'Shoe'), cell('worn', 'Worn'));
-    if (S.mode !== 'place') { const done = h('button', 'bagdone', `<span class="in">${esc(S.done || 'Shut the bag')}</span>`); done.addEventListener('click', () => { if (S.mode === 'search') look(); else shut(); }); ends.append(done); squish(done, { r: 15, wob: 1.8 }); if (S.busy) done.disabled = true; }
+    if (S.mode !== 'place') { const done = h('button', 'bagdone', `<span class="in">${esc(S.done || 'Shut the bag')}</span>`); done.addEventListener('click', () => { if (!S || S.busy) return; if (S.mode === 'search') look(); else shut(); }); ends.append(done); squish(done, { r: 15, wob: 1.8 }); if (S.busy) done.disabled = true; }
     p.append(ends); blob(tag, { kind: 'torn', r: 4, wob: 1.1 }); S.fresh = null;
   }
 
