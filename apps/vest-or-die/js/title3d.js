@@ -1,5 +1,6 @@
 // Title screen: the Tower, an acid sunset, and a logo that can't hold its shape in this heat.
 import * as THREE from 'three';
+import { disposeScene } from './gfx/gfx.js';
 import { createSky, lightRig } from './gfx/env.js';
 import { coinRain, skyline } from './gfx/props.js';
 
@@ -13,7 +14,7 @@ export function createTitle(ctx) {
   tower.traverse((o) => { // dusk behind the logo: a violet silhouette with a few warm windows
     if (!o.isMesh) return;
     if (/^windows/.test(o.name) || o.parent?.name === 'windows') o.material = new THREE.MeshBasicMaterial({ color: '#c8407a' });
-    else if (o.material.name === 'baked') { const src = o.material; o.material = src.clone(); o.material.onBeforeCompile = src.onBeforeCompile; o.material.customProgramCacheKey = src.customProgramCacheKey; o.material.color.set('#8a4a9a'); }
+    else if (o.material.name === 'baked') { const src = o.material; o.material = src.clone(); o.material.userData.shared = false; o.material.onBeforeCompile = src.onBeforeCompile; o.material.customProgramCacheKey = src.customProgramCacheKey; o.material.color.set('#8a4a9a'); }
   });
   const logo = assets.glb('logo'), hold = new THREE.Group(); hold.add(logo); scene.add(hold);
   const uni = { t: { value: 0 }, melt: { value: 0 } }; const box = new THREE.Box3().setFromObject(logo), size = box.getSize(new THREE.Vector3()); box.getCenter(logo.position).multiplyScalar(-1);
@@ -40,6 +41,6 @@ export function createTitle(ctx) {
       gfx.fx.warp = 0.12 + out * 6; gfx.fx.fade = Math.max(out, 1 - t / 0.8, 0); gfx.fx.bloom = 1;
       gfx.render(scene, camera, t, raw); return true;
     },
-    dispose() { removeEventListener('pointermove', mv); sky.dispose(); },
+    dispose() { removeEventListener('pointermove', mv); sky.dispose(); if (sky.texture) scene.remove(sky.mesh); disposeScene(scene); },
   };
 }
